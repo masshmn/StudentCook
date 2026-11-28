@@ -2,7 +2,8 @@ services:
   app:
     build: .
     ports:
-      - "8000:8000"
+      # 127.0.0.1 : l'app (sans compte) n'est joignable que depuis cette machine, pas depuis le Wi-Fi.
+      - "127.0.0.1:8000:8000"
     volumes:
       # Code monté depuis l'hôte : une modification est visible sans rebuild.
       - ./backend:/app/backend
