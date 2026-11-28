@@ -68,7 +68,7 @@ final class RecipeValidator
         }
         $dietError = $this->dietError($flags);
         if ($dietError !== null) {
-            $errors['regimes'] = $dietError;
+            $errors['diets'] = $dietError;
         }
 
         $ingredients = $body['ingredients'] ?? null;

@@ -5,8 +5,8 @@ declare(strict_types=1);
 /*
  * Rappelle à Claude sur quelle branche et dans quel dossier il travaille (plusieurs worktrees
  * existent pour ce projet : se tromper de dossier, c'est modifier la mauvaise branche).
- *   php verifier-branche.php contexte  → SessionStart / UserPromptSubmit : texte ajouté au contexte
- *   php verifier-branche.php edition   → PreToolUse (Edit | Write) : demande confirmation sur main / develop
+ *   php check-branch.php context   → SessionStart / UserPromptSubmit : texte ajouté au contexte
+ *   php check-branch.php edit      → PreToolUse (Edit | Write) : demande confirmation sur main / develop
  */
 
 const PROTECTED_BRANCHES = ['main', 'develop'];
@@ -22,7 +22,7 @@ $mode = $argv[1] ?? '';
 $payload = json_decode((string) file_get_contents('php://stdin'), true);
 $payload = is_array($payload) ? $payload : [];
 
-if ($mode === 'contexte') {
+if ($mode === 'context') {
     $directory = (string) ($payload['cwd'] ?? getcwd());
     $branch = currentBranch($directory) ?? 'aucune (HEAD détaché ou hors dépôt)';
     echo "Branche actuelle : $branch · dossier : $directory. "
@@ -33,7 +33,7 @@ if ($mode === 'contexte') {
     exit(0);
 }
 
-if ($mode === 'edition') {
+if ($mode === 'edit') {
     $filePath = $payload['tool_input']['file_path'] ?? null;
     if (!is_string($filePath)) {
         exit(0);

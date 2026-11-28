@@ -1,25 +1,25 @@
-import { demarrerRouteur } from './router.js';
-import * as recettesView from './views/recettesView.js';
-import * as recetteDetailView from './views/recetteDetailView.js';
-import * as recetteFormView from './views/recetteFormView.js';
+import { startRouter } from './router.js';
+import * as recipesView from './views/recipesView.js';
+import * as recipeDetailView from './views/recipeDetailView.js';
+import * as recipeFormView from './views/recipeFormView.js';
 import * as planningView from './views/planningView.js';
-import * as coursesView from './views/coursesView.js';
+import * as shoppingView from './views/shoppingView.js';
 import * as ingredientsView from './views/ingredientsView.js';
-import * as introuvableView from './views/introuvableView.js';
+import * as notFoundView from './views/notFoundView.js';
 
 const routes = [
-    { motif: 'recettes', vue: recettesView },
-    { motif: 'recettes/nouvelle', vue: recetteFormView },
-    { motif: 'recettes/:id', vue: recetteDetailView },
-    { motif: 'recettes/:id/modifier', vue: recetteFormView },
-    { motif: 'planning', vue: planningView },
-    { motif: 'courses', vue: coursesView },
-    { motif: 'ingredients', vue: ingredientsView },
+    { pattern: 'recipes', view: recipesView },
+    { pattern: 'recipes/new', view: recipeFormView },
+    { pattern: 'recipes/:id', view: recipeDetailView },
+    { pattern: 'recipes/:id/edit', view: recipeFormView },
+    { pattern: 'planning', view: planningView },
+    { pattern: 'shopping', view: shoppingView },
+    { pattern: 'ingredients', view: ingredientsView },
 ];
 
-demarrerRouteur({
-    conteneur: document.getElementById('app'),
+startRouter({
+    container: document.getElementById('app'),
     routes,
-    vueIntrouvable: introuvableView,
-    routeParDefaut: 'recettes',
+    notFoundView,
+    defaultRoute: 'recipes',
 });

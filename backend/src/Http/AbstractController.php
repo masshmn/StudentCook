@@ -21,6 +21,6 @@ abstract class AbstractController
     protected function jsonError(array $errors, int $status = 422): void
     {
         // (object) : un tableau vide doit rester un objet JSON {} (contrat { champ: message }).
-        $this->json(['erreurs' => (object) $errors], $status);
+        $this->json(['errors' => (object) $errors], $status);
     }
 }

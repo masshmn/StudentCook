@@ -1,7 +1,7 @@
 # Design system V1 « Cahier » — Student Cook
 
 > Décision : D8 (`docs/DECISIONS.md`). CSS natif, sans dépendance ni build.
-> Fichiers : `frontend/css/tokens.css` (variables) · `frontend/css/composants.css` (composants) · `frontend/css/style.css` (base, mise en page, import des deux autres).
+> Fichiers : `frontend/css/tokens.css` (variables) · `frontend/css/components.css` (composants) · `frontend/css/style.css` (base, mise en page, import des deux autres).
 
 ## 1. Principes
 
@@ -16,27 +16,27 @@
 
 | Variable | Valeur | Usage |
 |---|---|---|
-| `--papier` | `#F6F3EC` | Fond de page |
-| `--papier-fonce` | `#ECE7DB` | En-têtes de tableau, jours hors mois |
-| `--carte` | `#FFFFFF` | Fond des boîtes, champs, lignes |
-| `--encre` | `#171512` | Texte, bordures, bouton principal |
-| `--encre-douce` | `#5C574F` | Texte secondaire (6,46:1 sur papier) |
-| `--trait-doux` | `#D9D2C3` | Séparateurs internes, créneaux vides |
-| `--tomate` | `#E8452C` | Fond d'accent (bouton tomate) — **texte encre dessus** |
-| `--tomate-fonce` | `#B3311B` | Liens et focus (5,62:1 sur papier) |
-| `--beurre` / `--beurre-clair` | `#FFD45C` / `#FFF1C2` | Prix, aujourd'hui, survol |
-| `--succes` / `--succes-fond` | | Notification de succès |
-| `--erreur` / `--erreur-fond` | | Erreurs, bouton danger |
-| `--regime-*` | pastels | `vegetarien`, `vegan`, `sans-gluten`, `halal` |
-| `--rayon-*` | | `fruits-legumes`, `epicerie`, `frais`, `surgeles`, `viandes-poissons`, `autres` |
+| `--paper` | `#F6F3EC` | Fond de page |
+| `--paper-dark` | `#ECE7DB` | En-têtes de tableau, jours hors mois |
+| `--card` | `#FFFFFF` | Fond des boîtes, champs, lignes |
+| `--ink` | `#171512` | Texte, bordures, bouton principal |
+| `--ink-soft` | `#5C574F` | Texte secondaire (6,46:1 sur papier) |
+| `--line-soft` | `#D9D2C3` | Séparateurs internes, créneaux vides |
+| `--tomato` | `#E8452C` | Fond d'accent (bouton tomate) — **texte encre dessus** |
+| `--tomato-dark` | `#B3311B` | Liens et focus (5,62:1 sur papier) |
+| `--butter` / `--butter-light` | `#FFD45C` / `#FFF1C2` | Prix, aujourd'hui, survol |
+| `--success` / `--success-bg` | | Notification de succès |
+| `--error` / `--error-bg` | | Erreurs, bouton danger |
+| `--diet-*` | pastels | `vegetarian`, `vegan`, `gluten-free`, `halal` |
+| `--aisle-*` | | `produce`, `grocery`, `fresh`, `frozen`, `meat-fish`, `other` |
 
 ### Autres variables
 
-- Polices : `--police-titre`, `--police-texte`, `--police-chiffres` (monospace pour prix et quantités).
-- Tailles : `--texte-xs` (0,75 rem) → `--texte-xxl` (2,25 rem).
-- Espacements : `--espace-1` (4 px) → `--espace-7` (48 px).
-- Formes : `--rayon-s|m|l|rond`, `--bordure`, `--bordure-douce`, `--bordure-fine` (1 px), `--ombre`, `--focus` (redéfini en beurre dans la barre sombre).
-- Mise en page : `--largeur-barre` (168 px), `--largeur-contenu` (960 px), `--largeur-contenu-large` (1280 px, écrans ≥ 1440 px).
+- Polices : `--font-heading`, `--font-body`, `--font-numbers` (monospace pour prix et quantités).
+- Tailles : `--text-xs` (0,75 rem) → `--text-xxl` (2,25 rem).
+- Espacements : `--space-1` (4 px) → `--space-7` (48 px).
+- Formes : `--radius-s|m|l|rond`, `--border`, `--border-soft`, `--border-thin` (1 px), `--shadow`, `--focus` (redéfini en beurre dans la barre sombre).
+- Mise en page : `--sidebar-width` (168 px), `--content-width` (960 px), `--content-width-wide` (1280 px, écrans ≥ 1440 px).
 - **Points de rupture : 760 px** (mobile ; répété en dur dans les `@media` et dans `views/ingredientsView.js` pour l'état replié par défaut) **et 1440 px** (très grand écran : contenu élargi, 3 colonnes de cartes). Les variables CSS ne sont pas lues dans les `@media`.
 
 ### Polices
@@ -50,32 +50,32 @@ Les exemples sont du HTML **cible** : dans le code, on les construit avec `el()`
 ### Boutons
 
 ```html
-<button class="bouton">Enregistrer</button>                    <!-- principal : noir -->
-<a class="bouton bouton--tomate" href="#/recettes/nouvelle">Nouvelle recette</a>
-<button class="bouton bouton--contour">Annuler</button>
-<button class="bouton bouton--danger">Supprimer</button>
-<button class="bouton bouton--contour bouton--petit">Aujourd'hui</button>
-<button class="bouton bouton--contour bouton--icone" aria-label="Semaine précédente">◀</button>
+<button class="button">Enregistrer</button>                    <!-- principal : noir -->
+<a class="button button--tomato" href="#/recipes/new">Nouvelle recette</a>
+<button class="button button--outline">Annuler</button>
+<button class="button button--danger">Supprimer</button>
+<button class="button button--outline button--small">Aujourd'hui</button>
+<button class="button button--outline button--icon" aria-label="Semaine précédente">◀</button>
 ```
 
-Un seul bouton tomate par écran (l'action principale). `bouton--icone` exige un `aria-label`.
+Un seul bouton tomate par écran (l'action principale). `button--icon` exige un `aria-label`.
 
 ### Puces de régime
 
 ```html
-<span class="puce" data-regime="vegetarien">Végétarien</span>
+<span class="badge" data-diet="vegetarian">Végétarien</span>
 <!-- filtre : -->
-<button class="puce" data-regime="halal" aria-pressed="false">Halal</button>
+<button class="badge" data-diet="halal" aria-pressed="false">Halal</button>
 ```
 
-Regrouper dans `<ul class="liste-puces">`. L'état d'un filtre passe par `aria-pressed` (lu par les lecteurs d'écran et par le CSS).
+Regrouper dans `<ul class="badge-list">`. L'état d'un filtre passe par `aria-pressed` (lu par les lecteurs d'écran et par le CSS).
 
 ### Choix (budget, temps) et segments (Jour / Semaine / Mois)
 
 ```html
-<div class="barre-filtres">
-  <div class="barre-filtres__groupe">
-    <span class="barre-filtres__titre">Budget / portion</span>
+<div class="filter-bar">
+  <div class="filter-bar__group">
+    <span class="filter-bar__title">Budget / portion</span>
     <div class="segments" role="group" aria-label="Budget par portion">
       <button aria-pressed="true">Tous</button>
       <button aria-pressed="false">≤ 2 €</button>
@@ -93,18 +93,18 @@ Regrouper dans `<ul class="liste-puces">`. L'état d'un filtre passe par `aria-p
 ### Ligne de recette (catalogue)
 
 ```html
-<ul class="liste-recettes">
-  <li class="ligne-recette">
-    <span class="assiette" aria-hidden="true">P</span>
-    <div class="ligne-recette__corps">
-      <h2 class="ligne-recette__nom"><a href="#/recettes/3">Pâtes au pesto</a></h2>
-      <div class="ligne-recette__meta">
+<ul class="recipe-list">
+  <li class="recipe-row">
+    <span class="plate" aria-hidden="true">P</span>
+    <div class="recipe-row__body">
+      <h2 class="recipe-row__name"><a href="#/recipes/3">Pâtes au pesto</a></h2>
+      <div class="recipe-row__meta">
         <span>15 min · 2 portions</span>
-        <span class="puce" data-regime="vegetarien">Végétarien</span>
+        <span class="badge" data-diet="vegetarian">Végétarien</span>
       </div>
     </div>
-    <div class="ligne-recette__prix">
-      <span class="prix">1,20 €</span><small>par portion</small>
+    <div class="recipe-row__price">
+      <span class="price">1,20 €</span><small>par portion</small>
     </div>
   </li>
 </ul>
@@ -117,60 +117,60 @@ Toute la carte est cliquable : le lien du nom s'étend sur la ligne (`::after`),
 ### En-tête de page (titre + action principale)
 
 ```html
-<div class="entete-page">
+<div class="page-header">
   <div>
     <h1>Recettes</h1>
-    <p class="entete-page__sous-titre">25 recettes</p>
+    <p class="page-header__subtitle">25 recettes</p>
   </div>
-  <a class="bouton bouton--tomate" href="#/recettes/nouvelle">+ Nouvelle recette</a>
+  <a class="button button--tomato" href="#/recipes/new">+ Nouvelle recette</a>
 </div>
 ```
 
 ### Détail d'une recette
 
 ```html
-<a class="bouton bouton--contour bouton--icone" href="#/recettes" aria-label="Retour aux recettes">←</a>
-<header class="entete-recette">
+<a class="button button--outline button--icon" href="#/recipes" aria-label="Retour aux recettes">←</a>
+<header class="recipe-header">
   <div>
-    <div class="liste-puces">…</div>
+    <div class="badge-list">…</div>
     <h1>Pâtes au pesto</h1>
   </div>
-  <p class="entete-recette__prix">1,34 €<small>la portion</small></p>
+  <p class="recipe-header__price">1,34 €<small>la portion</small></p>
 </header>
 
-<dl class="chiffres-cles">
+<dl class="key-figures">
   <div><dt>Temps</dt><dd>15 min</dd></div>
   <div><dt>Portions</dt><dd>1</dd></div>
   <div><dt>Par portion</dt><dd>1,34 €</dd></div>
   <div><dt>Total</dt><dd>1,34 €</dd></div>
 </dl>
 
-<section class="section-recette">
-  <div class="section-recette__titre"><h2>Ingrédients</h2><span>pour 1 portion</span></div>
-  <ul class="lignes-ingredients">
-    <li class="ligne-ingredient">
-      <div><span class="ligne-ingredient__nom">Pâtes</span><span class="ligne-ingredient__rayon">Épicerie</span></div>
-      <span class="ligne-ingredient__quantite">200 g</span>
-      <span class="ligne-ingredient__cout">0,32 €</span>
+<section class="recipe-section">
+  <div class="recipe-section__title"><h2>Ingrédients</h2><span>pour 1 portion</span></div>
+  <ul class="ingredient-rows">
+    <li class="ingredient-row">
+      <div><span class="ingredient-row__name">Pâtes</span><span class="ingredient-row__aisle">Épicerie</span></div>
+      <span class="ingredient-row__quantity">200 g</span>
+      <span class="ingredient-row__cost">0,32 €</span>
     </li>
   </ul>
 </section>
-<section class="section-recette">
-  <div class="section-recette__titre"><h2>Étapes</h2></div>
-  <ol class="etapes"><li>…</li></ol>
+<section class="recipe-section">
+  <div class="recipe-section__title"><h2>Étapes</h2></div>
+  <ol class="steps"><li>…</li></ol>
 </section>
 ```
 
-`.chiffres-cles` passe en 2 × 2 sous 760 px. Le coût d'une ligne est arrondi pour l'affichage seulement ; le total et le prix par portion partent de la somme exacte.
+`.key-figures` passe en 2 × 2 sous 760 px. Le coût d'une ligne est arrondi pour l'affichage seulement ; le total et le prix par portion partent de la somme exacte.
 
 ### Boîte, prix, ticket
 
 ```html
-<section class="boite boite--ombre">…</section>
-<span class="prix">3,45 €</span>
+<section class="box box--shadow">…</section>
+<span class="price">3,45 €</span>
 
 <div class="ticket">
-  <div class="ticket__ligne"><span>Pâtes 200 g</span><span>0,30 €</span></div>
+  <div class="ticket__line"><span>Pâtes 200 g</span><span>0,30 €</span></div>
   <div class="ticket__total"><span>Total</span><span>3,45 €</span></div>
 </div>
 ```
@@ -178,45 +178,45 @@ Toute la carte est cliquable : le lien du nom s'étend sur la ligne (`::after`),
 ### Navigation de période
 
 ```html
-<div class="navigation-periode">
-  <button class="bouton bouton--contour bouton--icone" aria-label="Période précédente">◀</button>
-  <h2 class="navigation-periode__titre" aria-live="polite">Semaine du 16 au 22 novembre</h2>
-  <button class="bouton bouton--contour bouton--icone" aria-label="Période suivante">▶</button>
-  <button class="bouton bouton--contour bouton--petit">Aujourd'hui</button>
+<div class="period-nav">
+  <button class="button button--outline button--icon" aria-label="Période précédente">◀</button>
+  <h2 class="period-nav__title" aria-live="polite">Semaine du 16 au 22 novembre</h2>
+  <button class="button button--outline button--icon" aria-label="Période suivante">▶</button>
+  <button class="button button--outline button--small">Aujourd'hui</button>
 </div>
 ```
 
 ### Planning : tableau (jour, semaine)
 
 ```html
-<div class="planning-defilement">
+<div class="planning-scroll">
   <table class="planning">
     <thead><tr><th scope="col"></th><th scope="col" aria-current="date">Lun. 16</th>…</tr></thead>
     <tbody>
       <tr>
         <th scope="row">Midi</th>
-        <td><div class="creneau">
-          <label class="visuellement-cache" for="c-2026-11-16-Midi">Lundi 16 midi</label>
+        <td><div class="slot">
+          <label class="visually-hidden" for="c-2026-11-16-Midi">Lundi 16 midi</label>
           <select id="c-2026-11-16-Midi">…</select>
-          <a class="creneau__recette" href="#/recettes/3">Pâtes au pesto</a>
+          <a class="slot__recipe" href="#/recipes/3">Pâtes au pesto</a>
         </div></td>
-        <td><div class="creneau creneau--vide">…</div></td>
+        <td><div class="slot slot--empty">…</div></td>
       </tr>
     </tbody>
   </table>
 </div>
 ```
 
-`.planning-defilement` permet le défilement horizontal sur mobile. Le jour courant porte `aria-current="date"`.
+`.planning-scroll` permet le défilement horizontal sur mobile. Le jour courant porte `aria-current="date"`.
 
 ### Planning : calendrier du mois
 
 ```html
-<div class="calendrier">
-  <div class="calendrier__entete">Lun</div> … <div class="calendrier__entete">Dim</div>
-  <div class="calendrier__jour calendrier__jour--hors-mois"><span class="calendrier__numero">27</span></div>
-  <div class="calendrier__jour" aria-current="date">
-    <span class="calendrier__numero">26</span>
+<div class="calendar">
+  <div class="calendar__header">Lun</div> … <div class="calendar__header">Dim</div>
+  <div class="calendar__day calendar__day--outside-month"><span class="calendar__number">27</span></div>
+  <div class="calendar__day" aria-current="date">
+    <span class="calendar__number">26</span>
     <select aria-label="26 novembre, midi">…</select>
     <select aria-label="26 novembre, soir">…</select>
   </div>
@@ -228,7 +228,7 @@ Toute la carte est cliquable : le lien du nom s'étend sur la ligne (`::after`),
 Sert au réglage des portions d'un repas dans le planning (D7).
 
 ```html
-<div class="compteur" role="group" aria-label="Portions">
+<div class="counter" role="group" aria-label="Portions">
   <button type="button" aria-label="Retirer une portion">−</button>
   <output aria-live="polite">2</output>
   <button type="button" aria-label="Ajouter une portion">+</button>
@@ -240,41 +240,41 @@ Le bouton − est `disabled` à 1.
 ### Liste de courses
 
 ```html
-<section class="rayon" data-rayon="Fruits & Légumes">
-  <h2 class="rayon__titre">Fruits & Légumes</h2>
-  <ul class="liste-courses">
-    <li class="article">
+<section class="aisle" data-aisle="Fruits & Légumes">
+  <h2 class="aisle__title">Fruits & Légumes</h2>
+  <ul class="shopping-list">
+    <li class="item">
       <label>
         <input type="checkbox">
-        <span class="article__nom">Tomates</span>
-        <span class="article__quantite">400 g</span>
+        <span class="item__name">Tomates</span>
+        <span class="item__quantity">400 g</span>
       </label>
-      <span class="article__cout">1,20 €</span>
+      <span class="item__cost">1,20 €</span>
     </li>
   </ul>
 </section>
 ```
 
-`data-rayon` reprend **exactement** la valeur `aisle` de la base (valeurs fixées par le `CHECK`) : la couleur du liseré en découle, sans table de correspondance en JS. Un article coché est barré.
+`data-aisle` reprend **exactement** la valeur `aisle` de la base (valeurs fixées par le `CHECK`) : la couleur du liseré en découle, sans table de correspondance en JS. Un article coché est barré.
 
-La couleur est définie une seule fois : tout élément `[data-rayon]` reçoit `--couleur-rayon`, héritée par ses enfants (liseré `.rayon`, pastille `.pastille-rayon`). Rayon inconnu : `--rayon-autres`.
+La couleur est définie une seule fois : tout élément `[data-aisle]` reçoit `--aisle-color`, héritée par ses enfants (liseré `.aisle`, pastille `.aisle-dot`). Rayon inconnu : `--aisle-other`.
 
 ### Référentiel d'ingrédients : carte de rayon et tableau
 
 ```html
-<div class="grille-rayons">  <!-- 3 colonnes ≥ 1440 px, 2 sur ordinateur, 1 sur mobile -->
-<section class="boite" data-rayon="Épicerie" aria-labelledby="titre-rayon-2">
+<div class="aisle-grid">  <!-- 3 colonnes ≥ 1440 px, 2 sur ordinateur, 1 sur mobile -->
+<section class="box" data-aisle="Épicerie" aria-labelledby="aisle-title-2">
   <details open>
-  <summary class="carte-rayon__entete">
-    <h2 class="carte-rayon__titre" id="titre-rayon-2">
-      <span class="pastille-rayon" aria-hidden="true"></span>Épicerie
+  <summary class="aisle-card__header">
+    <h2 class="aisle-card__title" id="aisle-title-2">
+      <span class="aisle-dot" aria-hidden="true"></span>Épicerie
     </h2>
-    <span class="carte-rayon__compteur">7 ingrédients</span>
+    <span class="aisle-card__count">7 ingrédients</span>
   </summary>
-  <table class="tableau" aria-labelledby="titre-rayon-2">
-    <thead><tr><th scope="col">Nom</th><th scope="col" class="tableau__nombre">Prix</th></tr></thead>
+  <table class="table" aria-labelledby="aisle-title-2">
+    <thead><tr><th scope="col">Nom</th><th scope="col" class="table__number">Prix</th></tr></thead>
     <tbody>
-      <tr><th scope="row">Riz</th><td class="tableau__nombre">1,90 € / kg</td></tr>
+      <tr><th scope="row">Riz</th><td class="table__number">1,90 € / kg</td></tr>
     </tbody>
   </table>
   </details>
@@ -284,50 +284,50 @@ La couleur est définie une seule fois : tout élément `[data-rayon]` reçoit `
 
 - Carte repliable : `<details>` natif (clic, Entrée ou Espace sur l'en-tête), chevron ▾ / ▸. Par défaut : **ouverte sur ordinateur, repliée sur mobile** (≤ 760 px, lu une fois à l'affichage).
 
-`.tableau` est générique (en-tête en capitales sur trait épais, lignes séparées par `--bordure-fine`) ; `.tableau__nombre` aligne à droite, avec des chiffres à chasse fixe (`tabular-nums`) plutôt que `--police-chiffres`, trop large pour les cartes. Sous un `h1`, `.sous-titre` donne le compteur ou le contexte de l'écran.
+`.table` est générique (en-tête en capitales sur trait épais, lignes séparées par `--border-thin`) ; `.table__number` aligne à droite, avec des chiffres à chasse fixe (`tabular-nums`) plutôt que `--font-numbers`, trop large pour les cartes. Sous un `h1`, `.subtitle` donne le compteur ou le contexte de l'écran.
 
 ### Formulaires
 
 ```html
-<form class="formulaire" novalidate>
-  <div class="champ">
+<form class="form" novalidate>
+  <div class="field">
     <label for="nom">Nom de la recette</label>
     <input id="nom" name="name" type="text">
-    <span class="champ__aide">Entre 2 et 100 caractères.</span>
+    <span class="field__help">Entre 2 et 100 caractères.</span>
   </div>
-  <fieldset class="champ"><legend>Régimes</legend>…</fieldset>
+  <fieldset class="field"><legend>Régimes</legend>…</fieldset>
   <div class="actions">
-    <button class="bouton bouton--tomate">Enregistrer</button>
-    <a class="bouton bouton--contour" href="#/recettes">Annuler</a>
+    <button class="button button--tomato">Enregistrer</button>
+    <a class="button button--outline" href="#/recipes">Annuler</a>
   </div>
 </form>
 ```
 
-Les erreurs sont posées par `afficherErreursChamps()` (`.erreur-champ` + `aria-invalid` + `aria-describedby`) et `afficherErreurs()` (`.notification--erreur`, `role="alert"`).
+Les erreurs sont posées par `showFieldErrors()` (`.field-error` + `aria-invalid` + `aria-describedby`) et `showErrors()` (`.notification--error`, `role="alert"`).
 
-**Formulaire de recette** (`recetteFormView.js`) :
-- `.entete-ecran` : bouton retour `←` (`bouton--icone`, avec `aria-label`) à côté du `h1`.
-- `.formulaire-recette` : deux colonnes (contenu, puis panneau `__panneau` collant avec les actions) ; une seule colonne sous 760 px.
-- `fieldset.boite` (sans `.champ`) : la légende est affichée comme un titre dans la boîte ; le `name` du fieldset (`regimes`, `ingredients`, `steps`) reçoit l'erreur de l'API.
-- `.case` dans `.liste-puces` : case à cocher en pastille (fond beurre clair quand elle est cochée).
-- `.saisie-ingredient` (liste déroulante groupée par rayon, quantité, unité g / mL / pièce(s), `×`) et `.saisie-etape` (numéro dans un rond par compteur CSS, texte, `×`).
-- `.bouton-retirer` : `×` sans bordure, avec un `aria-label` explicite.
+**Formulaire de recette** (`recipeFormView.js`) :
+- `.screen-header` : bouton retour `←` (`button--icon`, avec `aria-label`) à côté du `h1`.
+- `.recipe-form` : deux colonnes (contenu, puis panneau `__panneau` collant avec les actions) ; une seule colonne sous 760 px.
+- `fieldset.box` (sans `.field`) : la légende est affichée comme un titre dans la boîte ; le `name` du fieldset (`diets`, `ingredients`, `steps`) reçoit l'erreur de l'API.
+- `.checkbox` dans `.badge-list` : case à cocher en pastille (fond beurre clair quand elle est cochée).
+- `.ingredient-input` (liste déroulante groupée par rayon, quantité, unité g / mL / pièce(s), `×`) et `.step-input` (numéro dans un rond par compteur CSS, texte, `×`).
+- `.remove-button` : `×` sans bordure, avec un `aria-label` explicite.
 - Pas de coût en direct dans le panneau : le coût est calculé côté serveur et affiché sur la fiche.
 
 ### Notifications et état vide
 
 ```html
-<div class="notification notification--succes" role="status">Recette enregistrée.</div>
+<div class="notification notification--success" role="status">Recette enregistrée.</div>
 
-<div class="etat-vide">
+<div class="empty-state">
   <p>Aucun repas planifié sur cette période. Ajoutez des recettes à votre planning pour générer votre liste de courses.</p>
-  <a class="bouton" href="#/planning">Aller au planning</a>
+  <a class="button" href="#/planning">Aller au planning</a>
 </div>
 ```
 
 ### Utilitaire
 
-`.visuellement-cache` : texte lu par les lecteurs d'écran mais invisible (libellés de `<select>` dans les cases du planning).
+`.visually-hidden` : texte lu par les lecteurs d'écran mais invisible (libellés de `<select>` dans les cases du planning).
 
 ## 4. Accessibilité
 
@@ -344,18 +344,18 @@ Les erreurs sont posées par `afficherErreursChamps()` (`.erreur-champ` + `aria-
 | Largeur | Navigation | Contenu |
 |---|---|---|
 | ≥ 1440 px | Comme ordinateur | 1280 px max ; 3 colonnes de cartes de rayon |
-| > 760 px | Barre latérale fixe à gauche (`.entete`), fond encre, logo « student**cook** » (`.logo__accent` en tomate) + menu vertical, lien actif sur fond tomate (texte encre) | 960 px max |
+| > 760 px | Barre latérale fixe à gauche (`.site-header`), fond encre, logo « student**cook** » (`.logo__accent` en tomate) + menu vertical, lien actif sur fond tomate (texte encre) | 960 px max |
 | ≤ 760 px | Barre flottante sombre en bas, menu horizontal, logo masqué | Marge basse de 6 rem ; tableau du planning défilant horizontalement |
 
-La structure `header.entete > nav > ul.menu` est la même dans les deux cas, seul le CSS change.
+La structure `header.site-header > nav > ul.menu` est la même dans les deux cas, seul le CSS change.
 
-**Icônes du menu** : SVG écrits directement dans `index.html` (`.menu__icone`, `aria-hidden="true"`), trait en `currentColor` (elles suivent l'état actif). Le texte (`.menu__texte`) est **toujours visible** : à droite de l'icône sur ordinateur, en dessous sur mobile. Aucune bibliothèque d'icônes.
+**Icônes du menu** : SVG écrits directement dans `index.html` (`.menu__icon`, `aria-hidden="true"`), trait en `currentColor` (elles suivent l'état actif). Le texte (`.menu__label`) est **toujours visible** : à droite de l'icône sur ordinateur, en dessous sur mobile. Aucune bibliothèque d'icônes.
 
 ## 6. À ne pas faire
 
 - Coder une couleur, une taille ou un espacement en dur hors de `tokens.css`.
-- Mettre du texte blanc sur `--tomate`, ou du texte `--tomate` (non foncé) sur papier.
-- Utiliser `--beurre` pour autre chose que les prix et le jour courant.
+- Mettre du texte blanc sur `--tomato`, ou du texte `--tomato` (non foncé) sur papier.
+- Utiliser `--butter` pour autre chose que les prix et le jour courant.
 - Charger une police, une icône ou une feuille de style depuis Internet.
 - Ajouter un framework CSS, un préprocesseur ou une étape de build.
 - Utiliser `innerHTML` pour construire un composant.

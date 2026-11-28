@@ -81,7 +81,7 @@ student-cook/
 │       └── Infrastructure/
 │           └── Database.php
 ├── database/           # schema.sql · seed.sql · init.php
-├── docs/               # SPEC.md · MODELE_DONNEES.md · TESTS.md · DECISIONS.md · DESIGN_SYSTEM.md
+├── docs/               # SPEC.md · DATA_MODEL.md · TESTS.md · DECISIONS.md · DESIGN_SYSTEM.md
 ├── humain/             # DEPASSEMENT.md · JOURNAL_PROMPTS.md (docs pour humains)
 ├── .github/            # PULL_REQUEST_TEMPLATE.md
 └── AGENTS.md · CLAUDE.md · README.md · Dockerfile · docker-compose.yml
@@ -143,7 +143,7 @@ abstract class AbstractController {
     }
 
     protected function jsonError(array $errors, int $status = 422): void {
-        $this->json(['erreurs' => $errors], $status);
+        $this->json(['errors' => (object) $errors], $status);
     }
 }
 ```
@@ -178,7 +178,7 @@ abstract class AbstractRepository {
 
 ### Exceptions métier (`Domain/Exceptions/`)
 
-Toutes héritent de `AppException`, qui porte ses erreurs au format de l'API (`['champ' => 'message']`).
+Toutes héritent de `AppException`, qui porte ses erreurs au format de l'API (`['field' => 'message']`).
 
 ```php
 <?php
@@ -186,7 +186,7 @@ namespace StudentCook\Domain\Exceptions;
 
 abstract class AppException extends \Exception { /* getErrors(): array<string, string> */ }
 class ValidationException extends AppException {}          // 422
-class RecipeNotFoundException extends AppException { … }   // 404, champ « recette »
+class RecipeNotFoundException extends AppException { … }   // 404, champ « recipe »
 class RecipeIsPlannedException extends AppException { … }  // 409, message de D6
 ```
 
@@ -222,7 +222,13 @@ class RecipeIsPlannedException extends AppException { … }  // 409, message de 
 - Ne modifie que les fichiers liés à la demande. Pas de refactorisation globale sans accord préalable.
 
 ### Lisibilité et style
-- **Nommage explicite**, une seule langue par couche (convention existante) : **anglais** en PHP et SQL, **français** en JS et CSS. Ne mélange jamais les deux dans un même fichier. Portée des variables limitée au strict nécessaire.
+- **Nommage explicite** et portée des variables limitée au strict nécessaire.
+- **Langue** :
+  - **Anglais** pour tout le code : PHP, SQL, JS, CSS (classes, variables, `data-*`), noms de fichiers, routes API et routes du front (`#/recipes`), clés JSON (données et erreurs).
+  - **Français** pour les textes affichés, les messages d'erreur, les commentaires, la documentation et les messages de commit.
+  - Exception : les documents de `docs/` et `humain/` gardent leur nom français (`DECISIONS.md`, `JOURNAL_PROMPTS.md`…), sauf `docs/DATA_MODEL.md`.
+  - Les valeurs venant de la base restent telles quelles (ex. rayon `Épicerie`, utilisé dans `data-aisle`).
+  - **Branches** : en anglais, sans accent ni apostrophe, au format `type/numero-description` (ex. `feat/11-delete-recipe`).
 - **Formatage constant** : PSR-12 en PHP (4 espaces), même style en JS ; pas d'imbrication profonde (retour anticipé).
 - **Commentaires utiles** : explique le *pourquoi* (choix, contrainte, piège, décision Dx), jamais une paraphrase du code. Pas de commentaire s'il n'apporte rien.
 
@@ -252,7 +258,7 @@ Aucun linter ni test automatisé n'est installé (zéro dépendance). Le minimum
 - La liste de courses est **calculée** à partir du planning, jamais stockée.
 
 ### Format des réponses
-- Erreurs API au format `{"erreurs": {"champ": "message"}}` :
+- Erreurs API au format `{"errors": {"field": "message"}}` :
   - 422 : validation échouée
   - 404 : ressource introuvable
   - 409 : doublon ou suppression refusée (RESTRICT)

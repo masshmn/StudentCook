@@ -8,6 +8,6 @@ class RecipeNotFoundException extends AppException
 {
     public function __construct()
     {
-        parent::__construct(['recette' => 'Recette introuvable.']);
+        parent::__construct(['recipe' => 'Recette introuvable.']);
     }
 }

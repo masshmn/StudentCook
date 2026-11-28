@@ -260,7 +260,7 @@ Les portions d'un repas n'affectent **que** la liste de courses : la recette, sa
 - **Transactions** pour les modifications de recettes (ingrédients + étapes)
 - **Montants en centimes** en base (INTEGER), conversion en euros pour l'affichage
 - **Validation côté serveur** : tous les formulaires doivent être validés par l'API
-- **Format d'erreur** : `{"erreurs": {"champ": "message"}}`
+- **Format d'erreur** : `{"errors": {"field": "message"}}`
 
 ---
 

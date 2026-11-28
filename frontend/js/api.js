@@ -1,70 +1,70 @@
 // Seul fichier du front autorisé à appeler fetch.
 
-const PREFIXE = '/api';
+const PREFIX = '/api';
 
-/** Erreur d'appel à l'API : le front affiche `erreurs` tel quel (format { champ: message }). */
+/** Erreur d'appel à l'API : le front affiche `errors` tel quel (format { champ: message }). */
 export class ApiError extends Error {
     /**
      * @param {number} status code HTTP, 0 si le serveur est injoignable
-     * @param {Record<string, string>} erreurs
+     * @param {Record<string, string>} errors
      */
-    constructor(status, erreurs) {
-        super(Object.values(erreurs).join(' '));
+    constructor(status, errors) {
+        super(Object.values(errors).join(' '));
         this.name = 'ApiError';
         this.status = status;
-        this.erreurs = erreurs;
+        this.errors = errors;
     }
 }
 
-const ERREUR_RESEAU = { reseau: 'Serveur injoignable.' };
-const ERREUR_SERVEUR = { serveur: 'Erreur du serveur, réessayez.' };
+const NETWORK_ERROR = { network: 'Serveur injoignable.' };
+const SERVER_ERROR = { server: 'Erreur du serveur, réessayez.' };
 
-function estObjetErreurs(valeur) {
-    return typeof valeur === 'object' && valeur !== null && !Array.isArray(valeur)
-        && Object.keys(valeur).length > 0;
+function isErrorObject(value) {
+    return typeof value === 'object' && value !== null && !Array.isArray(value)
+        && Object.keys(value).length > 0;
 }
 
-async function requete(methode, chemin, corps) {
-    const options = { method: methode, headers: { Accept: 'application/json' } };
-    if (corps !== undefined) {
+async function request(method, path, body) {
+    const options = { method, headers: { Accept: 'application/json' } };
+    if (body !== undefined) {
         options.headers['Content-Type'] = 'application/json';
-        options.body = JSON.stringify(corps);
+        options.body = JSON.stringify(body);
     }
 
-    let reponse;
+    let response;
     try {
-        reponse = await fetch(PREFIXE + chemin, options);
+        response = await fetch(PREFIX + path, options);
     } catch {
-        throw new ApiError(0, ERREUR_RESEAU);
+        throw new ApiError(0, NETWORK_ERROR);
     }
 
-    if (reponse.status === 204) {
+    if (response.status === 204) {
         return null;
     }
 
-    let donnees;
+    let data;
     try {
-        donnees = await reponse.json();
+        data = await response.json();
     } catch {
         // Réponse vide ou non JSON (page HTML, erreur PHP…)
-        throw new ApiError(reponse.status, ERREUR_SERVEUR);
+        throw new ApiError(response.status, SERVER_ERROR);
     }
 
-    if (reponse.ok) {
-        return donnees;
+    if (response.ok) {
+        return data;
     }
 
-    const erreurs = estObjetErreurs(donnees?.erreurs) ? donnees.erreurs : ERREUR_SERVEUR;
-    throw new ApiError(reponse.status, erreurs);
+    const errors = isErrorObject(data?.errors) ? data.errors : SERVER_ERROR;
+    throw new ApiError(response.status, errors);
 }
 
-// Renvoient le JSON (null si 204) ou lèvent une ApiError. chemin sans /api : '/recipes/12'.
+// Renvoient le JSON (null si 204) ou lèvent une ApiError. path sans /api : '/recipes/12'.
 
-/** @param {string} chemin @returns {Promise<unknown>} */
-export const get = (chemin) => requete('GET', chemin);
-/** @param {string} chemin @param {object} [corps] @returns {Promise<unknown>} */
-export const post = (chemin, corps) => requete('POST', chemin, corps ?? {});
-/** @param {string} chemin @param {object} [corps] @returns {Promise<unknown>} */
-export const put = (chemin, corps) => requete('PUT', chemin, corps ?? {});
-/** @param {string} chemin @returns {Promise<unknown>} */
-export const supprimer = (chemin) => requete('DELETE', chemin);
+/** @param {string} path @returns {Promise<unknown>} */
+export const get = (path) => request('GET', path);
+/** @param {string} path @param {object} [body] @returns {Promise<unknown>} */
+export const post = (path, body) => request('POST', path, body ?? {});
+/** @param {string} path @param {object} [body] @returns {Promise<unknown>} */
+export const put = (path, body) => request('PUT', path, body ?? {});
+/** @param {string} path @returns {Promise<unknown>} */
+export const remove = (path) => request('DELETE', path);

@@ -1,37 +1,37 @@
-// Routeur par hash : #/recettes, #/recettes/12… Affiche la vue sans rechargement.
-import { afficherErreurs } from './dom.js';
+// Routeur par hash : #/recipes, #/recipes/12… Affiche la vue sans rechargement.
+import { showErrors } from './dom.js';
 import { ApiError } from './api.js';
 
-const ENTIER_POSITIF = /^[1-9][0-9]*$/;
+const POSITIVE_INTEGER = /^[1-9][0-9]*$/;
 
-/** « #/recettes/12/ » → ['recettes', '12'] ; null si l'encodage est invalide. */
-function lireSegments(hash) {
-    const chemin = hash.replace(/^#\/?/, '').replace(/\/+$/, '');
-    if (chemin === '') {
+/** « #/recipes/12/ » → ['recipes', '12'] ; null si l'encodage est invalide. */
+function readSegments(hash) {
+    const path = hash.replace(/^#\/?/, '').replace(/\/+$/, '');
+    if (path === '') {
         return [];
     }
     try {
-        return chemin.split('/').map(decodeURIComponent);
+        return path.split('/').map(decodeURIComponent);
     } catch {
         return null; // ex. « #/%E0 »
     }
 }
 
-/** Compare les segments à un motif (« recettes/:id ») ; renvoie les paramètres ou null. */
-function correspondre(motif, segments) {
-    const parties = motif.split('/');
-    if (parties.length !== segments.length) {
+/** Compare les segments à un motif (« recipes/:id ») ; renvoie les paramètres ou null. */
+function match(pattern, segments) {
+    const parts = pattern.split('/');
+    if (parts.length !== segments.length) {
         return null;
     }
     const params = {};
-    for (let i = 0; i < parties.length; i++) {
-        if (parties[i] === ':id') {
+    for (let i = 0; i < parts.length; i++) {
+        if (parts[i] === ':id') {
             const id = Number(segments[i]);
-            if (!ENTIER_POSITIF.test(segments[i]) || !Number.isSafeInteger(id)) {
+            if (!POSITIVE_INTEGER.test(segments[i]) || !Number.isSafeInteger(id)) {
                 return null;
             }
             params.id = id;
-        } else if (parties[i] !== segments[i]) {
+        } else if (parts[i] !== segments[i]) {
             return null;
         }
     }
@@ -39,64 +39,64 @@ function correspondre(motif, segments) {
 }
 
 /** Allume le lien du menu dont le premier segment correspond (null = aucun). */
-function marquerLienActif(premierSegment) {
-    document.querySelectorAll('nav a[href^="#/"]').forEach((lien) => {
-        const segmentLien = lien.getAttribute('href').replace(/^#\//, '').split('/')[0];
+function markActiveLink(firstSegment) {
+    document.querySelectorAll('nav a[href^="#/"]').forEach((link) => {
+        const linkSegment = link.getAttribute('href').replace(/^#\//, '').split('/')[0];
         // aria-current est la seule marque de l'état actif (le CSS s'appuie dessus).
-        if (premierSegment !== null && segmentLien === premierSegment) {
-            lien.setAttribute('aria-current', 'page');
+        if (firstSegment !== null && linkSegment === firstSegment) {
+            link.setAttribute('aria-current', 'page');
         } else {
-            lien.removeAttribute('aria-current');
+            link.removeAttribute('aria-current');
         }
     });
 }
 
 /**
- * routes : [{ motif: 'recettes/:id', vue: { afficher(conteneur, params) } }]
- * routeParDefaut : cible quand le hash est vide (« / » ou « #/ »)
+ * routes : [{ pattern: 'recipes/:id', view: { render(container, params) } }]
+ * defaultRoute : cible quand le hash est vide (« / » ou « #/ »)
  */
-export function demarrerRouteur({ conteneur, routes, vueIntrouvable, routeParDefaut }) {
-    async function naviguer() {
-        const segments = lireSegments(location.hash);
+export function startRouter({ container, routes, notFoundView, defaultRoute }) {
+    async function navigate() {
+        const segments = readSegments(location.hash);
 
         if (segments !== null && segments.length === 0) {
             // replace : pas d'entrée parasite dans l'historique ; déclenche hashchange.
-            location.replace(`#/${routeParDefaut}`);
+            location.replace(`#/${defaultRoute}`);
             return;
         }
 
-        let vue = vueIntrouvable;
+        let view = notFoundView;
         let params = {};
         if (segments !== null) {
             for (const route of routes) {
-                const trouve = correspondre(route.motif, segments);
-                if (trouve !== null) {
-                    vue = route.vue;
-                    params = trouve;
+                const found = match(route.pattern, segments);
+                if (found !== null) {
+                    view = route.view;
+                    params = found;
                     break;
                 }
             }
         }
 
-        marquerLienActif(vue === vueIntrouvable ? null : (segments?.[0] ?? null));
+        markActiveLink(view === notFoundView ? null : (segments?.[0] ?? null));
 
         // Chaque navigation a sa propre zone : si l'écran change pendant qu'une vue attend
         // une réponse de l'API, cette vue écrit dans une zone déjà retirée (rien ne s'affiche).
         const zone = document.createElement('div');
-        zone.className = 'zone-vue';
-        conteneur.replaceChildren(zone);
+        zone.className = 'view-zone';
+        container.replaceChildren(zone);
         window.scrollTo(0, 0);
 
         try {
-            await vue.afficher(zone, params);
-        } catch (erreur) {
-            console.error(erreur);
+            await view.render(zone, params);
+        } catch (error) {
+            console.error(error);
             // Erreur d'API (serveur injoignable, 500…) : son message est plus utile que le texte générique.
-            const erreurs = erreur instanceof ApiError ? erreur.erreurs : { vue: "Impossible d'afficher cet écran." };
-            afficherErreurs(zone, erreurs);
+            const errors = error instanceof ApiError ? error.errors : { view: "Impossible d'afficher cet écran." };
+            showErrors(zone, errors);
         }
     }
 
-    window.addEventListener('hashchange', naviguer);
-    naviguer();
+    window.addEventListener('hashchange', navigate);
+    navigate();
 }
