@@ -13,6 +13,9 @@ database/student_cook.db
 .env.local
 .env.*.local
 
+# Claude Code : .claude/settings.json est partagé, les réglages personnels restent locaux
+.claude/settings.local.json
+
 # Fichiers système
 .DS_Store
 .DS_Store?

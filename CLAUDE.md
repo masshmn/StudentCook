@@ -16,7 +16,8 @@
 - **docs/TESTS.md** : 11 cas de test manuels (7 normaux, 3 limites, 1 piège)
 
 ### Règles strictes
-- **Git** : Ne fais JAMAIS `git commit` ni `git push`. Nous relisons et commitons nous-mêmes.
+- **Git** : Ne fais JAMAIS `git commit` ni `git push`. Nous relisons et commitons nous-mêmes (refus imposé par `.claude/settings.json`).
+- **Branche** : Avant de modifier un fichier, vérifie et annonce la branche et le dossier (plusieurs worktrees existent). Rappel automatique à chaque message, et confirmation demandée pour modifier un fichier sur `main` ou `develop` (hooks de `.claude/settings.json`).
 - **Échecs répétés** : Si une correction échoue deux fois sur le même point, arrête-toi et résume le problème au lieu de réessayer.
 - **Langue** : Réponds en français, messages d'erreur en français, commentaires en français si nécessaire.
 
