@@ -7,7 +7,7 @@ namespace StudentCook\Http\Validation;
 use StudentCook\Domain\Exceptions\ValidationException;
 
 /**
- * Forme du corps de POST /api/recipes (sans accès à la base : l'existence des ingrédients
+ * Forme du corps de POST /api/recipes et PUT /api/recipes/{id} (sans accès à la base : l'existence des ingrédients
  * et l'unicité du nom sont vérifiées par RecipeService).
  * `mixed` sur les méthodes qui lisent le JSON brut : le client peut envoyer n'importe quel type,
  * c'est justement ce qu'elles vérifient (seul cas inévitable).
@@ -34,7 +34,7 @@ final class RecipeValidator
      *     is_vegetarian: bool, is_vegan: bool, is_gluten_free: bool, is_halal: bool,
      *     ingredients: list<array{ingredient_id: int, quantity: int}>,
      *     steps: list<string>
-     * } forme reprise telle quelle par RecipeService::create() et RecipeRepository::create()
+     * } forme reprise telle quelle par RecipeService et RecipeRepository (create() et update())
      * @throws ValidationException
      */
     public function validate(array $body): array

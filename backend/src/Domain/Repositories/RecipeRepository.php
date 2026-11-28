@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace StudentCook\Domain\Repositories;
 
+use Closure;
 use PDO;
 use StudentCook\Domain\AbstractRepository;
 use Throwable;
@@ -79,17 +80,17 @@ final class RecipeRepository extends AbstractRepository
     }
 
     /**
-     * Noms bruts : la comparaison sans accents se fait dans RecipeService
-     * (COLLATE NOCASE ignore la casse ASCII, pas les accents).
+     * Noms bruts indexés par id : RecipeService y lit à la fois l'existence d'une recette
+     * et les doublons de nom (comparaison sans accents : COLLATE NOCASE ignore la casse ASCII, pas les accents).
      *
-     * @return list<string>
+     * @return array<int, string> [id => nom]
      */
     public function findAllNames(): array
     {
-        $statement = $this->pdo->prepare('SELECT name FROM recipes');
+        $statement = $this->pdo->prepare('SELECT id, name FROM recipes');
         $statement->execute();
 
-        return $statement->fetchAll(PDO::FETCH_COLUMN);
+        return $statement->fetchAll(PDO::FETCH_KEY_PAIR);
     }
 
     /**
@@ -101,49 +102,117 @@ final class RecipeRepository extends AbstractRepository
      */
     public function create(array $recipe): int
     {
-        $this->pdo->beginTransaction();
-        try {
-            $recipeStatement = $this->pdo->prepare(
+        return $this->inTransaction(function () use ($recipe): int {
+            $statement = $this->pdo->prepare(
                 'INSERT INTO recipes (name, prep_time, servings, is_vegetarian, is_vegan, is_gluten_free, is_halal)
                  VALUES (:name, :prep_time, :servings, :is_vegetarian, :is_vegan, :is_gluten_free, :is_halal)'
             );
-            $recipeStatement->execute([
-                'name' => $recipe['name'],
-                'prep_time' => $recipe['prep_time'],
-                'servings' => $recipe['servings'],
-                'is_vegetarian' => (int) $recipe['is_vegetarian'],
-                'is_vegan' => (int) $recipe['is_vegan'],
-                'is_gluten_free' => (int) $recipe['is_gluten_free'],
-                'is_halal' => (int) $recipe['is_halal'],
-            ]);
+            $statement->execute($this->recipeParameters($recipe));
             $recipeId = (int) $this->pdo->lastInsertId();
 
-            $ingredientStatement = $this->pdo->prepare(
-                'INSERT INTO recipe_ingredients (recipe_id, ingredient_id, quantity)
-                 VALUES (:recipe_id, :ingredient_id, :quantity)'
-            );
-            foreach ($recipe['ingredients'] as $line) {
-                $ingredientStatement->execute([
-                    'recipe_id' => $recipeId,
-                    'ingredient_id' => $line['ingredient_id'],
-                    'quantity' => $line['quantity'],
-                ]);
-            }
-
-            $stepStatement = $this->pdo->prepare(
-                'INSERT INTO recipe_steps (recipe_id, step_number, description)
-                 VALUES (:recipe_id, :step_number, :description)'
-            );
-            foreach ($recipe['steps'] as $index => $description) {
-                $stepStatement->execute([
-                    'recipe_id' => $recipeId,
-                    'step_number' => $index + 1,
-                    'description' => $description,
-                ]);
-            }
-
-            $this->pdo->commit();
+            $this->insertIngredientsAndSteps($recipeId, $recipe);
             return $recipeId;
+        });
+    }
+
+    /**
+     * Remplace tous les champs, les ingrédients et les étapes dans une seule transaction.
+     * UPDATE (et non suppression + recréation) : l'id ne change pas, donc les repas du planning
+     * qui pointent vers cette recette affichent la nouvelle version sans toucher à meal_planning.
+     *
+     * @param array<string, int|string|bool|list<string|array<string, int>>> $recipe forme décrite par RecipeValidator::validate()
+     * @return bool false si l'id n'existe pas (rien n'est écrit)
+     */
+    public function update(int $id, array $recipe): bool
+    {
+        return $this->inTransaction(function () use ($id, $recipe): bool {
+            $statement = $this->pdo->prepare(
+                'UPDATE recipes
+                 SET name = :name, prep_time = :prep_time, servings = :servings,
+                     is_vegetarian = :is_vegetarian, is_vegan = :is_vegan,
+                     is_gluten_free = :is_gluten_free, is_halal = :is_halal
+                 WHERE id = :id'
+            );
+            $statement->execute(['id' => $id, ...$this->recipeParameters($recipe)]);
+            // SQLite compte les lignes trouvées, même si les valeurs n'ont pas changé : 0 = id inexistant.
+            if ($statement->rowCount() === 0) {
+                return false;
+            }
+
+            $this->pdo->prepare('DELETE FROM recipe_ingredients WHERE recipe_id = :recipe_id')
+                ->execute(['recipe_id' => $id]);
+            $this->pdo->prepare('DELETE FROM recipe_steps WHERE recipe_id = :recipe_id')
+                ->execute(['recipe_id' => $id]);
+            $this->insertIngredientsAndSteps($id, $recipe);
+            return true;
+        });
+    }
+
+    /**
+     * Colonnes de la table recipes, communes à l'INSERT et à l'UPDATE (drapeaux en 0/1 pour les CHECK).
+     *
+     * @param array<string, int|string|bool|list<string|array<string, int>>> $recipe
+     * @return array<string, int|string>
+     */
+    private function recipeParameters(array $recipe): array
+    {
+        return [
+            'name' => $recipe['name'],
+            'prep_time' => $recipe['prep_time'],
+            'servings' => $recipe['servings'],
+            'is_vegetarian' => (int) $recipe['is_vegetarian'],
+            'is_vegan' => (int) $recipe['is_vegan'],
+            'is_gluten_free' => (int) $recipe['is_gluten_free'],
+            'is_halal' => (int) $recipe['is_halal'],
+        ];
+    }
+
+    /**
+     * À appeler dans une transaction ouverte : les étapes sont numérotées 1, 2, 3… dans l'ordre reçu.
+     *
+     * @param array<string, int|string|bool|list<string|array<string, int>>> $recipe
+     */
+    private function insertIngredientsAndSteps(int $recipeId, array $recipe): void
+    {
+        $ingredientStatement = $this->pdo->prepare(
+            'INSERT INTO recipe_ingredients (recipe_id, ingredient_id, quantity)
+             VALUES (:recipe_id, :ingredient_id, :quantity)'
+        );
+        foreach ($recipe['ingredients'] as $line) {
+            $ingredientStatement->execute([
+                'recipe_id' => $recipeId,
+                'ingredient_id' => $line['ingredient_id'],
+                'quantity' => $line['quantity'],
+            ]);
+        }
+
+        $stepStatement = $this->pdo->prepare(
+            'INSERT INTO recipe_steps (recipe_id, step_number, description)
+             VALUES (:recipe_id, :step_number, :description)'
+        );
+        foreach ($recipe['steps'] as $index => $description) {
+            $stepStatement->execute([
+                'recipe_id' => $recipeId,
+                'step_number' => $index + 1,
+                'description' => $description,
+            ]);
+        }
+    }
+
+    /**
+     * Exécute $work entre beginTransaction() et commit() ; rollBack() puis relance si quoi que ce soit échoue.
+     *
+     * @template T of int|bool
+     * @param Closure(): T $work
+     * @return T
+     */
+    private function inTransaction(Closure $work): int|bool
+    {
+        $this->pdo->beginTransaction();
+        try {
+            $result = $work();
+            $this->pdo->commit();
+            return $result;
         } catch (Throwable $exception) {
             // commit() raté peut déjà avoir clos la transaction : un rollBack() de trop masquerait l'erreur d'origine.
             if ($this->pdo->inTransaction()) {

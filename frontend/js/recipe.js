@@ -11,6 +11,16 @@ export const backButton = () => el('a', {
     'aria-label': 'Retour aux recettes',
 }, '←');
 
+/**
+ * Écran d'un id inexistant (404), commun à la fiche et au formulaire de modification :
+ * un seul message (le titre), avec le moyen de revenir.
+ * @returns {HTMLElement[]}
+ */
+export const recipeNotFound = () => [
+    el('h1', {}, 'Recette introuvable'),
+    el('a', { class: 'button', href: '#/recipes' }, 'Retour aux recettes'),
+];
+
 // data-diet correspond aux couleurs de components.css. Partagée avec le formulaire de recette.
 export const DIETS = [
     { field: 'is_vegetarian', diet: 'vegetarian', label: 'Végétarien' },

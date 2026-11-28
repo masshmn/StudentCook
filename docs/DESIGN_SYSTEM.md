@@ -129,7 +129,10 @@ Toute la carte est cliquable : le lien du nom s'étend sur la ligne (`::after`),
 ### Détail d'une recette
 
 ```html
-<a class="button button--outline button--icon" href="#/recipes" aria-label="Retour aux recettes">←</a>
+<div class="recipe-toolbar">
+  <a class="button button--outline button--icon" href="#/recipes" aria-label="Retour aux recettes">←</a>
+  <div class="actions"><a class="button button--outline" href="#/recipes/1/edit">Modifier</a></div>
+</div>
 <header class="recipe-header">
   <div>
     <div class="badge-list">…</div>

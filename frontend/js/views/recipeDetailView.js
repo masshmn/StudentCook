@@ -1,6 +1,6 @@
 import { get, ApiError } from '../api.js';
 import { el, formatEuros } from '../dom.js';
-import { dietBadges, formatQuantity, formatServings, backButton } from '../recipe.js';
+import { dietBadges, formatQuantity, formatServings, backButton, recipeNotFound } from '../recipe.js';
 
 /** Une case du bandeau « Temps · Portions · Par portion · Total ». */
 const keyFigure = (label, value) => el('div', {}, el('dt', {}, label), el('dd', {}, value));
@@ -25,12 +25,8 @@ export async function render(container, params) {
     try {
         recipe = await get(`/recipes/${params.id}`);
     } catch (error) {
-        // Id inexistant : un seul message (le titre), avec le moyen de revenir.
         if (error instanceof ApiError && error.status === 404) {
-            container.append(
-                el('h1', {}, 'Recette introuvable'),
-                el('a', { class: 'button', href: '#/recipes' }, 'Retour aux recettes'),
-            );
+            container.append(...recipeNotFound());
             return;
         }
         throw error; // autres erreurs : affichées par le routeur
@@ -40,7 +36,13 @@ export async function render(container, params) {
     const perServing = formatEuros(recipe.cost_per_serving_cents);
 
     container.append(
-        backButton(),
+        // Retour à gauche, actions à droite (le futur « Supprimer » de #11 rejoindra « Modifier »).
+        el('div', { class: 'recipe-toolbar' },
+            backButton(),
+            el('div', { class: 'actions' },
+                el('a', { class: 'button button--outline', href: `#/recipes/${recipe.id}/edit` }, 'Modifier'),
+            ),
+        ),
         el('header', { class: 'recipe-header' },
             el('div', {},
                 // Pas de bloc vide (et donc pas d'espace) si la recette n'a aucun régime.
