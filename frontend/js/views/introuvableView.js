@@ -6,6 +6,6 @@ export function afficher(conteneur) {
         el('h1', {}, 'Page introuvable'),
         // location.hash vient de l'URL : affiché en texte uniquement (textContent).
         el('p', {}, `Aucun écran ne correspond à l'adresse « ${location.hash} ».`),
-        el('a', { class: 'bouton', href: '#/recettes' }, 'Retour au catalogue'),
+        el('a', { class: 'bouton', href: '#/recettes' }, 'Retour aux recettes'),
     );
 }

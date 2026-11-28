@@ -6,6 +6,7 @@ namespace StudentCook\Http\Controllers;
 
 use StudentCook\Domain\Exceptions\AppException;
 use StudentCook\Domain\Exceptions\RecipeIsPlannedException;
+use StudentCook\Domain\Exceptions\RecipeNameTakenException;
 use StudentCook\Domain\Exceptions\RecipeNotFoundException;
 use StudentCook\Domain\Exceptions\ValidationException;
 use StudentCook\Http\AbstractController;
@@ -17,11 +18,19 @@ final class ErrorController extends AbstractController
         ValidationException::class      => 422,
         RecipeNotFoundException::class  => 404,
         RecipeIsPlannedException::class => 409,
+        RecipeNameTakenException::class => 409,
     ];
 
     public function appError(AppException $exception): void
     {
-        $status = self::STATUS_BY_EXCEPTION[$exception::class] ?? null;
+        $status = null;
+        // instanceof : une sous-classe (ex. d'une ValidationException) hérite du code de sa mère.
+        foreach (self::STATUS_BY_EXCEPTION as $exceptionClass => $exceptionStatus) {
+            if ($exception instanceof $exceptionClass) {
+                $status = $exceptionStatus;
+                break;
+            }
+        }
         if ($status === null) {
             // Exception métier oubliée dans la table : bug à corriger, pas un message pour le client.
             error_log('Exception métier sans code HTTP : ' . $exception::class);
@@ -39,6 +48,11 @@ final class ErrorController extends AbstractController
     public function invalidJson(): void
     {
         $this->jsonError(['json' => 'Corps de requête invalide.'], 422);
+    }
+
+    public function unsupportedMediaType(): void
+    {
+        $this->jsonError(['json' => 'Le corps de la requête doit être envoyé en JSON (Content-Type: application/json).'], 415);
     }
 
     public function serverError(): void

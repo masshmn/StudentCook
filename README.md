@@ -15,6 +15,7 @@ docker compose up --build
 Puis ouvrir http://localhost:8000.
 
 - Au démarrage, `database/init.php` initialise la base. **S'il échoue, le conteneur s'arrête** (voir les logs : `docker compose logs app`).
+- Une base créée avec un ancien schéma est refusée (version dans `PRAGMA user_version`) : la recréer avec `docker compose run --rm app php database/init.php --reset`.
 - Le code (`backend/`, `frontend/`, `database/`) est monté dans le conteneur : une modification est visible au rechargement de la page, sans rebuild.
 - La base SQLite est stockée dans le volume Docker `db-data` (`database/data/student_cook.db`), jamais dans le dépôt.
 
@@ -31,6 +32,13 @@ Sans Docker (PHP 8.3 avec `pdo_sqlite`) :
 php database/init.php
 php -S localhost:8000 -t backend/public backend/public/index.php
 ```
+
+### Tester la version mobile
+
+Le port n'est ouvert que sur cette machine (`127.0.0.1`) : l'application n'a pas de compte, elle ne doit pas être joignable depuis le réseau.
+
+- **Le plus simple** : Chrome → DevTools (`Cmd+Option+I`) → barre d'appareils (`Cmd+Shift+M`) → « iPhone 12 » (390 px, taille de la maquette).
+- **Sur un vrai téléphone**, ponctuellement et sur un Wi-Fi de confiance : `php -S 0.0.0.0:8000 -t backend/public backend/public/index.php` (sans Docker), ouvrir `http://<IP du Mac>:8000` sur le téléphone, puis arrêter le serveur.
 
 ## Stack
 
@@ -57,7 +65,7 @@ Autoload PSR-4 maison : `StudentCook\` → `backend/src/`. Fuseau horaire : `Eur
 - Code (classes, méthodes, variables, routes) **en anglais** ; textes affichés et messages d'erreur **en français**.
 - Routes au pluriel : `/api/recipes`, `/api/recipes/{id}`, `/api/ingredients`…
 - `{id}` n'accepte qu'un entier strictement positif.
-- Pour `POST` / `PUT` / `PATCH`, le corps doit être un **objet JSON**, validé côté serveur.
+- Pour `POST` / `PUT` / `PATCH`, le corps doit être un **objet JSON** envoyé avec `Content-Type: application/json` (sinon 415), validé côté serveur. Avec curl : `curl -X POST -H 'Content-Type: application/json' -d '{…}' …`.
 - Montants en **centimes** (entiers).
 
 Ajouter une route : une ligne dans `API_ROUTES` (`backend/public/index.php`) :
@@ -78,6 +86,7 @@ Le Controller reçoit les `{id}` en `int`, puis le corps JSON (tableau) en derni
 |------|-----|
 | 404 | Route ou ressource introuvable (y compris mauvaise méthode HTTP) |
 | 409 | Doublon ou suppression refusée (recette planifiée) |
+| 415 | `POST` / `PUT` / `PATCH` sans `Content-Type: application/json` (protège des requêtes envoyées par un autre site) |
 | 422 | Validation échouée ou corps JSON invalide |
 | 500 | Erreur imprévue (message générique, détail uniquement dans les logs serveur) |
 

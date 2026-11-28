@@ -1,0 +1,79 @@
+<?php
+
+declare(strict_types=1);
+
+namespace StudentCook\Http\Controllers;
+
+use StudentCook\Domain\Exceptions\RecipeNotFoundException;
+use StudentCook\Domain\Services\RecipeCatalogService;
+use StudentCook\Domain\Services\RecipeService;
+use StudentCook\Http\AbstractController;
+use StudentCook\Http\Validation\RecipeValidator;
+
+final class RecipeController extends AbstractController
+{
+    private RecipeCatalogService $catalog;
+
+    public function __construct()
+    {
+        $this->catalog = new RecipeCatalogService();
+    }
+
+    // GET /api/recipes
+    public function index(): void
+    {
+        $this->json(array_map($this->formatSummary(...), $this->catalog->listWithCost()));
+    }
+
+    // GET /api/recipes/{id} — id inexistant : RecipeNotFoundException, convertie en 404 par index.php.
+    public function show(int $id): void
+    {
+        $recipe = $this->catalog->detailWithCost($id) ?? throw new RecipeNotFoundException();
+
+        $detail = $this->formatSummary($recipe);
+        $detail['total_cost_cents'] = $recipe['total_cost_cents'];
+        // price_per_unit n'est pas exposé : l'écran affiche le coût de la ligne, déjà calculé.
+        $detail['ingredients'] = array_map(fn (array $ingredient): array => [
+            'id' => $ingredient['id'],
+            'name' => $ingredient['name'],
+            'aisle' => $ingredient['aisle'],
+            'unit' => $ingredient['unit'],
+            'quantity' => $ingredient['quantity'],
+            'cost_cents' => $ingredient['cost_cents'],
+        ], $recipe['ingredients']);
+        $detail['steps'] = $recipe['steps'];
+
+        $this->json($detail);
+    }
+
+    // POST /api/recipes — erreurs (422, 409) levées en exceptions, traduites par index.php.
+    /** @param array<string, mixed> $body corps JSON décodé par le routeur */
+    public function store(array $body): void
+    {
+        $recipe = (new RecipeValidator())->validate($body);
+        $recipeId = (new RecipeService())->create($recipe);
+
+        $this->json(['id' => $recipeId], 201);
+    }
+
+    /**
+     * Champs communs à la liste et au détail ; les drapeaux SQLite (0/1) deviennent des booléens JSON.
+     *
+     * @param array<string, int|string|list<array<string, int|string>>> $recipe
+     * @return array<string, int|string|bool>
+     */
+    private function formatSummary(array $recipe): array
+    {
+        return [
+            'id' => $recipe['id'],
+            'name' => $recipe['name'],
+            'prep_time' => $recipe['prep_time'],
+            'servings' => $recipe['servings'],
+            'cost_per_serving_cents' => $recipe['cost_per_serving_cents'],
+            'is_vegetarian' => (bool) $recipe['is_vegetarian'],
+            'is_vegan' => (bool) $recipe['is_vegan'],
+            'is_gluten_free' => (bool) $recipe['is_gluten_free'],
+            'is_halal' => (bool) $recipe['is_halal'],
+        ];
+    }
+}
