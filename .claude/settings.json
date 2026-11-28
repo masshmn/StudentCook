@@ -11,7 +11,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "php \"$CLAUDE_PROJECT_DIR/.claude/hooks/verifier-branche.php\" contexte"
+            "command": "php \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-branch.php\" context"
           }
         ]
       }
@@ -21,7 +21,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "php \"$CLAUDE_PROJECT_DIR/.claude/hooks/verifier-branche.php\" contexte"
+            "command": "php \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-branch.php\" context"
           }
         ]
       }
@@ -32,7 +32,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "php \"$CLAUDE_PROJECT_DIR/.claude/hooks/verifier-branche.php\" edition"
+            "command": "php \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-branch.php\" edit"
           }
         ]
       }
@@ -43,7 +43,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "php \"$CLAUDE_PROJECT_DIR/.claude/hooks/verifier-syntaxe.php\""
+            "command": "php \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-syntax.php\""
           }
         ]
       }

@@ -54,7 +54,7 @@
 
 ## D8 — Design system V1 « Cahier » (26/11/2026)
 
-**Choix** : Charte « cahier d'étudiant » (papier `#F6F3EC`, encre `#171512`, tomate `#E8452C`, beurre `#FFD45C`, traits 1,5 px, ombre décalée) en CSS natif : `tokens.css` (variables), `composants.css`, `style.css`. Documentation : `docs/DESIGN_SYSTEM.md`.
+**Choix** : Charte « cahier d'étudiant » (papier `#F6F3EC`, encre `#171512`, tomate `#E8452C`, beurre `#FFD45C`, traits 1,5 px, ombre décalée) en CSS natif : `tokens.css` (variables), `components.css`, `style.css`. Documentation : `docs/DESIGN_SYSTEM.md`.
 **Raison** : Identité visuelle cohérente sur les 4 écrans, sans dépendance ni build ; une seule source de vérité pour les couleurs.
 **Polices** : système par défaut ; Bricolage Grotesque et DM Sans (OFL) prévues en fichiers locaux, jamais via Google Fonts (pas d'appel réseau externe).
 **Écarté** : Framework CSS (Tailwind, Bootstrap), préprocesseur (Sass), polices en ligne.

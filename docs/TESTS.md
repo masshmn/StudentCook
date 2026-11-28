@@ -156,7 +156,7 @@
 
 **Résultat attendu** :
 - Code HTTP 422
-- Réponse : `{"erreurs": {"ingredients": "Ingrédient inconnu."}}`
+- Réponse : `{"errors": {"ingredients": "Ingrédient inconnu."}}`
 - La recette n'est pas créée (ni ses étapes : rien n'est écrit en base)
 
 **Justification** : les ingrédients ne sont saisis que via une liste ; le serveur ne doit pas faire confiance au client.

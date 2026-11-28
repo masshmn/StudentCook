@@ -47,16 +47,16 @@ final class ErrorController extends AbstractController
 
     public function invalidJson(): void
     {
-        $this->jsonError(['json' => 'Corps de requête invalide.'], 422);
+        $this->jsonError(['body' => 'Corps de requête invalide.'], 422);
     }
 
     public function unsupportedMediaType(): void
     {
-        $this->jsonError(['json' => 'Le corps de la requête doit être envoyé en JSON (Content-Type: application/json).'], 415);
+        $this->jsonError(['body' => 'Le corps de la requête doit être envoyé en JSON (Content-Type: application/json).'], 415);
     }
 
     public function serverError(): void
     {
-        $this->jsonError(['serveur' => 'Erreur interne du serveur.'], 500);
+        $this->jsonError(['server' => 'Erreur interne du serveur.'], 500);
     }
 }

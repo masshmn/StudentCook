@@ -22,76 +22,76 @@
 
 :root {
     /* Couleurs de base */
-    --papier: #F6F3EC;
-    --papier-fonce: #ECE7DB;
-    --carte: #FFFFFF;
-    --encre: #171512;
-    --encre-douce: #5C574F;      /* texte secondaire, contraste ≥ 4,5:1 sur papier */
-    --trait: #171512;            /* bordures « cahier » */
-    --trait-doux: #D9D2C3;
+    --paper: #F6F3EC;
+    --paper-dark: #ECE7DB;
+    --card: #FFFFFF;
+    --ink: #171512;
+    --ink-soft: #5C574F;      /* texte secondaire, contraste ≥ 4,5:1 sur papier */
+    --line: #171512;            /* bordures « cahier » */
+    --line-soft: #D9D2C3;
 
-    --tomate: #E8452C;           /* fonds et accents ; texte encre dessus */
-    --tomate-fonce: #B3311B;     /* texte tomate sur papier (contraste ≥ 4,5:1) */
-    --beurre: #FFD45C;           /* prix, surlignage */
-    --beurre-clair: #FFF1C2;
+    --tomato: #E8452C;           /* fonds et accents ; texte encre dessus */
+    --tomato-dark: #B3311B;     /* texte tomate sur papier (contraste ≥ 4,5:1) */
+    --butter: #FFD45C;           /* prix, surlignage */
+    --butter-light: #FFF1C2;
 
-    --succes: #2E6B3F;
-    --succes-fond: #E3F1E6;
-    --erreur: #A8261A;
-    --erreur-fond: #FCE8E4;
+    --success: #2E6B3F;
+    --success-bg: #E3F1E6;
+    --error: #A8261A;
+    --error-bg: #FCE8E4;
 
     /* Régimes (fond pastel, texte encre) */
-    --regime-vegetarien: #CDE8C4;
-    --regime-vegan: #A9D9A0;
-    --regime-sans-gluten: #F6DDB0;
-    --regime-halal: #C9DDF2;
+    --diet-vegetarian: #CDE8C4;
+    --diet-vegan: #A9D9A0;
+    --diet-gluten-free: #F6DDB0;
+    --diet-halal: #C9DDF2;
 
     /* Rayons (pastille / liseré) */
-    --rayon-fruits-legumes: #E0492F;
-    --rayon-epicerie: #D9B24C;
-    --rayon-frais: #5E9E3F;
-    --rayon-surgeles: #6A9BD8;
-    --rayon-viandes-poissons: #8E2A1E;
-    --rayon-autres: #8C8780;
+    --aisle-produce: #E0492F;
+    --aisle-grocery: #D9B24C;
+    --aisle-fresh: #5E9E3F;
+    --aisle-frozen: #6A9BD8;
+    --aisle-meat-fish: #8E2A1E;
+    --aisle-other: #8C8780;
 
     /* Typographie */
-    --police-titre: "Bricolage Grotesque", ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    --police-texte: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    --police-chiffres: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --font-heading: "Bricolage Grotesque", ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-body: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-numbers: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
-    --texte-xs: 0.75rem;
-    --texte-s: 0.875rem;
-    --texte-m: 1rem;
-    --texte-l: 1.25rem;
-    --texte-xl: 1.75rem;
-    --texte-xxl: 2.25rem;
+    --text-xs: 0.75rem;
+    --text-s: 0.875rem;
+    --text-m: 1rem;
+    --text-l: 1.25rem;
+    --text-xl: 1.75rem;
+    --text-xxl: 2.25rem;
 
     /* Espacements (échelle de 4 px) */
-    --espace-1: 0.25rem;
-    --espace-2: 0.5rem;
-    --espace-3: 0.75rem;
-    --espace-4: 1rem;
-    --espace-5: 1.5rem;
-    --espace-6: 2rem;
-    --espace-7: 3rem;
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.5rem;
+    --space-6: 2rem;
+    --space-7: 3rem;
 
     /* Formes */
-    --rayon-s: 6px;
-    --rayon-m: 10px;
-    --rayon-l: 16px;
-    --rayon-rond: 999px;
-    --bordure: 1.5px solid var(--trait);
-    --bordure-douce: 1.5px solid var(--trait-doux);
-    --bordure-fine: 1px solid var(--trait-doux);   /* lignes serrées d'un tableau */
-    --ombre: 3px 3px 0 var(--encre);   /* ombre « décalée » façon cahier */
+    --radius-s: 6px;
+    --radius-m: 10px;
+    --radius-l: 16px;
+    --radius-round: 999px;
+    --border: 1.5px solid var(--line);
+    --border-soft: 1.5px solid var(--line-soft);
+    --border-thin: 1px solid var(--line-soft);   /* lignes serrées d'un tableau */
+    --shadow: 3px 3px 0 var(--ink);   /* ombre « décalée » façon cahier */
 
-    --focus: 3px solid var(--tomate-fonce);
+    --focus: 3px solid var(--tomato-dark);
 
     /* Mise en page */
-    --largeur-barre: 168px;
-    --largeur-contenu: 960px;
-    --largeur-contenu-large: 1280px;   /* écrans ≥ 1440px : place pour 3 colonnes de cartes */
+    --sidebar-width: 168px;
+    --content-width: 960px;
+    --content-width-wide: 1280px;   /* écrans ≥ 1440px : place pour 3 colonnes de cartes */
     /* Points de rupture : 760px (mobile) et 1440px (très grand écran). Les media queries
-       ne lisent pas les variables : 760px est répété dans composants.css, style.css et
-       views/ingredientsView.js ; 1440px dans composants.css et style.css. */
+       ne lisent pas les variables : 760px est répété dans components.css, style.css et
+       views/ingredientsView.js ; 1440px dans components.css et style.css. */
 }

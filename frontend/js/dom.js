@@ -1,149 +1,149 @@
 // Helpers DOM : tout passe par createElement / textContent, jamais innerHTML (XSS).
 
 // Attributs qui contiennent une URL : seuls #, chemins relatifs, http(s) et mailto sont acceptés.
-const ATTRIBUTS_URL = new Set(['href', 'src', 'action', 'formaction', 'xlink:href']);
-const SCHEMAS_AUTORISES = /^(https?|mailto):/i;
-const AVEC_SCHEMA = /^[a-z][a-z0-9+.-]*:/i;
+const URL_ATTRIBUTES = new Set(['href', 'src', 'action', 'formaction', 'xlink:href']);
+const ALLOWED_SCHEMES = /^(https?|mailto):/i;
+const HAS_SCHEME = /^[a-z][a-z0-9+.-]*:/i;
 
 /** Faux pour « javascript: », « data: »… y compris déguisés (« java\tscript: ») */
-function urlSure(valeur) {
+function isSafeUrl(value) {
     // Le navigateur ignore espaces et caractères de contrôle dans un schéma : on les retire aussi.
-    const nettoyee = String(valeur).replace(/[\u0000-\u0020\u007F]/g, '');
-    return !AVEC_SCHEMA.test(nettoyee) || SCHEMAS_AUTORISES.test(nettoyee);
+    const cleaned = String(value).replace(/[\u0000- \u007F]/g, '');
+    return !HAS_SCHEME.test(cleaned) || ALLOWED_SCHEMES.test(cleaned);
 }
 
-const PREFIXE_ERREUR = 'erreur-';
+const ERROR_ID_PREFIX = 'error-';
 
 /**
  * Crée un élément.
- * el('a', { href: '#/recettes', class: 'bouton' }, 'Catalogue')
+ * el('a', { href: '#/recipes', class: 'button' }, 'Catalogue')
  * - attributs : class, dataset (objet), onXxx (fonction → écouteur), booléens, sinon setAttribute
  * - enfants : Node, texte (→ nœud texte), tableaux ; null / undefined / false sont ignorés
  */
-export function el(tag, attributs = {}, ...enfants) {
+export function el(tag, attributes = {}, ...children) {
     const element = document.createElement(tag);
 
-    for (const [nom, valeur] of Object.entries(attributs ?? {})) {
-        if (valeur === null || valeur === undefined || valeur === false) {
+    for (const [name, value] of Object.entries(attributes ?? {})) {
+        if (value === null || value === undefined || value === false) {
             continue;
         }
-        if (nom === 'class') {
-            element.className = valeur;
-        } else if (nom === 'dataset') {
-            Object.assign(element.dataset, valeur);
-        } else if (nom.startsWith('on')) {
+        if (name === 'class') {
+            element.className = value;
+        } else if (name === 'dataset') {
+            Object.assign(element.dataset, value);
+        } else if (name.startsWith('on')) {
             // Un écouteur doit être une fonction : un texte serait du JS inline exécuté.
-            if (typeof valeur !== 'function') {
-                throw new Error(`el() : « ${nom} » doit être une fonction.`);
+            if (typeof value !== 'function') {
+                throw new Error(`el() : « ${name} » doit être une fonction.`);
             }
-            element.addEventListener(nom.slice(2).toLowerCase(), valeur);
-        } else if (ATTRIBUTS_URL.has(nom) && !urlSure(valeur)) {
-            throw new Error(`el() : URL interdite dans « ${nom} » (seuls #, /, http(s) et mailto).`);
-        } else if (valeur === true) {
-            element.setAttribute(nom, '');
+            element.addEventListener(name.slice(2).toLowerCase(), value);
+        } else if (URL_ATTRIBUTES.has(name) && !isSafeUrl(value)) {
+            throw new Error(`el() : URL interdite dans « ${name} » (seuls #, /, http(s) et mailto).`);
+        } else if (value === true) {
+            element.setAttribute(name, '');
         } else {
-            element.setAttribute(nom, String(valeur));
+            element.setAttribute(name, String(value));
         }
     }
 
-    ajouterEnfants(element, enfants);
+    appendChildren(element, children);
     return element;
 }
 
-function ajouterEnfants(parent, enfants) {
-    for (const enfant of enfants) {
-        if (enfant === null || enfant === undefined || enfant === false) {
+function appendChildren(parent, children) {
+    for (const child of children) {
+        if (child === null || child === undefined || child === false) {
             continue;
         }
-        if (Array.isArray(enfant)) {
-            ajouterEnfants(parent, enfant);
-        } else if (enfant instanceof Node) {
-            parent.append(enfant);
+        if (Array.isArray(child)) {
+            appendChildren(parent, child);
+        } else if (child instanceof Node) {
+            parent.append(child);
         } else {
-            parent.append(document.createTextNode(String(enfant)));
+            parent.append(document.createTextNode(String(child)));
         }
     }
 }
 
 /** Vide un conteneur sans innerHTML. */
-export function vider(conteneur) {
-    conteneur.replaceChildren();
+export function clear(container) {
+    container.replaceChildren();
 }
 
 /** Retire bandeau d'erreurs et messages sous les champs. */
-export function viderErreurs(conteneur) {
-    conteneur.querySelectorAll('.notification--erreur, .erreur-champ').forEach((noeud) => noeud.remove());
-    conteneur.querySelectorAll('[aria-invalid="true"]').forEach((champ) => {
-        champ.removeAttribute('aria-invalid');
-        // On ne retire que l'id ajouté par afficherErreursChamps (une aide du gabarit reste liée).
-        const restants = (champ.getAttribute('aria-describedby') ?? '')
+export function clearErrors(container) {
+    container.querySelectorAll('.notification--error, .field-error').forEach((node) => node.remove());
+    container.querySelectorAll('[aria-invalid="true"]').forEach((field) => {
+        field.removeAttribute('aria-invalid');
+        // On ne retire que l'id ajouté par showFieldErrors (une aide du gabarit reste liée).
+        const remaining = (field.getAttribute('aria-describedby') ?? '')
             .split(/\s+/)
-            .filter((id) => id !== '' && !id.startsWith(PREFIXE_ERREUR));
-        if (restants.length > 0) {
-            champ.setAttribute('aria-describedby', restants.join(' '));
+            .filter((id) => id !== '' && !id.startsWith(ERROR_ID_PREFIX));
+        if (remaining.length > 0) {
+            field.setAttribute('aria-describedby', remaining.join(' '));
         } else {
-            champ.removeAttribute('aria-describedby');
+            field.removeAttribute('aria-describedby');
         }
     });
 }
 
 /**
  * Affiche un bandeau d'erreurs globales en haut du conteneur.
- * erreurs : { champ: message } (format de l'API)
+ * errors : { champ: message } (format de l'API)
  */
-export function afficherErreurs(conteneur, erreurs) {
-    conteneur.querySelectorAll(':scope > .notification--erreur').forEach((noeud) => noeud.remove());
+export function showErrors(container, errors) {
+    container.querySelectorAll(':scope > .notification--error').forEach((node) => node.remove());
 
-    const messages = Object.values(erreurs ?? {}).map(String);
+    const messages = Object.values(errors ?? {}).map(String);
     if (messages.length === 0) {
         return;
     }
 
-    const bandeau = el('div', { class: 'notification notification--erreur', role: 'alert' },
+    const banner = el('div', { class: 'notification notification--error', role: 'alert' },
         messages.length === 1
             ? el('p', {}, messages[0])
             : el('ul', {}, messages.map((message) => el('li', {}, message))),
     );
-    conteneur.prepend(bandeau);
+    container.prepend(banner);
 }
 
 /**
  * Affiche chaque erreur sous le champ de même `name` dans le formulaire.
  * Les erreurs sans champ correspondant vont dans le bandeau du formulaire.
  */
-export function afficherErreursChamps(formulaire, erreurs) {
-    viderErreurs(formulaire);
-    const sansChamp = {};
+export function showFieldErrors(form, errors) {
+    clearErrors(form);
+    const withoutField = {};
 
-    for (const [nom, message] of Object.entries(erreurs ?? {})) {
-        let champ = formulaire.elements.namedItem(nom);
-        if (champ instanceof RadioNodeList) {
-            champ = champ[0] ?? null;
+    for (const [name, message] of Object.entries(errors ?? {})) {
+        let field = form.elements.namedItem(name);
+        if (field instanceof RadioNodeList) {
+            field = field[0] ?? null;
         }
-        if (!(champ instanceof HTMLElement)) {
-            sansChamp[nom] = message;
+        if (!(field instanceof HTMLElement)) {
+            withoutField[name] = message;
             continue;
         }
 
-        const idMessage = `${PREFIXE_ERREUR}${nom}`;
-        const aideExistante = champ.getAttribute('aria-describedby');
-        champ.setAttribute('aria-invalid', 'true');
-        champ.setAttribute('aria-describedby', aideExistante ? `${aideExistante} ${idMessage}` : idMessage);
-        champ.after(el('p', { class: 'erreur-champ', id: idMessage }, String(message)));
+        const messageId = `${ERROR_ID_PREFIX}${name}`;
+        const existingHelp = field.getAttribute('aria-describedby');
+        field.setAttribute('aria-invalid', 'true');
+        field.setAttribute('aria-describedby', existingHelp ? `${existingHelp} ${messageId}` : messageId);
+        field.after(el('p', { class: 'field-error', id: messageId }, String(message)));
     }
 
-    afficherErreurs(formulaire, sansChamp);
+    showErrors(form, withoutField);
 }
 
-const FORMAT_EUROS = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
+const EURO_FORMAT = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
 
 /**
  * Centimes entiers → « 12,34 € » (espaces insécables, comme le veut fr-FR).
  * Valeur non entière : arrondie une seule fois ici. null / non numérique : « — ».
  */
-export function formatEuros(centimes) {
-    if (typeof centimes !== 'number' || !Number.isFinite(centimes)) {
+export function formatEuros(cents) {
+    if (typeof cents !== 'number' || !Number.isFinite(cents)) {
         return '—';
     }
-    return FORMAT_EUROS.format(Math.round(centimes) / 100);
+    return EURO_FORMAT.format(Math.round(cents) / 100);
 }

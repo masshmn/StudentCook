@@ -1,6 +1,6 @@
 // Référentiel d'ingrédients (F0), partagé par l'écran Ingrédients et le formulaire de recette.
 
-const COMPARER_NOMS = new Intl.Collator('fr').compare;
+const COMPARE_NAMES = new Intl.Collator('fr').compare;
 
 /**
  * Regroupe par rayon en gardant l'ordre des rayons de l'API (SPEC, pas alphabétique).
@@ -9,16 +9,16 @@ const COMPARER_NOMS = new Intl.Collator('fr').compare;
  * @param {T[]} ingredients
  * @returns {Map<string, T[]>}
  */
-export function grouperParRayon(ingredients) {
-    const rayons = new Map();
+export function groupByAisle(ingredients) {
+    const aisles = new Map();
     for (const ingredient of ingredients) {
-        if (!rayons.has(ingredient.aisle)) {
-            rayons.set(ingredient.aisle, []);
+        if (!aisles.has(ingredient.aisle)) {
+            aisles.set(ingredient.aisle, []);
         }
-        rayons.get(ingredient.aisle).push(ingredient);
+        aisles.get(ingredient.aisle).push(ingredient);
     }
-    for (const ingredientsDuRayon of rayons.values()) {
-        ingredientsDuRayon.sort((a, b) => COMPARER_NOMS(a.name, b.name));
+    for (const aisleIngredients of aisles.values()) {
+        aisleIngredients.sort((a, b) => COMPARE_NAMES(a.name, b.name));
     }
-    return rayons;
+    return aisles;
 }

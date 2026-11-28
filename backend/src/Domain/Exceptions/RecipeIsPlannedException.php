@@ -9,6 +9,6 @@ class RecipeIsPlannedException extends AppException
 {
     public function __construct()
     {
-        parent::__construct(['recette' => 'Impossible de supprimer cette recette car elle est planifiée dans un repas.']);
+        parent::__construct(['recipe' => 'Impossible de supprimer cette recette car elle est planifiée dans un repas.']);
     }
 }
