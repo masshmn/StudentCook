@@ -51,8 +51,25 @@ function readJsonObjectBody(): ?array
     return is_array($decodedBody) ? $decodedBody : null;
 }
 
+/**
+ * Un autre site ouvert dans le navigateur peut envoyer sans permission une requête « simple »
+ * (text/plain, formulaire) vers localhost. Exiger application/json oblige le navigateur à demander
+ * l'accord du serveur (CORS), toujours refusé ici : ne jamais ajouter d'en-tête Access-Control-Allow-*.
+ */
+function hasJsonContentType(): bool
+{
+    $mediaType = strtolower(trim(explode(';', $_SERVER['CONTENT_TYPE'] ?? '', 2)[0]));
+    return $mediaType === 'application/json';
+}
+
 function dispatchApi(string $httpMethod, string $requestPath): void
 {
+    // Avant la recherche de route : toutes les routes d'écriture, présentes et futures, sont protégées.
+    if (in_array($httpMethod, JSON_BODY_METHODS, true) && !hasJsonContentType()) {
+        (new ErrorController())->unsupportedMediaType();
+        return;
+    }
+
     foreach (API_ROUTES as [$routeMethod, $routePath, $controllerClass, $controllerAction]) {
         if ($routeMethod !== $httpMethod) {
             continue;
