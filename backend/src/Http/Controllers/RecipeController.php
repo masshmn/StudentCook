@@ -6,7 +6,9 @@ namespace StudentCook\Http\Controllers;
 
 use StudentCook\Domain\Exceptions\RecipeNotFoundException;
 use StudentCook\Domain\Services\RecipeCatalogService;
+use StudentCook\Domain\Services\RecipeService;
 use StudentCook\Http\AbstractController;
+use StudentCook\Http\Validation\RecipeValidator;
 
 final class RecipeController extends AbstractController
 {
@@ -42,6 +44,16 @@ final class RecipeController extends AbstractController
         $detail['steps'] = $recipe['steps'];
 
         $this->json($detail);
+    }
+
+    // POST /api/recipes — erreurs (422, 409) levées en exceptions, traduites par index.php.
+    /** @param array<string, mixed> $body corps JSON décodé par le routeur */
+    public function store(array $body): void
+    {
+        $recipe = (new RecipeValidator())->validate($body);
+        $recipeId = (new RecipeService())->create($recipe);
+
+        $this->json(['id' => $recipeId], 201);
     }
 
     /**

@@ -1,12 +1,6 @@
 import { get, ApiError } from '../api.js';
 import { el, formatEuros } from '../dom.js';
-import { pucesRegimes, formatQuantite, formatPortions } from '../recette.js';
-
-const boutonRetour = () => el('a', {
-    class: 'bouton bouton--contour bouton--icone',
-    href: '#/recettes',
-    'aria-label': 'Retour aux recettes',
-}, '←');
+import { pucesRegimes, formatQuantite, formatPortions, boutonRetour } from '../recette.js';
 
 /** Une case du bandeau « Temps · Portions · Par portion · Total ». */
 const chiffreCle = (libelle, valeur) => el('div', {}, el('dt', {}, libelle), el('dd', {}, valeur));

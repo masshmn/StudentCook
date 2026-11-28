@@ -460,6 +460,11 @@ button.puce[aria-pressed="true"]::before {
     margin-top: var(--espace-2);
 }
 
+/* Retours à la ligne saisis dans une étape affichés tels quels (espaces multiples réduits). */
+.etapes li {
+    white-space: pre-line;
+}
+
 /* ---------- Ticket récapitulatif (coût, total des courses) ---------- */
 .ticket {
     padding: var(--espace-4);
@@ -883,6 +888,200 @@ textarea:focus-visible {
     display: flex;
     flex-wrap: wrap;
     gap: var(--espace-3);
+}
+
+/* ---------- Formulaire de recette (maquette « Nouvelle recette ») ---------- */
+.entete-ecran {
+    display: flex;
+    align-items: center;
+    gap: var(--espace-4);
+    margin-bottom: var(--espace-5);
+}
+
+.entete-ecran h1 {
+    margin: 0;
+}
+
+.formulaire-recette {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 18rem;
+    align-items: start;
+    gap: var(--espace-5);
+}
+
+.formulaire-recette__principal {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espace-4);
+}
+
+/* Le style vient de .boite ; on retire seulement la marge de .boite + .boite (l'écart vient du gap)
+   et la largeur minimale d'un fieldset, qui déborderait de la grille. */
+.formulaire-recette__principal > .boite {
+    margin: 0;
+    min-width: 0;
+}
+
+/* Légende flottante : affichée comme un titre dans la boîte, et non sur la bordure. */
+.formulaire-recette fieldset.boite > legend {
+    float: left;
+    width: 100%;
+    margin-bottom: var(--espace-3);
+    padding: 0;
+    font-family: var(--police-titre);
+    font-size: var(--texte-l);
+    font-weight: 800;
+}
+
+.formulaire-recette fieldset.boite > legend + * {
+    clear: both;
+}
+
+.formulaire-recette__identite {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--espace-3);
+}
+
+.formulaire-recette__panneau {
+    position: sticky;
+    top: var(--espace-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--espace-3);
+}
+
+.formulaire-recette__titre-panneau {
+    margin: 0;
+    font-size: var(--texte-s);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+/* Régimes : cases à cocher en pastilles */
+/* Base .liste-puces : seulement l'écart avec l'aide en dessous. */
+.liste-cases {
+    margin-bottom: var(--espace-2);
+}
+
+.case {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--espace-2);
+    padding: var(--espace-2) var(--espace-4);
+    border: var(--bordure);
+    border-radius: var(--rayon-rond);
+    background: var(--carte);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.case:has(input:checked) {
+    background: var(--beurre-clair);
+}
+
+/* Ingrédients : liste déroulante | quantité | unité | × */
+.liste-ingredients,
+.liste-etapes {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espace-2);
+    margin: 0 0 var(--espace-3);
+    padding: 0;
+    list-style: none;
+}
+
+.saisie-ingredient {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 7rem 4.5rem 2.5rem;
+    align-items: center;
+    gap: var(--espace-2);
+}
+
+.saisie-ingredient--entete {
+    margin-bottom: var(--espace-1);
+    color: var(--encre-douce);
+    font-size: var(--texte-s);
+    font-weight: 600;
+}
+
+.saisie-ingredient__unite {
+    color: var(--encre-douce);
+    font-size: var(--texte-s);
+}
+
+/* Étapes : numéro dans un rond (compteur CSS, renuméroté seul) | texte | × */
+.liste-etapes {
+    counter-reset: etape;
+}
+
+.saisie-etape {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr) 2.5rem;
+    align-items: start;
+    gap: var(--espace-2);
+    counter-increment: etape;
+}
+
+.saisie-etape textarea {
+    min-height: 2.5rem; /* une ligne, comme les autres champs (le textarea global en fait 6rem) */
+    overflow: hidden;   /* la hauteur suit le texte (ajusterHauteur) : pas de barre de défilement */
+    resize: none;
+}
+
+.saisie-etape::before {
+    content: counter(etape);
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    margin-top: var(--espace-1);
+    border-radius: var(--rayon-rond);
+    background: var(--encre);
+    color: var(--papier);
+    font-size: var(--texte-s);
+    font-weight: 700;
+}
+
+.bouton-retirer {
+    width: 2.5rem;
+    height: 2.5rem;
+    border: none;
+    border-radius: var(--rayon-m);
+    background: transparent;
+    color: var(--encre);
+    font: inherit;
+    font-size: var(--texte-l);
+    cursor: pointer;
+}
+
+.bouton-retirer:hover {
+    background: var(--papier-fonce);
+}
+
+@media (max-width: 760px) {
+    .formulaire-recette,
+    .formulaire-recette__identite {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .formulaire-recette__panneau {
+        position: static;
+    }
+
+    /* Liste déroulante sur toute la largeur, puis quantité | unité | × */
+    .saisie-ingredient {
+        grid-template-columns: 7rem minmax(0, 1fr) 2.5rem;
+    }
+
+    .saisie-ingredient > select {
+        grid-column: 1 / -1;
+    }
+
+    .saisie-ingredient--entete {
+        display: none;
+    }
 }
 
 /* ---------- Messages ---------- */
