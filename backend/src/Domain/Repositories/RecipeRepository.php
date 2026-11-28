@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace StudentCook\Domain\Repositories;
 
+use PDO;
 use StudentCook\Domain\AbstractRepository;
+use Throwable;
 
 // Pas d'ORDER BY sur les noms : COLLATE NOCASE ignore les accents, le tri est fait par NameSorter.
 final class RecipeRepository extends AbstractRepository
@@ -74,5 +76,80 @@ final class RecipeRepository extends AbstractRepository
         $recipe['steps'] = $statement->fetchAll();
 
         return $recipe;
+    }
+
+    /**
+     * Noms bruts : la comparaison sans accents se fait dans RecipeService
+     * (COLLATE NOCASE ignore la casse ASCII, pas les accents).
+     *
+     * @return list<string>
+     */
+    public function findAllNames(): array
+    {
+        $statement = $this->pdo->prepare('SELECT name FROM recipes');
+        $statement->execute();
+
+        return $statement->fetchAll(PDO::FETCH_COLUMN);
+    }
+
+    /**
+     * Écrit la recette, ses ingrédients et ses étapes dans une seule transaction :
+     * tout ou rien (CL1 : aucune ligne orpheline si une insertion échoue).
+     *
+     * @param array<string, int|string|bool|list<string|array<string, int>>> $recipe forme décrite par RecipeValidator::validate()
+     * @return int id de la recette créée
+     */
+    public function create(array $recipe): int
+    {
+        $this->pdo->beginTransaction();
+        try {
+            $recipeStatement = $this->pdo->prepare(
+                'INSERT INTO recipes (name, prep_time, servings, is_vegetarian, is_vegan, is_gluten_free, is_halal)
+                 VALUES (:name, :prep_time, :servings, :is_vegetarian, :is_vegan, :is_gluten_free, :is_halal)'
+            );
+            $recipeStatement->execute([
+                'name' => $recipe['name'],
+                'prep_time' => $recipe['prep_time'],
+                'servings' => $recipe['servings'],
+                'is_vegetarian' => (int) $recipe['is_vegetarian'],
+                'is_vegan' => (int) $recipe['is_vegan'],
+                'is_gluten_free' => (int) $recipe['is_gluten_free'],
+                'is_halal' => (int) $recipe['is_halal'],
+            ]);
+            $recipeId = (int) $this->pdo->lastInsertId();
+
+            $ingredientStatement = $this->pdo->prepare(
+                'INSERT INTO recipe_ingredients (recipe_id, ingredient_id, quantity)
+                 VALUES (:recipe_id, :ingredient_id, :quantity)'
+            );
+            foreach ($recipe['ingredients'] as $line) {
+                $ingredientStatement->execute([
+                    'recipe_id' => $recipeId,
+                    'ingredient_id' => $line['ingredient_id'],
+                    'quantity' => $line['quantity'],
+                ]);
+            }
+
+            $stepStatement = $this->pdo->prepare(
+                'INSERT INTO recipe_steps (recipe_id, step_number, description)
+                 VALUES (:recipe_id, :step_number, :description)'
+            );
+            foreach ($recipe['steps'] as $index => $description) {
+                $stepStatement->execute([
+                    'recipe_id' => $recipeId,
+                    'step_number' => $index + 1,
+                    'description' => $description,
+                ]);
+            }
+
+            $this->pdo->commit();
+            return $recipeId;
+        } catch (Throwable $exception) {
+            // commit() raté peut déjà avoir clos la transaction : un rollBack() de trop masquerait l'erreur d'origine.
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+            throw $exception;
+        }
     }
 }

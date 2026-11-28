@@ -305,6 +305,15 @@ La couleur est définie une seule fois : tout élément `[data-rayon]` reçoit `
 
 Les erreurs sont posées par `afficherErreursChamps()` (`.erreur-champ` + `aria-invalid` + `aria-describedby`) et `afficherErreurs()` (`.notification--erreur`, `role="alert"`).
 
+**Formulaire de recette** (`recetteFormView.js`) :
+- `.entete-ecran` : bouton retour `←` (`bouton--icone`, avec `aria-label`) à côté du `h1`.
+- `.formulaire-recette` : deux colonnes (contenu, puis panneau `__panneau` collant avec les actions) ; une seule colonne sous 760 px.
+- `fieldset.boite` (sans `.champ`) : la légende est affichée comme un titre dans la boîte ; le `name` du fieldset (`regimes`, `ingredients`, `steps`) reçoit l'erreur de l'API.
+- `.case` dans `.liste-puces` : case à cocher en pastille (fond beurre clair quand elle est cochée).
+- `.saisie-ingredient` (liste déroulante groupée par rayon, quantité, unité g / mL / pièce(s), `×`) et `.saisie-etape` (numéro dans un rond par compteur CSS, texte, `×`).
+- `.bouton-retirer` : `×` sans bordure, avec un `aria-label` explicite.
+- Pas de coût en direct dans le panneau : le coût est calculé côté serveur et affiché sur la fiche.
+
 ### Notifications et état vide
 
 ```html

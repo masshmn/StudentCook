@@ -6,6 +6,7 @@ namespace StudentCook\Http\Controllers;
 
 use StudentCook\Domain\Exceptions\AppException;
 use StudentCook\Domain\Exceptions\RecipeIsPlannedException;
+use StudentCook\Domain\Exceptions\RecipeNameTakenException;
 use StudentCook\Domain\Exceptions\RecipeNotFoundException;
 use StudentCook\Domain\Exceptions\ValidationException;
 use StudentCook\Http\AbstractController;
@@ -17,6 +18,7 @@ final class ErrorController extends AbstractController
         ValidationException::class      => 422,
         RecipeNotFoundException::class  => 404,
         RecipeIsPlannedException::class => 409,
+        RecipeNameTakenException::class => 409,
     ];
 
     public function appError(AppException $exception): void

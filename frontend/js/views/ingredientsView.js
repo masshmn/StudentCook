@@ -1,8 +1,7 @@
 // F0 : consultation seule du référentiel, aucun bouton créer / modifier / supprimer.
 import { get, ApiError } from '../api.js';
+import { grouperParRayon } from '../referentiel.js';
 import { el, afficherErreurs, formatEuros } from '../dom.js';
-
-const COMPARER_NOMS = new Intl.Collator('fr').compare;
 
 // Même point de rupture que le CSS (760 px, voir tokens.css) : cartes repliées sur mobile.
 const ECRAN_MOBILE = '(max-width: 760px)';
@@ -10,24 +9,6 @@ const ECRAN_MOBILE = '(max-width: 760px)';
 /** 1 → « 1 ingrédient », 3 → « 3 ingrédients » */
 function compterIngredients(nombre) {
     return `${nombre} ingrédient${nombre > 1 ? 's' : ''}`;
-}
-
-/**
- * Regroupe par rayon en gardant l'ordre des rayons de l'API (SPEC, pas alphabétique).
- * Les noms sont re-triés en français : SQLite compare les octets (« Œufs » après « Yaourt »).
- */
-function grouperParRayon(ingredients) {
-    const rayons = new Map();
-    for (const ingredient of ingredients) {
-        if (!rayons.has(ingredient.aisle)) {
-            rayons.set(ingredient.aisle, []);
-        }
-        rayons.get(ingredient.aisle).push(ingredient);
-    }
-    for (const ingredientsDuRayon of rayons.values()) {
-        ingredientsDuRayon.sort((a, b) => COMPARER_NOMS(a.name, b.name));
-    }
-    return rayons;
 }
 
 function creerLigne(ingredient) {

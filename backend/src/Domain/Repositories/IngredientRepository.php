@@ -35,4 +35,28 @@ final class IngredientRepository extends AbstractRepository
 
         return $statement->fetchAll();
     }
+
+    /**
+     * Nombre d'ids reçus qui existent dans le référentiel : le serveur ne fait pas confiance au client (CL1).
+     *
+     * @param list<int> $ids
+     */
+    public function countExisting(array $ids): int
+    {
+        if ($ids === []) {
+            return 0;
+        }
+
+        // Un paramètre nommé par id (:id0, :id1…) : jamais de valeur concaténée dans le SQL.
+        $parameters = [];
+        foreach ($ids as $index => $id) {
+            $parameters['id' . $index] = $id;
+        }
+        $placeholders = implode(', ', array_map(fn (string $name): string => ':' . $name, array_keys($parameters)));
+
+        $statement = $this->pdo->prepare("SELECT COUNT(*) FROM ingredients WHERE id IN ($placeholders)");
+        $statement->execute($parameters);
+
+        return (int) $statement->fetchColumn();
+    }
 }
