@@ -1,5 +1,6 @@
 // Routeur par hash : #/recettes, #/recettes/12… Affiche la vue sans rechargement.
 import { afficherErreurs } from './dom.js';
+import { ApiError } from './api.js';
 
 const ENTIER_POSITIF = /^[1-9][0-9]*$/;
 
@@ -90,7 +91,9 @@ export function demarrerRouteur({ conteneur, routes, vueIntrouvable, routeParDef
             await vue.afficher(zone, params);
         } catch (erreur) {
             console.error(erreur);
-            afficherErreurs(zone, { vue: "Impossible d'afficher cet écran." });
+            // Erreur d'API (serveur injoignable, 500…) : son message est plus utile que le texte générique.
+            const erreurs = erreur instanceof ApiError ? erreur.erreurs : { vue: "Impossible d'afficher cet écran." };
+            afficherErreurs(zone, erreurs);
         }
     }
 
