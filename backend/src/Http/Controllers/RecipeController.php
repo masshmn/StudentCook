@@ -4,72 +4,58 @@ declare(strict_types=1);
 
 namespace StudentCook\Http\Controllers;
 
-use StudentCook\Domain\Repositories\RecipeRepository;
-use StudentCook\Domain\Services\RecipeCostService;
+use StudentCook\Domain\Exceptions\RecipeNotFoundException;
+use StudentCook\Domain\Services\RecipeCatalogService;
 use StudentCook\Http\AbstractController;
 
 final class RecipeController extends AbstractController
 {
-    private RecipeRepository $recipes;
-    private RecipeCostService $costs;
+    private RecipeCatalogService $catalog;
 
     public function __construct()
     {
-        $this->recipes = new RecipeRepository();
-        $this->costs = new RecipeCostService();
+        $this->catalog = new RecipeCatalogService();
     }
 
     // GET /api/recipes
     public function index(): void
     {
-        $linesByRecipe = $this->recipes->findAllIngredientLinesByRecipe();
-
-        $catalogue = array_map(
-            fn (array $recipe): array => $this->formatSummary($recipe, $linesByRecipe[(int) $recipe['id']] ?? []),
-            $this->recipes->findAll(),
-        );
-
-        $this->json($catalogue);
+        $this->json(array_map($this->formatSummary(...), $this->catalog->listWithCost()));
     }
 
     // GET /api/recipes/{id} — id inexistant : RecipeNotFoundException, convertie en 404 par index.php.
     public function show(int $id): void
     {
-        $recipe = $this->recipes->findById($id);
+        $recipe = $this->catalog->detailWithCost($id) ?? throw new RecipeNotFoundException();
 
-        $detail = $this->formatSummary($recipe, $recipe['ingredients']);
+        $detail = $this->formatSummary($recipe);
+        // price_per_unit n'est pas exposé : seul le coût par portion intéresse l'écran.
         $detail['ingredients'] = array_map(fn (array $ingredient): array => [
-            'id' => (int) $ingredient['id'],
+            'id' => $ingredient['id'],
             'name' => $ingredient['name'],
             'aisle' => $ingredient['aisle'],
             'unit' => $ingredient['unit'],
-            'quantity' => (int) $ingredient['quantity'],
+            'quantity' => $ingredient['quantity'],
         ], $recipe['ingredients']);
-        $detail['steps'] = array_map(fn (array $step): array => [
-            'step_number' => (int) $step['step_number'],
-            'description' => $step['description'],
-        ], $recipe['steps']);
+        $detail['steps'] = $recipe['steps'];
 
         $this->json($detail);
     }
 
     /**
-     * Champs communs à la liste et au détail, typés pour le JSON (int, bool).
+     * Champs communs à la liste et au détail ; les drapeaux SQLite (0/1) deviennent des booléens JSON.
      *
-     * @param array<string, mixed> $recipe
-     * @param list<array<string, int|string>> $lines
+     * @param array<string, int|string|list<array<string, int|string>>> $recipe
      * @return array<string, int|string|bool>
      */
-    private function formatSummary(array $recipe, array $lines): array
+    private function formatSummary(array $recipe): array
     {
-        $servings = (int) $recipe['servings'];
-
         return [
-            'id' => (int) $recipe['id'],
-            'name' => (string) $recipe['name'],
-            'prep_time' => (int) $recipe['prep_time'],
-            'servings' => $servings,
-            'cost_per_serving_cents' => $this->costs->costPerServingCents($lines, $servings),
+            'id' => $recipe['id'],
+            'name' => $recipe['name'],
+            'prep_time' => $recipe['prep_time'],
+            'servings' => $recipe['servings'],
+            'cost_per_serving_cents' => $recipe['cost_per_serving_cents'],
             'is_vegetarian' => (bool) $recipe['is_vegetarian'],
             'is_vegan' => (bool) $recipe['is_vegan'],
             'is_gluten_free' => (bool) $recipe['is_gluten_free'],

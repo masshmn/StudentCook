@@ -1,17 +1,6 @@
 import { get, ApiError } from '../api.js';
 import { el, formatEuros, afficherErreurs } from '../dom.js';
-import { pucesRegimes, resumeRecette } from './recettesView.js';
-
-// Quantités stockées en g (kg), mL (L) ou nombre de pièces (unité) : décision D5.
-function formatQuantite({ unit, quantity }) {
-    if (unit === 'kg') {
-        return `${quantity} g`;
-    }
-    if (unit === 'L') {
-        return `${quantity} mL`;
-    }
-    return `${quantity} ${quantity > 1 ? 'pièces' : 'pièce'}`;
-}
+import { pucesRegimes, resumeRecette, formatQuantite } from '../recette.js';
 
 const lienRetour = () => el('a', { href: '#/recettes' }, '← Retour au catalogue');
 
@@ -30,14 +19,16 @@ export async function afficher(conteneur, params) {
             afficherErreurs(conteneur, erreur.erreurs);
             return;
         }
-        throw erreur;
+        throw erreur; // autres erreurs : affichées par le routeur
     }
 
+    const puces = pucesRegimes(recette);
     conteneur.append(
         lienRetour(),
         el('h1', {}, recette.name),
         el('p', {}, resumeRecette(recette)),
-        el('div', { class: 'liste-puces' }, pucesRegimes(recette)),
+        // Pas de bloc vide (et donc pas d'espace) si la recette n'a aucun régime.
+        ...(puces.length > 0 ? [el('div', { class: 'liste-puces' }, puces)] : []),
         el('p', {}, el('span', { class: 'prix' }, formatEuros(recette.cost_per_serving_cents)), ' par portion'),
         el('section', { class: 'boite' },
             el('h2', {}, 'Ingrédients'),

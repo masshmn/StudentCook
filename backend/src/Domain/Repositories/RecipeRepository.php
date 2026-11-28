@@ -5,19 +5,17 @@ declare(strict_types=1);
 namespace StudentCook\Domain\Repositories;
 
 use StudentCook\Domain\AbstractRepository;
-use StudentCook\Domain\Exceptions\RecipeNotFoundException;
 
+// Pas d'ORDER BY sur les noms : COLLATE NOCASE ignore les accents, le tri est fait par NameSorter.
 final class RecipeRepository extends AbstractRepository
 {
     private const RECIPE_COLUMNS = 'id, name, prep_time, servings,
         is_vegetarian, is_vegan, is_gluten_free, is_halal';
 
-    /** @return list<array<string, int|string>> toutes les recettes, triées par nom */
+    /** @return list<array<string, int|string>> toutes les recettes, sans ordre garanti */
     public function findAll(): array
     {
-        $statement = $this->pdo->prepare(
-            'SELECT ' . self::RECIPE_COLUMNS . ' FROM recipes ORDER BY name COLLATE NOCASE'
-        );
+        $statement = $this->pdo->prepare('SELECT ' . self::RECIPE_COLUMNS . ' FROM recipes');
         $statement->execute();
         return $statement->fetchAll();
     }
@@ -38,18 +36,18 @@ final class RecipeRepository extends AbstractRepository
 
         $linesByRecipe = [];
         foreach ($statement->fetchAll() as $line) {
-            $linesByRecipe[(int) $line['recipe_id']][] = $line;
+            $linesByRecipe[$line['recipe_id']][] = $line;
         }
         return $linesByRecipe;
     }
 
     /**
-     * Recette avec ses ingrédients (clé 'ingredients') et ses étapes dans l'ordre (clé 'steps').
+     * Recette avec ses ingrédients (clé 'ingredients', sans ordre garanti) et ses étapes
+     * dans l'ordre (clé 'steps').
      *
-     * @return array<string, mixed>
-     * @throws RecipeNotFoundException si l'id n'existe pas
+     * @return array<string, int|string|list<array<string, int|string>>>|null null si l'id n'existe pas
      */
-    public function findById(int $id): array
+    public function findById(int $id): ?array
     {
         $statement = $this->pdo->prepare(
             'SELECT ' . self::RECIPE_COLUMNS . ' FROM recipes WHERE id = :id'
@@ -57,15 +55,14 @@ final class RecipeRepository extends AbstractRepository
         $statement->execute([':id' => $id]);
         $recipe = $statement->fetch();
         if ($recipe === false) {
-            throw new RecipeNotFoundException();
+            return null;
         }
 
         $statement = $this->pdo->prepare(
             'SELECT i.id, i.name, i.aisle, i.unit, i.price_per_unit, ri.quantity
              FROM recipe_ingredients ri
              JOIN ingredients i ON i.id = ri.ingredient_id
-             WHERE ri.recipe_id = :id
-             ORDER BY i.name COLLATE NOCASE'
+             WHERE ri.recipe_id = :id'
         );
         $statement->execute([':id' => $id]);
         $recipe['ingredients'] = $statement->fetchAll();
