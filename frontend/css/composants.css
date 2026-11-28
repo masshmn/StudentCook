@@ -222,6 +222,7 @@ button.puce[aria-pressed="true"]::before {
 }
 
 .ligne-recette {
+    position: relative;
     display: flex;
     align-items: center;
     gap: var(--espace-4);
@@ -229,6 +230,30 @@ button.puce[aria-pressed="true"]::before {
     border: var(--bordure);
     border-radius: var(--rayon-l);
     background: var(--carte);
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+/* Toute la carte est cliquable : le lien du nom s'étend sur la ligne entière. */
+.ligne-recette__nom a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+}
+
+.ligne-recette:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: var(--ombre);
+}
+
+/* Le focus du lien entoure toute la carte, pas seulement le nom. */
+.ligne-recette:focus-within {
+    outline: var(--focus);
+    outline-offset: 2px;
+}
+
+.ligne-recette__nom a:focus-visible {
+    outline: none;
 }
 
 .ligne-recette__corps {
@@ -248,7 +273,7 @@ button.puce[aria-pressed="true"]::before {
     text-decoration: none;
 }
 
-.ligne-recette__nom a:hover {
+.ligne-recette:hover .ligne-recette__nom a {
     text-decoration: underline;
 }
 
@@ -271,6 +296,168 @@ button.puce[aria-pressed="true"]::before {
     display: block;
     color: var(--encre-douce);
     font-size: var(--texte-xs);
+}
+
+/* ---------- En-tête de page (titre + action principale) ---------- */
+.entete-page {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--espace-3);
+    margin-bottom: var(--espace-5);
+}
+
+.entete-page h1 {
+    margin: 0;
+}
+
+.entete-page__sous-titre {
+    margin: var(--espace-1) 0 0;
+    color: var(--encre-douce);
+}
+
+/* ---------- Détail d'une recette ---------- */
+.entete-recette {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--espace-3);
+    margin: var(--espace-5) 0;
+}
+
+.entete-recette h1 {
+    margin: var(--espace-2) 0 0;
+}
+
+.entete-recette__prix {
+    margin: 0;
+    font-family: var(--police-chiffres);
+    font-size: var(--texte-xxl);
+    font-weight: 800;
+    line-height: 1;
+    text-align: right;
+}
+
+.entete-recette__prix small {
+    display: block;
+    margin-top: var(--espace-1);
+    font-family: var(--police-texte);
+    font-size: var(--texte-s);
+    font-weight: 600;
+    color: var(--encre-douce);
+}
+
+/* Bandeau « Temps · Portions · Par portion · Total » */
+.chiffres-cles {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin: 0 0 var(--espace-6);
+    border: var(--bordure);
+    border-radius: var(--rayon-l);
+    background: var(--carte);
+    overflow: hidden;
+}
+
+.chiffres-cles > div {
+    padding: var(--espace-3) var(--espace-4);
+}
+
+.chiffres-cles > div + div {
+    border-left: var(--bordure);
+}
+
+.chiffres-cles dt {
+    font-size: var(--texte-xs);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--encre-douce);
+}
+
+.chiffres-cles dd {
+    margin: 0;
+    font-family: var(--police-chiffres);
+    font-size: var(--texte-l);
+    font-weight: 700;
+}
+
+.section-recette + .section-recette {
+    margin-top: var(--espace-6);
+}
+
+.section-recette__titre {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--espace-3);
+    padding-bottom: var(--espace-2);
+    border-bottom: 2px solid var(--trait);
+}
+
+.section-recette__titre h2 {
+    margin: 0;
+}
+
+.section-recette__titre span {
+    color: var(--encre-douce);
+    font-weight: 600;
+}
+
+.lignes-ingredients {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ligne-ingredient {
+    display: flex;
+    align-items: center;
+    gap: var(--espace-4);
+    padding: var(--espace-2) 0;
+    border-bottom: var(--bordure-douce);
+}
+
+.ligne-ingredient > div {
+    flex: 1;
+    min-width: 0;
+}
+
+.ligne-ingredient__nom {
+    display: block;
+    font-weight: 600;
+}
+
+.ligne-ingredient__rayon {
+    display: block;
+    color: var(--encre-douce);
+    font-size: var(--texte-s);
+}
+
+.ligne-ingredient__quantite,
+.ligne-ingredient__cout {
+    font-family: var(--police-chiffres);
+    white-space: nowrap;
+    text-align: right;
+}
+
+.ligne-ingredient__quantite {
+    color: var(--encre-douce);
+}
+
+.ligne-ingredient__cout {
+    min-width: 5rem;
+    font-weight: 700;
+}
+
+.etapes {
+    margin: var(--espace-3) 0 0;
+    padding-left: var(--espace-5);
+}
+
+.etapes li + li {
+    margin-top: var(--espace-2);
 }
 
 /* ---------- Ticket récapitulatif (coût, total des courses) ---------- */
@@ -645,6 +832,23 @@ textarea:focus-visible {
         text-align: left;
     }
 
+    /* Bandeau de chiffres : 2 × 2 au lieu de 4 colonnes */
+    .chiffres-cles {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .chiffres-cles > div:nth-child(odd) {
+        border-left: none;
+    }
+
+    .chiffres-cles > div:nth-child(n + 3) {
+        border-top: var(--bordure);
+    }
+
+    .entete-recette__prix {
+        text-align: left;
+    }
+
     /* Tableau de la semaine : défilement horizontal plutôt qu'écrasement */
     .planning-defilement {
         overflow-x: auto;
@@ -660,7 +864,8 @@ textarea:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .bouton {
+    .bouton,
+    .ligne-recette {
         transition: none;
     }
 }

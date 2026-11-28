@@ -15,17 +15,33 @@ final class RecipeCostService
      */
     public function costPerServingCents(array $lines, int $servings): int
     {
-        $totalThousandthsOfCent = 0;
-        foreach ($lines as $line) {
-            $totalThousandthsOfCent += $this->lineCostThousandthsOfCent(
-                $line['quantity'],
-                $line['price_per_unit'],
-                $line['unit'],
-            );
-        }
-
         // Un seul arrondi, au résultat final (règle de la SPEC).
-        return (int) round($totalThousandthsOfCent / (1000 * $servings));
+        return (int) round($this->totalThousandthsOfCent($lines) / (1000 * $servings));
+    }
+
+    /**
+     * @param list<array<string, int|string>> $lines lignes avec 'quantity', 'price_per_unit' (centimes) et 'unit'
+     * @return int coût total de la recette (toutes portions) en centimes
+     */
+    public function totalCents(array $lines): int
+    {
+        return (int) round($this->totalThousandthsOfCent($lines) / 1000);
+    }
+
+    /** Coût d'une ligne en centimes, arrondi pour l'affichage seulement (les totaux partent des valeurs exactes). */
+    public function lineCostCents(int $quantity, int $pricePerUnit, string $unit): int
+    {
+        return (int) round($this->lineCostThousandthsOfCent($quantity, $pricePerUnit, $unit) / 1000);
+    }
+
+    /** @param list<array<string, int|string>> $lines */
+    private function totalThousandthsOfCent(array $lines): int
+    {
+        $total = 0;
+        foreach ($lines as $line) {
+            $total += $this->lineCostThousandthsOfCent($line['quantity'], $line['price_per_unit'], $line['unit']);
+        }
+        return $total;
     }
 
     /**

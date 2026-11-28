@@ -2,10 +2,13 @@ import { get } from '../api.js';
 import { el, formatEuros } from '../dom.js';
 import { pucesRegimes, resumeRecette } from '../recette.js';
 
-// [...nom][0] : premier caractère entier (charAt couperait un emoji en deux).
+// Toute la carte est cliquable : le lien du nom s'étend sur la ligne (voir .ligne-recette dans composants.css).
 function ligneRecette(recette) {
+    // [...nom][0] : premier caractère entier (charAt couperait un emoji en deux) ; '' si le nom est vide.
+    const initiale = ([...recette.name][0] ?? '').toUpperCase();
+
     return el('li', { class: 'ligne-recette' },
-        el('span', { class: 'assiette', 'aria-hidden': 'true' }, [...recette.name][0].toUpperCase()),
+        el('span', { class: 'assiette', 'aria-hidden': 'true' }, initiale),
         el('div', { class: 'ligne-recette__corps' },
             el('h2', { class: 'ligne-recette__nom' },
                 el('a', { href: `#/recettes/${recette.id}` }, recette.name),
@@ -25,10 +28,16 @@ function ligneRecette(recette) {
 /** @param {HTMLElement} conteneur */
 export async function afficher(conteneur) {
     const recettes = await get('/recipes');
+    const nombre = recettes.length > 1 ? `${recettes.length} recettes` : `${recettes.length} recette`;
 
     conteneur.append(
-        el('h1', {}, 'Catalogue de recettes'),
-        el('a', { class: 'bouton bouton--tomate', href: '#/recettes/nouvelle' }, 'Nouvelle recette'),
+        el('div', { class: 'entete-page' },
+            el('div', {},
+                el('h1', {}, 'Recettes'),
+                el('p', { class: 'entete-page__sous-titre' }, nombre),
+            ),
+            el('a', { class: 'bouton bouton--tomate', href: '#/recettes/nouvelle' }, '+ Nouvelle recette'),
+        ),
     );
 
     if (recettes.length === 0) {

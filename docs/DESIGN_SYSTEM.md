@@ -112,6 +112,57 @@ Regrouper dans `<ul class="liste-puces">`. L'état d'un filtre passe par `aria-p
 
 Le prix est **toujours** formaté par `formatEuros()` (centimes → euros, arrondi une seule fois).
 
+Toute la carte est cliquable : le lien du nom s'étend sur la ligne (`::after`), le focus entoure la carte (`:focus-within`). Ne pas ajouter d'autre lien ou bouton dans une ligne : il serait recouvert.
+
+### En-tête de page (titre + action principale)
+
+```html
+<div class="entete-page">
+  <div>
+    <h1>Recettes</h1>
+    <p class="entete-page__sous-titre">25 recettes</p>
+  </div>
+  <a class="bouton bouton--tomate" href="#/recettes/nouvelle">+ Nouvelle recette</a>
+</div>
+```
+
+### Détail d'une recette
+
+```html
+<a class="bouton bouton--contour bouton--icone" href="#/recettes" aria-label="Retour aux recettes">←</a>
+<header class="entete-recette">
+  <div>
+    <div class="liste-puces">…</div>
+    <h1>Pâtes au pesto</h1>
+  </div>
+  <p class="entete-recette__prix">1,34 €<small>la portion</small></p>
+</header>
+
+<dl class="chiffres-cles">
+  <div><dt>Temps</dt><dd>15 min</dd></div>
+  <div><dt>Portions</dt><dd>1</dd></div>
+  <div><dt>Par portion</dt><dd>1,34 €</dd></div>
+  <div><dt>Total</dt><dd>1,34 €</dd></div>
+</dl>
+
+<section class="section-recette">
+  <div class="section-recette__titre"><h2>Ingrédients</h2><span>pour 1 portion</span></div>
+  <ul class="lignes-ingredients">
+    <li class="ligne-ingredient">
+      <div><span class="ligne-ingredient__nom">Pâtes</span><span class="ligne-ingredient__rayon">Épicerie</span></div>
+      <span class="ligne-ingredient__quantite">200 g</span>
+      <span class="ligne-ingredient__cout">0,32 €</span>
+    </li>
+  </ul>
+</section>
+<section class="section-recette">
+  <div class="section-recette__titre"><h2>Étapes</h2></div>
+  <ol class="etapes"><li>…</li></ol>
+</section>
+```
+
+`.chiffres-cles` passe en 2 × 2 sous 760 px. Le coût d'une ligne est arrondi pour l'affichage seulement ; le total et le prix par portion partent de la somme exacte.
+
 ### Boîte, prix, ticket
 
 ```html

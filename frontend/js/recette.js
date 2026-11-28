@@ -21,13 +21,21 @@ export function pucesRegimes(recette) {
 }
 
 /**
+ * « 1 portion », « 2 portions »
+ * @param {number} nombre
+ * @returns {string}
+ */
+export function formatPortions(nombre) {
+    return `${nombre} ${nombre > 1 ? 'portions' : 'portion'}`;
+}
+
+/**
  * « 15 min · 2 portions »
  * @param {{ prep_time: number, servings: number }} recette
  * @returns {string}
  */
 export function resumeRecette(recette) {
-    const portions = recette.servings > 1 ? 'portions' : 'portion';
-    return `${recette.prep_time} min · ${recette.servings} ${portions}`;
+    return `${recette.prep_time} min · ${formatPortions(recette.servings)}`;
 }
 
 /**

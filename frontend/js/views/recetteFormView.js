@@ -10,6 +10,6 @@ export function afficher(conteneur, params) {
     conteneur.append(
         el('h1', {}, titre),
         el('p', { class: 'a-venir' }, 'Fonctionnalité à venir.'),
-        el('a', { href: '#/recettes' }, '← Retour au catalogue'),
+        el('a', { href: '#/recettes' }, '← Retour aux recettes'),
     );
 }

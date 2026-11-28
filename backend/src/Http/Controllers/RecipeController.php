@@ -29,13 +29,15 @@ final class RecipeController extends AbstractController
         $recipe = $this->catalog->detailWithCost($id) ?? throw new RecipeNotFoundException();
 
         $detail = $this->formatSummary($recipe);
-        // price_per_unit n'est pas exposé : seul le coût par portion intéresse l'écran.
+        $detail['total_cost_cents'] = $recipe['total_cost_cents'];
+        // price_per_unit n'est pas exposé : l'écran affiche le coût de la ligne, déjà calculé.
         $detail['ingredients'] = array_map(fn (array $ingredient): array => [
             'id' => $ingredient['id'],
             'name' => $ingredient['name'],
             'aisle' => $ingredient['aisle'],
             'unit' => $ingredient['unit'],
             'quantity' => $ingredient['quantity'],
+            'cost_cents' => $ingredient['cost_cents'],
         ], $recipe['ingredients']);
         $detail['steps'] = $recipe['steps'];
 

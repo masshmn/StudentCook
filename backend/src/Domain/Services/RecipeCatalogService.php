@@ -37,7 +37,7 @@ final class RecipeCatalogService
     }
 
     /**
-     * Détail avec coût par portion et ingrédients triés par nom.
+     * Détail avec coût par portion, coût total, et ingrédients triés par nom avec leur coût ('cost_cents').
      *
      * @return array<string, int|string|list<array<string, int|string>>>|null null si l'id n'existe pas
      */
@@ -48,8 +48,16 @@ final class RecipeCatalogService
             return null;
         }
 
-        $recipe['cost_per_serving_cents'] = $this->costs->costPerServingCents($recipe['ingredients'], $recipe['servings']);
-        $recipe['ingredients'] = NameSorter::sortByName($recipe['ingredients']);
+        $lines = $recipe['ingredients'];
+        $recipe['cost_per_serving_cents'] = $this->costs->costPerServingCents($lines, $recipe['servings']);
+        $recipe['total_cost_cents'] = $this->costs->totalCents($lines);
+        $recipe['ingredients'] = NameSorter::sortByName(array_map(
+            function (array $line): array {
+                $line['cost_cents'] = $this->costs->lineCostCents($line['quantity'], $line['price_per_unit'], $line['unit']);
+                return $line;
+            },
+            $lines,
+        ));
         return $recipe;
     }
 }
