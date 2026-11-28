@@ -1,6 +1,6 @@
 # Pistes de dépassement — Student Cook
 
-> Idées d'améliorations au-delà du MVP, à explorer après validation des 4 fonctionnalités.
+> Idées d'améliorations au-delà du MVP, à explorer après validation des fonctionnalités du MVP (F0 à F5).
 
 ---
 
@@ -108,7 +108,7 @@ Améliorer l'écran Ingrédients (lecture seule) et la liste déroulante du form
 
 ### Description
 Fonctionnalités avancées de planning :
-- **Drag & drop** d'une recette vers un créneau (V2 — décision D4 : menu déroulant dans le MVP)
+- **Drag & drop** d'une recette vers un créneau (V2 — décision D10 : fenêtre de choix dans le MVP)
 - Copier/coller une semaine complète
 - Dupliquer un repas (lundi → mardi)
 
@@ -233,6 +233,52 @@ Transformer l'application monoposte en multi-utilisateurs avec comptes.
 
 ---
 
+## 10. Fenêtre de choix de recette enrichie (amélioration F3 / F5)
+
+### Description
+Ajouts de la maquette V1 reportés par D10 :
+- **Compteur de répétitions** : « déjà 2× cette semaine » à côté de chaque recette
+- **Champ de recherche** : filtrer les recettes par nom dans la fenêtre
+
+### Intérêt
+- Varier les repas de la semaine sans ouvrir le planning
+- Trouver vite une recette quand le catalogue grandit
+
+### Contraintes
+- Compteur : une requête sur la semaine du créneau choisi (pas forcément la semaine courante)
+- Recherche : normaliser les accents comme pour les noms de recettes (`COLLATE NOCASE` ne suffit pas)
+
+### Fichiers concernés
+- Composant de la fenêtre de choix (créé par #13)
+- Repository du planning (comptage par recette sur `[lundi, dimanche]`)
+
+### Estimation
+- Temps : 2h
+- Complexité : faible
+
+---
+
+## 11. Colonne « Recettes » dans le référentiel d'ingrédients (amélioration F0)
+
+### Description
+Afficher, pour chaque ingrédient, le nombre de recettes qui l'utilisent (maquette V1, reporté par D10).
+
+### Intérêt
+- Repérer les ingrédients les plus utiles à avoir chez soi
+
+### Contraintes
+- `COUNT` sur `recipe_ingredients` groupé par ingrédient, dans la même requête que la liste (pas de N+1)
+
+### Fichiers concernés
+- `backend/src/Domain/Repositories/IngredientRepository.php`
+- `frontend/js/views/ingredientsView.js`
+
+### Estimation
+- Temps : 1h
+- Complexité : faible
+
+---
+
 ## Critères de priorisation
 
 Pour choisir une piste de dépassement :
@@ -257,7 +303,7 @@ Pour choisir une piste de dépassement :
 
 ## Checklist avant de démarrer un dépassement
 
-- [ ] Le MVP (F0 à F4) est **100% terminé et testé**
+- [ ] Le MVP (F0 à F5) est **100% terminé et testé**
 - [ ] Tous les cas de `TESTS.md` passent
 - [ ] Le `JOURNAL_PROMPTS.md` est à jour
 - [ ] La branche `main` est stable (pas de bugs connus)
