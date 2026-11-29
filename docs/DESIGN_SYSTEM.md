@@ -42,7 +42,7 @@
 
 ### Polices
 
-Par défaut : polices système. Les polices de la maquette (Bricolage Grotesque pour les titres, DM Sans pour le texte, licence OFL) sont prévues mais **non chargées** : déposer les fichiers dans `frontend/fonts/` (`BricolageGrotesque.woff2`, `DMSans.woff2`), puis décommenter le bloc `@font-face` en tête de `tokens.css`. Le bloc est commenté pour éviter des erreurs 404 dans la console tant que les fichiers manquent.
+Polices de la maquette : **Bricolage Grotesque** (titres) et **DM Sans** (texte), servies depuis `frontend/fonts/` (`BricolageGrotesque.woff2`, `DMSans.woff2`, déclarées en tête de `tokens.css`). Fichiers variables (toutes les graisses dans un seul fichier), jeu « latin » de Fontsource 5.3.0, licence SIL OFL 1.1 (`OFL-*.txt` à côté). Jamais de Google Fonts : la CSP bloque les polices d'un autre domaine. Polices système en repli tant que le fichier se charge (`font-display: swap`).
 
 ## 3. Composants
 
@@ -302,13 +302,13 @@ La couleur est définie une seule fois : tout élément `[data-aisle]` reçoit `
 
 ```html
 <div class="aisle-grid">  <!-- 3 colonnes ≥ 1440 px, 2 sur ordinateur, 1 sur mobile -->
-<section class="box" data-aisle="Épicerie" aria-labelledby="aisle-title-2">
+<section class="box aisle-card" data-aisle="Épicerie" aria-labelledby="aisle-title-2">
+  <h2 class="aisle-card__title" id="aisle-title-2">
+    <span class="aisle-dot" aria-hidden="true"></span>Épicerie
+  </h2>
   <details open>
   <summary class="aisle-card__header">
-    <h2 class="aisle-card__title" id="aisle-title-2">
-      <span class="aisle-dot" aria-hidden="true"></span>Épicerie
-    </h2>
-    <span class="aisle-card__count">7 ingrédients</span>
+    <span class="aisle-card__count">7 ingrédients<span class="visually-hidden"> du rayon Épicerie</span></span>
   </summary>
   <table class="table" aria-labelledby="aisle-title-2">
     <thead><tr><th scope="col">Nom</th><th scope="col" class="table__number">Prix</th></tr></thead>
@@ -321,7 +321,7 @@ La couleur est définie une seule fois : tout élément `[data-aisle]` reçoit `
 </div>
 ```
 
-- Carte repliable : `<details>` natif (clic, Entrée ou Espace sur l'en-tête), chevron ▾ / ▸. Par défaut : **ouverte sur ordinateur, repliée sur mobile** (≤ 760 px, lu une fois à l'affichage).
+- Carte repliable : `<details>` natif (clic, Entrée ou Espace sur l'en-tête), chevron ▾ / ▸. Le `h2` est **hors du `<summary>`** (un titre dans un `summary` perd sa sémantique avec VoiceOver et NVDA) ; `.aisle-card` le pose sur la ligne de l'en-tête, sans bloquer les clics. Par défaut : **ouverte sur ordinateur, repliée sur mobile** (≤ 760 px, lu une fois à l'affichage).
 
 `.table` est générique (en-tête en capitales sur trait épais, lignes séparées par `--border-thin`) ; `.table__number` aligne à droite, avec des chiffres à chasse fixe (`tabular-nums`) plutôt que `--font-numbers`, trop large pour les cartes. Sous un `h1`, `.subtitle` donne le compteur ou le contexte de l'écran.
 

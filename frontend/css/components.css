@@ -923,11 +923,24 @@ button.badge[aria-pressed="true"]::before {
     gap: var(--space-4);
 }
 
-/* L'en-tête est le <summary> d'un <details> : clic ou Entrée pour replier le rayon */
+/* Le titre (h2) précède le <details> dans le HTML (accessibilité) mais s'affiche sur la ligne
+   du <summary> : posé par-dessus, il laisse passer les clics, toute la ligne replie le rayon. */
+.aisle-card {
+    position: relative;
+}
+
+/* L'écart vient du gap de la grille : sans ça, .box + .box décale toutes les cartes sauf la 1re. */
+.aisle-grid > .box + .box {
+    margin-top: 0;
+}
+
+/* L'en-tête est le <summary> d'un <details> : clic, Entrée ou Espace pour replier le rayon */
 .aisle-card__header {
     display: flex;
     align-items: center;
+    justify-content: flex-end;
     gap: var(--space-2);
+    min-height: 1.5rem;
     list-style: none;
     cursor: pointer;
 }
@@ -956,6 +969,11 @@ details:not([open]) > .aisle-card__header::after {
 }
 
 .aisle-card__title {
+    position: absolute;
+    top: var(--space-4);
+    left: var(--space-4);
+    min-height: 1.5rem;
+    pointer-events: none;
     display: flex;
     align-items: center;
     gap: var(--space-2);
@@ -965,7 +983,6 @@ details:not([open]) > .aisle-card__header::after {
 }
 
 .aisle-card__count {
-    margin-left: auto;
     color: var(--ink-soft);
     font-size: var(--text-xs);
 }

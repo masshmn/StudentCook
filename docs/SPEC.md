@@ -316,7 +316,7 @@ Les portions d'un repas n'affectent **que** la liste de courses : la recette, sa
 ## 6. Données de départ
 
 Fichier `database/seed.sql` avec :
-- ~35 ingrédients (couvrant tous les rayons) — c'est le référentiel définitif, aucun ajout depuis l'interface
+- 44 ingrédients (couvrant tous les rayons) — c'est le référentiel définitif, aucun ajout depuis l'interface
 - ~25 recettes variées :
   - Au moins 1 végétarienne, 1 végane, 1 sans gluten, 1 halal
   - Au moins 1 recette **non** halal (ex : lardons, vin) pour que le filtre écarte quelque chose

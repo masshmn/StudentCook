@@ -56,6 +56,38 @@ summary:focus-visible {
     outline-offset: 2px;
 }
 
+/* Titre focalisé par le routeur à chaque changement d'écran : ce n'est pas une commande,
+   le cadre de focus gênerait sans rien apprendre. */
+h1[tabindex="-1"]:focus {
+    outline: none;
+}
+
+/* Lien d'évitement : hors écran jusqu'à ce qu'il reçoive le focus (Tab). */
+.skip-link {
+    position: absolute;
+    top: var(--space-2);
+    left: var(--space-2);
+    z-index: 100;
+    padding: var(--space-2) var(--space-4);
+    background: var(--butter);
+    color: var(--ink);
+    border: var(--border);
+    border-radius: var(--radius-s);
+    font-weight: 700;
+    transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+    transform: none;
+    outline: var(--focus);
+    outline-offset: 2px;
+}
+
+/* Affiché par le routeur quand un écran met plus de 300 ms à se charger. */
+.loading {
+    color: var(--ink-soft);
+}
+
 /* ---------- Mise en page : barre latérale sombre (ordinateur) ---------- */
 .site-header {
     position: sticky;

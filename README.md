@@ -25,6 +25,7 @@ Puis ouvrir http://localhost:8000.
 | Réinitialiser la base | `docker compose exec app php database/init.php --reset` |
 | Supprimer la base (volume) | `docker compose down -v` |
 | Vérifier la syntaxe d'un fichier | `docker compose exec app php -l <fichier>` |
+| Tout vérifier avant une PR (PHP et Node sur la machine) | `sh scripts/verify.sh` |
 
 Sans Docker (PHP 8.3 avec `pdo_sqlite`) :
 
@@ -53,7 +54,7 @@ backend/public/index.php   point d'entrée : sert frontend/ ou route /api/... ve
 backend/src/Http/          Controllers (réponses JSON) et Validation
 backend/src/Domain/        Services (règles métier), Repositories (seul endroit avec du SQL), Exceptions
 backend/src/Infrastructure Database.php (connexion PDO unique)
-frontend/                  index.html, css/, js/ (api.js est le seul fichier qui appelle fetch)
+frontend/                  index.html, css/, js/ (api.js est le seul fichier qui appelle fetch), fonts/ (OFL)
 database/                  schema.sql, seed.sql, init.php
 docs/                      SPEC, modèle de données, cas de test
 ```
@@ -67,6 +68,7 @@ Autoload PSR-4 maison : `StudentCook\` → `backend/src/`. Fuseau horaire : `Eur
 - `{id}` n'accepte qu'un entier strictement positif.
 - Pour `POST` / `PUT` / `PATCH`, le corps doit être un **objet JSON** envoyé avec `Content-Type: application/json` (sinon 415), validé côté serveur. Avec curl : `curl -X POST -H 'Content-Type: application/json' -d '{…}' …`.
 - Montants en **centimes** (entiers).
+- Toutes les réponses portent des en-têtes de sécurité (`sendSecurityHeaders()` dans `index.php`). La CSP n'autorise que les fichiers du site : pas de code écrit dans le HTML (`<script>…</script>`, `onclick=`, `style="…"`), pas de police ni de CSS chargés depuis un autre domaine (D8).
 
 Ajouter une route : une ligne dans `API_ROUTES` (`backend/public/index.php`) :
 
