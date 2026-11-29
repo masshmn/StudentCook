@@ -60,6 +60,16 @@ final class RecipeController extends AbstractController
         $this->json(['id' => $recipeId], 201);
     }
 
+    // PUT /api/recipes/{id} — mêmes validations que store() ; id inexistant : 404 (RecipeService).
+    /** @param array<string, mixed> $body corps JSON décodé par le routeur */
+    public function update(int $id, array $body): void
+    {
+        $recipe = (new RecipeValidator())->validate($body);
+        (new RecipeService())->update($id, $recipe);
+
+        $this->json(['id' => $id]);
+    }
+
     /**
      * Champs communs à la liste et au détail ; les drapeaux SQLite (0/1) deviennent des booléens JSON.
      *

@@ -1,6 +1,6 @@
 import { ApiError, get } from '../api.js';
 import { clear, clearErrors, el, formatEuros, showFieldErrors } from '../dom.js';
-import { DIETS, dietBadges, recipeSummary } from '../recipe.js';
+import { DIETS, dietDots, plate, recipeSummary } from '../recipe.js';
 
 // Le budget est saisi en euros mais envoyé en centimes : l'erreur de l'API (max_cost_cents)
 // est rattachée au champ en euros (max_cost).
@@ -9,29 +9,26 @@ const EURO_AMOUNT = /^(\d+)(?:[.,](\d{1,2}))?$/;
 
 // Toute la carte est cliquable : le lien du nom s'étend sur la ligne (voir .recipe-row dans components.css).
 function recipeRow(recipe) {
-    // [...name][0] : premier caractère entier (charAt couperait un emoji en deux) ; '' si le nom est vide.
-    const initial = ([...recipe.name][0] ?? '').toUpperCase();
-
     return el('li', { class: 'recipe-row' },
-        el('span', { class: 'plate', 'aria-hidden': 'true' }, initial),
+        plate(recipe.name),
         el('div', { class: 'recipe-row__body' },
             el('h2', { class: 'recipe-row__name' },
                 el('a', { href: `#/recipes/${recipe.id}` }, recipe.name),
             ),
             el('div', { class: 'recipe-row__meta' },
                 el('span', {}, recipeSummary(recipe)),
-                dietBadges(recipe),
+                dietDots(recipe),
             ),
         ),
-        el('div', { class: 'recipe-row__price' },
-            el('span', { class: 'price' }, formatEuros(recipe.cost_per_serving_cents)),
-            el('small', {}, 'par portion'),
-        ),
+        // « par personne » est dit une fois dans le sous-titre de la page (maquette : étiquette seule).
+        el('span', { class: 'price recipe-row__price' }, formatEuros(recipe.cost_per_serving_cents)),
     );
 }
 
+// « par personne » est dit une fois ici, pas sur chaque prix (maquette, #10).
 function countLabel(count) {
-    return count > 1 ? `${count} recettes` : `${count} recette`;
+    const label = count > 1 ? `${count} recettes` : `${count} recette`;
+    return count === 0 ? label : `${label} · prix par personne`;
 }
 
 /**
@@ -79,7 +76,7 @@ export async function render(container) {
             el('legend', { class: 'filter-bar__title' }, 'Régimes'),
             el('ul', { class: 'badge-list' }, dietButtons.map((button) => el('li', {}, button))),
         ),
-        textFilter('max_cost', 'Budget max / portion (€)', 'ex. 2,50', 'decimal'),
+        textFilter('max_cost', 'Budget max / personne (€)', 'ex. 2,50', 'decimal'),
         textFilter('max_prep_time', 'Temps max (min)', 'ex. 20', 'numeric'),
         // Titre vide (masqué aux lecteurs d'écran) : les boutons s'alignent sur les champs, quelle que soit la police.
         el('div', { class: 'filter-bar__group' },
@@ -174,7 +171,7 @@ export async function render(container) {
                 el('h1', {}, 'Recettes'),
                 subtitle,
             ),
-            el('a', { class: 'button button--tomato', href: '#/recipes/new' }, '+ Nouvelle recette'),
+            el('a', { class: 'button', href: '#/recipes/new' }, '+ Nouvelle'),
         ),
         form,
         results,
