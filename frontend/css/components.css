@@ -1037,9 +1037,31 @@ button.badge[aria-pressed="true"]::before {
     color: var(--ink-soft);
 }
 
-/* « Réinitialiser les cases » (#16) : sous le ticket, détaché du total. */
-.shopping-reset {
+/* Sous-total du rayon (D15), calé à droite comme les prix des lignes. */
+.aisle__total {
+    margin-left: auto;
+    font-family: var(--font-numbers);
+    font-size: var(--text-m);
+}
+
+/* « Tout décocher » dans la carte du ticket (maquette) : pleine largeur, et police du texte
+   plutôt que celle des chiffres, héritée du .ticket par le font: inherit de .button. */
+.shopping-summary__reset {
+    width: 100%;
     margin-top: var(--space-4);
+    font-family: var(--font-body);
+}
+
+/* Note sous « Tout décocher » : même raison, la police du ticket est celle des chiffres. */
+.shopping-summary__note {
+    margin: var(--space-3) 0 0;
+    font-family: var(--font-body);
+}
+
+/* Les rayons prennent toute la place laissée par la colonne du ticket (.shopping-summary). */
+.shopping-layout__main {
+    flex: 999 1 36rem;
+    min-width: 0;
 }
 
 /* Sélecteur « Aujourd'hui | Semaine | Mois » au-dessus des rayons. */
@@ -1252,9 +1274,11 @@ textarea:focus-visible {
 }
 
 /* Sans @media : le panneau passe sous le contenu quand il reste moins de 36rem pour celui-ci
-   (téléphone et iPad, jusqu'à ~1150 px) ; à côté sur un portable. Même mise en page pour la fiche. */
+   (téléphone et iPad, jusqu'à ~1150 px) ; à côté sur un portable. Même mise en page pour la fiche
+   et pour la liste de courses (D15). */
 .recipe-form,
-.recipe-detail {
+.recipe-detail,
+.shopping-layout {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
@@ -1307,7 +1331,8 @@ textarea:focus-visible {
 }
 
 .recipe-form__panel,
-.recipe-detail__panel {
+.recipe-detail__panel,
+.shopping-summary {
     flex: 1 1 16rem;
     position: sticky;
     top: var(--space-4);
@@ -1467,7 +1492,8 @@ textarea:focus-visible {
     }
 
     .recipe-form__panel,
-    .recipe-detail__panel {
+    .recipe-detail__panel,
+    .shopping-summary {
         position: static;
     }
 

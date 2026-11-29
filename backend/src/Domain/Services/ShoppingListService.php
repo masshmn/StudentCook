@@ -14,8 +14,9 @@ use StudentCook\Domain\Repositories\ShoppingRepository;
  * Règles de la SPEC § 4 « Portions par repas » (D7) :
  * - quantité d'un repas = quantité recette × portions du repas / portions de la recette (exacte) ;
  * - quantité affichée = arrondi SUPÉRIEUR de la somme exacte, par ingrédient ;
- * - coût d'une ligne calculé sur la somme exacte ; total arrondi une seule fois.
- * Cases à cocher (#16) : persistées par période ; « Reste à payer » suit la même règle que le total (D10).
+ * - coût d'une ligne calculé sur la somme exacte, puis arrondi au centime une seule fois ;
+ * - sous-totaux par rayon, total et « Reste à payer » = sommes de ces coûts arrondis, comme un
+ *   ticket de caisse : ce qui est affiché s'additionne toujours (D15, remplace l'arrondi unique de D10).
  */
 final class ShoppingListService
 {
@@ -42,9 +43,10 @@ final class ShoppingListService
      *     items: list<array{
      *         ingredient_id: int, name: string, aisle: string, unit: string, quantity: int, cost_cents: int, checked: bool
      *     }>,
+     *     aisle_totals: array<string, int>,
      *     total_cents: int,
      *     remaining_cents: int
-     * } items triés par rayon (ordre de la SPEC) ; liste vide si aucun repas sur la période
+     * } items et aisle_totals triés par rayon (ordre de la SPEC) ; listes vides si aucun repas sur la période
      */
     public function forCurrentPeriod(string $period): array
     {
@@ -54,16 +56,18 @@ final class ShoppingListService
         $checkedIds = array_flip($this->checks->findCheckedIds($period, $bounds['start']));
 
         $items = [];
-        $totalThousandthsOfCent = 0.0;
-        $remainingThousandthsOfCent = 0.0;
+        $aisleTotals = [];
+        $remainingCents = 0;
         foreach ($this->aggregate($this->shopping->findIngredientLinesBetween($bounds['start'], $bounds['end'])) as $line) {
-            // Coût exact de la somme exacte (fraction numérateur / dénominateur) : aucun arrondi intermédiaire.
-            $exactCost = $this->costs->lineCostThousandthsOfCent($line['numerator'], $line['price_per_unit'], $line['unit'])
-                / $line['denominator'];
-            $totalThousandthsOfCent += $exactCost;
+            // Coût exact de la somme exacte (fraction numérateur / dénominateur), arrondi ici et nulle part ailleurs.
+            $costCents = (int) round(
+                $this->costs->lineCostThousandthsOfCent($line['numerator'], $line['price_per_unit'], $line['unit'])
+                    / $line['denominator'] / 1000
+            );
+            $aisleTotals[$line['aisle']] = ($aisleTotals[$line['aisle']] ?? 0) + $costCents;
             $checked = isset($checkedIds[$line['ingredient_id']]);
             if (!$checked) {
-                $remainingThousandthsOfCent += $exactCost;
+                $remainingCents += $costCents;
             }
 
             $items[] = [
@@ -73,8 +77,7 @@ final class ShoppingListService
                 'unit' => $line['unit'],
                 // Arrondi au supérieur en entiers : on achète au moins la quantité nécessaire.
                 'quantity' => intdiv($line['numerator'] + $line['denominator'] - 1, $line['denominator']),
-                // Arrondi pour l'affichage de la ligne seulement ; le total part des coûts exacts.
-                'cost_cents' => (int) round($exactCost / 1000),
+                'cost_cents' => $costCents,
                 'checked' => $checked,
             ];
         }
@@ -83,9 +86,9 @@ final class ShoppingListService
             'period' => ['type' => $period, 'start' => $bounds['start'], 'end' => $bounds['end'], 'today' => $today],
             'meal_count' => $this->shopping->countMealsBetween($bounds['start'], $bounds['end']),
             'items' => $items,
-            'total_cents' => (int) round($totalThousandthsOfCent / 1000),
-            // Somme exacte des lignes non cochées, arrondie une seule fois comme le total.
-            'remaining_cents' => (int) round($remainingThousandthsOfCent / 1000),
+            'aisle_totals' => $aisleTotals,
+            'total_cents' => array_sum($aisleTotals),
+            'remaining_cents' => $remainingCents,
         ];
     }
 

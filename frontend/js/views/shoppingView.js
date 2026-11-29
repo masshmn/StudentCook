@@ -30,10 +30,17 @@ function itemRow(item, onToggle) {
     );
 }
 
-/** Une section par rayon, dans l'ordre de l'API (SPEC) ; data-aisle donne la couleur de la pastille. */
-function aisleSection(aisle, items, onToggle) {
+/**
+ * Une section par rayon, dans l'ordre de l'API (SPEC) ; data-aisle donne la couleur de la pastille.
+ * Sous-total calculé par l'API : somme des prix affichés des lignes (D15).
+ */
+function aisleSection(aisle, items, totalCents, onToggle) {
     return el('section', { class: 'aisle', 'data-aisle': aisle },
-        el('h2', { class: 'aisle__title' }, el('span', { class: 'aisle-dot', 'aria-hidden': 'true' }), aisle),
+        el('h2', { class: 'aisle__title' },
+            el('span', { class: 'aisle-dot', 'aria-hidden': 'true' }),
+            aisle,
+            el('span', { class: 'aisle__total' }, formatEuros(totalCents)),
+        ),
         el('ul', { class: 'shopping-list' }, ...items.map((item) => itemRow(item, onToggle))),
     );
 }
@@ -67,7 +74,7 @@ export async function render(container) {
 
     function updateSummary(shopping) {
         basket.textContent = basketCount(shopping.items);
-        // Reste à payer calculé par le serveur : arrondi une seule fois sur la somme exacte (D10).
+        // Reste à payer calculé par le serveur, avec la même règle que le total (D15).
         remaining.textContent = formatEuros(shopping.remaining_cents);
     }
 
@@ -143,20 +150,29 @@ export async function render(container) {
         }
 
         updateSummary(shopping);
-        list.replaceChildren(
-            ...[...groupByAisle(shopping.items)]
-                .map(([aisle, items]) => aisleSection(aisle, items, (item, checkbox) => toggle(period, item, checkbox))),
-            el('div', { class: 'ticket' },
-                el('div', { class: 'ticket__line' }, el('span', {}, 'Dans le panier'), basket),
-                el('div', { class: 'ticket__line' }, el('span', {}, 'Reste à payer'), remaining),
-                el('div', { class: 'ticket__total' }, el('span', {}, 'Total'), el('span', {}, formatEuros(shopping.total_cents))),
+        const onToggle = (item, checkbox) => toggle(period, item, checkbox);
+        list.replaceChildren(el('div', { class: 'shopping-layout' },
+            el('div', { class: 'shopping-layout__main' },
+                ...[...groupByAisle(shopping.items)]
+                    .map(([aisle, items]) => aisleSection(aisle, items, shopping.aisle_totals[aisle], onToggle)),
             ),
-            el('button', {
-                type: 'button',
-                class: 'button button--outline button--small shopping-reset',
-                onClick: () => reset(period),
-            }, 'Réinitialiser les cases'),
-        );
+            // Colonne de droite (maquette V1) : reste visible pendant qu'on coche les lignes.
+            el('aside', { class: 'shopping-summary', 'aria-label': 'Récapitulatif des courses' },
+                el('div', { class: 'ticket' },
+                    el('div', { class: 'ticket__line' }, el('span', {}, 'Dans le panier'), basket),
+                    el('div', { class: 'ticket__line' }, el('span', {}, 'Reste à payer'), remaining),
+                    el('div', { class: 'ticket__total' }, el('span', {}, 'Total'), el('span', {}, formatEuros(shopping.total_cents))),
+                    el('button', {
+                        type: 'button',
+                        class: 'button button--outline shopping-summary__reset',
+                        onClick: () => reset(period),
+                    }, 'Tout décocher'),
+                    // Une case cochée sur « Aujourd'hui » reste décochée sur « Semaine » : on le dit (maquette).
+                    el('p', { class: 'field__help shopping-summary__note' },
+                        'Les cases cochées sont gardées séparément pour le jour, la semaine et le mois.'),
+                ),
+            ),
+        ));
     }
 
     buttons.forEach((button, index) => {
