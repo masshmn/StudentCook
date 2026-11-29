@@ -233,27 +233,34 @@ Transformer l'application monoposte en multi-utilisateurs avec comptes.
 
 ---
 
-## 10. Fenêtre de choix de recette enrichie (amélioration F3 / F5)
+## 10. Recherche de recettes par nom et fenêtre de choix enrichie (amélioration F2 / F3 / F5)
 
 ### Description
-Ajouts de la maquette V1 reportés par D10 :
-- **Compteur de répétitions** : « déjà 2× cette semaine » à côté de chaque recette
-- **Champ de recherche** : filtrer les recettes par nom dans la fenêtre
+Ajouts reportés par D10 (maquette V1) et demandés pendant la revue du catalogue (29/11/2026) :
+- **Barre de recherche dans le catalogue** : filtrer les recettes par nom, combinée aux filtres de F2 (ET logique)
+- **Champ de recherche dans la fenêtre de choix** : même recherche, même règle
+- **Compteur de répétitions** : « déjà 2× cette semaine » à côté de chaque recette de la fenêtre
 
 ### Intérêt
+- Trouver vite une recette quand le catalogue grandit (25 recettes aujourd'hui : les filtres suffisent)
 - Varier les repas de la semaine sans ouvrir le planning
-- Trouver vite une recette quand le catalogue grandit
 
 ### Contraintes
-- Compteur : une requête sur la semaine du créneau choisi (pas forcément la semaine courante)
-- Recherche : normaliser les accents comme pour les noms de recettes (`COLLATE NOCASE` ne suffit pas)
+- **Une seule règle de recherche** pour le catalogue et la fenêtre : le nom contient le texte saisi, sans tenir compte des majuscules ni des accents (« creme » trouve « Crème brûlée »). Réutiliser `NameSorter::normalize()` : `COLLATE NOCASE` ne gère pas les accents
+- Recherche faite **côté serveur**, dans `RecipeFilterService` avec les autres filtres (un paramètre de plus sur `GET /api/recipes`, validé dans `RecipeFilterValidator` : longueur maximale, texte vide = filtre inactif)
+- Le compteur et le message « Aucune recette ne correspond » tiennent compte de la recherche ; « Réinitialiser les filtres » vide aussi le champ
+- Champ accessible : `<input type="search">` avec un `<label>` (pas seulement un placeholder) ; requêtes espacées pendant la frappe, seule la dernière réponse affichée (comme les filtres)
+- Compteur de répétitions : une requête sur la semaine du créneau choisi (pas forcément la semaine courante)
+- Avant de coder : une décision dans `docs/DECISIONS.md`, les critères dans `docs/SPEC.md` (F2, F3) et un cas de test dans `docs/TESTS.md`
 
 ### Fichiers concernés
+- `backend/src/Http/Validation/RecipeFilterValidator.php`, `backend/src/Domain/Services/RecipeFilterService.php`
+- `frontend/js/views/recipesView.js` (barre de recherche dans le panneau de filtres)
 - Composant de la fenêtre de choix (créé par #13)
 - Repository du planning (comptage par recette sur `[lundi, dimanche]`)
 
 ### Estimation
-- Temps : 2h
+- Temps : 3h (recherche catalogue 1h, fenêtre 1h, compteur 1h)
 - Complexité : faible
 
 ---
