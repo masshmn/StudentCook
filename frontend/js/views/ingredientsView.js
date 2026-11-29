@@ -19,16 +19,22 @@ function createRow(ingredient) {
 }
 
 // <details> natif : repliable au clic et au clavier, sans JS ni ARIA à gérer.
+// Le h2 est hors du <summary> : VoiceOver et NVDA y effacent la sémantique de titre (le rayon
+// disparaîtrait de la navigation par titres). Le CSS le replace sur la ligne du summary.
 function createAisleCard(aisle, ingredients, titleId, open) {
     // data-aisle = valeur exacte de la base : la couleur de la pastille vient du CSS.
-    return el('section', { class: 'box', dataset: { aisle }, 'aria-labelledby': titleId },
+    return el('section', { class: 'box aisle-card', dataset: { aisle }, 'aria-labelledby': titleId },
+        el('h2', { class: 'aisle-card__title', id: titleId },
+            el('span', { class: 'aisle-dot', 'aria-hidden': 'true' }),
+            aisle,
+        ),
         el('details', { open },
             el('summary', { class: 'aisle-card__header' },
-                el('h2', { class: 'aisle-card__title', id: titleId },
-                    el('span', { class: 'aisle-dot', 'aria-hidden': 'true' }),
-                    aisle,
+                el('span', { class: 'aisle-card__count' },
+                    countIngredients(ingredients.length),
+                    // Seul texte du bouton de repli lu hors contexte : il nomme le rayon.
+                    el('span', { class: 'visually-hidden' }, ` du rayon ${aisle}`),
                 ),
-                el('span', { class: 'aisle-card__count' }, countIngredients(ingredients.length)),
             ),
             el('table', { class: 'table', 'aria-labelledby': titleId },
                 el('thead', {},
