@@ -336,7 +336,7 @@ Le bouton − est `disabled` à 1.
 
 ```html
 <section class="aisle" data-aisle="Fruits & Légumes">
-  <h2 class="aisle__title">Fruits & Légumes</h2>
+  <h2 class="aisle__title"><span class="aisle-dot" aria-hidden="true"></span>Fruits & Légumes</h2>
   <ul class="shopping-list">
     <li class="item">
       <label>
@@ -350,11 +350,13 @@ Le bouton − est `disabled` à 1.
 </section>
 ```
 
-Écran Courses (#15) : `h1` « Courses » (comme le menu) ; la quantité est alignée à droite, contre le prix (`margin-left: auto`). Sous le `h1`, `.page-header__subtitle` donne la période et le nombre de repas (« Courses du 23 au 29 novembre · 9 repas », `formatDateRange()` de `js/dates.js`, D14), puis `.segments.shopping-period` « Aujourd'hui | Semaine | Mois ». Tant que les cases à cocher (#16) ne sont pas là, `<div class="item__main">` remplace le `<label>` (même mise en page). Le total est un `.ticket` qui ne contient que `.ticket__total`. Sans repas sur la période : `.empty-state` (plus bas).
+Écran Courses (#15) : `h1` « Courses » (comme le menu) ; la quantité est alignée à droite, contre le prix (`margin-left: auto`). Sous le `h1`, `.page-header__subtitle` donne la période selon son type et le nombre de repas (« Mardi 24 novembre 2026 · 2 repas », « Du 23 au 29 novembre · 9 repas », « Novembre 2026 · 32 repas », `formatPeriod()` de `js/dates.js`, D14), puis `.segments.shopping-period` « Aujourd'hui | Semaine | Mois ». Tant que les cases à cocher (#16) ne sont pas là, `<div class="item__main">` remplace le `<label>` (même mise en page). Le total est un `.ticket` qui ne contient que `.ticket__total`. Sans repas sur la période : `.empty-state` (plus bas).
 
-`data-aisle` reprend **exactement** la valeur `aisle` de la base (valeurs fixées par le `CHECK`) : la couleur du liseré en découle, sans table de correspondance en JS. Un article coché est barré.
+Chaque rayon a un en-tête `.aisle__title` : pastille `.aisle-dot` puis le nom, sur un trait noir épais (3 px, `--line`). Les prix `.item__cost` ont une largeur minimale et sont calés à droite, pour que la colonne des quantités ne se décale pas.
 
-La couleur est définie une seule fois : tout élément `[data-aisle]` reçoit `--aisle-color`, héritée par ses enfants (liseré `.aisle`, pastille `.aisle-dot`). Rayon inconnu : `--aisle-other`.
+`data-aisle` reprend **exactement** la valeur `aisle` de la base (valeurs fixées par le `CHECK`) : la couleur de la pastille en découle, sans table de correspondance en JS. Un article coché est barré.
+
+La couleur est définie une seule fois : tout élément `[data-aisle]` reçoit `--aisle-color`, héritée par ses enfants (pastille `.aisle-dot`). Rayon inconnu : `--aisle-other`.
 
 ### Référentiel d'ingrédients : carte de rayon et tableau
 

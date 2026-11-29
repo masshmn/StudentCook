@@ -1,7 +1,7 @@
 // Liste de courses (F4, #15) : calculée par l'API à partir du planning de la période courante.
 import { ApiError, get } from '../api.js';
 import { clearErrors, el, formatEuros, showErrors } from '../dom.js';
-import { formatDateRange } from '../dates.js';
+import { formatPeriod } from '../dates.js';
 import { groupByAisle } from '../ingredientCatalog.js';
 import { formatQuantity } from '../recipe.js';
 
@@ -26,10 +26,10 @@ function itemRow(item) {
     );
 }
 
-/** Une section par rayon, dans l'ordre de l'API (SPEC) ; data-aisle donne la couleur du liseré. */
+/** Une section par rayon, dans l'ordre de l'API (SPEC) ; data-aisle donne la couleur de la pastille. */
 function aisleSection(aisle, items) {
     return el('section', { class: 'aisle', 'data-aisle': aisle },
-        el('h2', { class: 'aisle__title' }, aisle),
+        el('h2', { class: 'aisle__title' }, el('span', { class: 'aisle-dot', 'aria-hidden': 'true' }), aisle),
         el('ul', { class: 'shopping-list' }, ...items.map(itemRow)),
     );
 }
@@ -60,8 +60,7 @@ export async function render(container) {
         }
 
         // « repas » est invariable : « 1 repas », « 9 repas » (D14).
-        subtitle.textContent = `Courses du ${formatDateRange(shopping.period.start, shopping.period.end)}`
-            + ` · ${shopping.meal_count} repas`;
+        subtitle.textContent = `${formatPeriod(shopping.period)} · ${shopping.meal_count} repas`;
 
         if (shopping.items.length === 0) {
             // CL3 : un message et un lien plutôt qu'un tableau vide.

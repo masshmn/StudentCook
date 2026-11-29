@@ -968,7 +968,7 @@ button.badge[aria-pressed="true"]::before {
 /* ---------- Liste de courses ---------- */
 /*
  * Couleur d'un rayon : posée une seule fois sur tout élément [data-aisle] et héritée
- * (liseré .aisle, pastille .aisle-dot). Valeurs fixées par le CHECK de la table ingredients.
+ * (pastille .aisle-dot). Valeurs fixées par le CHECK de la table ingredients.
  */
 [data-aisle="Fruits & Légumes"] { --aisle-color: var(--aisle-produce); }
 [data-aisle="Épicerie"] { --aisle-color: var(--aisle-grocery); }
@@ -978,12 +978,16 @@ button.badge[aria-pressed="true"]::before {
 
 .aisle {
     margin-bottom: var(--space-5);
-    padding-left: var(--space-3);
-    border-left: 6px solid var(--aisle-color, var(--aisle-other));
 }
 
+/* En-tête de rayon (maquette V1) : pastille de couleur puis nom, sur un trait noir épais. */
 .aisle__title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
     margin: 0 0 var(--space-2);
+    padding-bottom: var(--space-2);
+    border-bottom: 3px solid var(--line);
     font-family: var(--font-heading);
     font-size: var(--text-l);
 }
@@ -1032,8 +1036,11 @@ button.badge[aria-pressed="true"]::before {
 }
 
 .item__cost {
+    /* Largeur fixe, prix calés à droite : la colonne des quantités ne bouge pas quand un prix passe 10 €. */
+    min-width: 4.5rem;
     font-family: var(--font-numbers);
     font-weight: 700;
+    text-align: right;
 }
 
 .item:has(input:checked) .item__name {

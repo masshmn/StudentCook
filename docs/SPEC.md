@@ -187,7 +187,7 @@ Chaque repas planifié est rattaché à une **date** (AAAA-MM-JJ) et à un **cr�
 - Calcul du coût total
 
 **Affichage** :
-- Période affichée et nombre de repas planifiés sur la période (ex : « Courses du 16 au 22 novembre · 9 repas ») — D14
+- Période affichée et nombre de repas planifiés sur la période (ex : « Du 16 au 22 novembre · 9 repas », « Mardi 24 novembre 2026 · 2 repas », « Novembre 2026 · 32 repas ») — D14
 - Rayon (titre de section)
 - Liste des ingrédients avec quantité totale et coût
 - Case à cocher pour chaque ingrédient
