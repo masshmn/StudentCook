@@ -286,6 +286,56 @@ Afficher, pour chaque ingrédient, le nombre de recettes qui l'utilisent (maquet
 
 ---
 
+## 12. Images des ingrédients et des plats du seed générées par IA (amélioration F0 / F1 / F4 / F5)
+
+### Description
+Une photo réaliste par ingrédient, à côté du nom (écran Ingrédients, fiche recette, liste de courses), et par plat du seed, à la place de l'initiale (catalogue, Accueil, fiche, fenêtre de choix). Images générées par IA pendant le développement, relues, puis enregistrées dans le dépôt (D12, issue #44).
+
+### Intérêt
+- Reconnaître un ingrédient d'un coup d'œil, surtout au magasin, et un plat dans le catalogue
+- Apprentissage : génération contrôlée (modèle de prompt), traçabilité d'un contenu IA, optimisation d'images
+
+### Contraintes
+- Aucune API à l'exécution : fichiers WebP dans `frontend/img/ingredients/` et `frontend/img/recipes/`
+- Image d'un plat relue avec la liste d'ingrédients de la recette du seed ; recette créée par l'utilisateur → initiale
+- Relecture humaine de chaque image ; outil et prompts tracés dans `docs/IMAGES.md`
+- Le nom reste affiché ; miniature de 40 px minimum
+
+### Fichiers concernés
+- `database/schema.sql`, `database/seed.sql` (colonnes `ingredients.image` et `recipes.image`)
+- `frontend/js/dom.js`, vues Ingrédients, fiche recette, liste de courses, catalogue, Accueil, fenêtre de choix
+- `scripts/verify.sh` (fichiers présents)
+
+### Estimation
+- Temps : 6 à 7 h (dont 4 h de génération et de relecture)
+- Complexité : faible (code) ; le temps va aux images
+
+---
+
+## 13. Photo d'une recette envoyée par l'utilisateur (amélioration F1)
+
+### Description
+Champ facultatif « Photo du plat » dans le formulaire de recette pour ajouter, remplacer ou retirer une photo (y compris celle d'un plat du seed, piste 12) ; l'initiale reste le repli (D12, issue #45).
+
+### Intérêt
+- Reconnaître ses propres recettes
+- Apprentissage : envoi de fichier sécurisé (OWASP), cohérence fichier / base hors transaction
+
+### Contraintes
+- Décision dédiée avant de coder : route `multipart/form-data` séparée (les routes JSON restent en 415), extension GD dans le `Dockerfile`
+- Type vérifié sur le contenu, image ré-encodée (EXIF et GPS supprimés), nom de fichier généré par le serveur, stockage dans le volume Docker
+
+### Fichiers concernés
+- `database/schema.sql` (`recipes.photo`), `Dockerfile`
+- Validation, Service et Repository des photos ; `RecipeRepository.php`
+- `frontend/js/api.js`, formulaire, fiche, catalogue, fenêtre de choix
+
+### Estimation
+- Temps : 6 à 8 h
+- Complexité : moyenne à élevée
+
+---
+
 ## Critères de priorisation
 
 Pour choisir une piste de dépassement :
