@@ -110,3 +110,11 @@
 **Écarté** : SVG dessinés (colin et tofu non reconnus au test) ; emoji (une dizaine d'ingrédients sans équivalent, doublons 🧀 🐟 🥬 🥒 🫘, rendu selon l'OS) ; picto par rayon (ne distingue pas deux légumes) ; photos libres (Wikimedia, Pexels : fonds et angles disparates, 44 crédits) ; API d'images à l'exécution (interdit, panne en démo) ; originaux de 2048 px dans le dépôt (~100 Mo).
 
 **Photos des recettes (#45)** : L'envoi d'une photo par l'utilisateur (création ou modification d'une recette) est **reporté** et demandera sa propre décision avant de coder. C'est la première route non JSON (`multipart/form-data`, les routes JSON refusent le reste en 415), un fichier écrit hors transaction, une extension GD à installer dans l'image Docker pour ré-encoder l'image (EXIF, position GPS, contenu caché) et des contrôles de sécurité d'envoi (OWASP). Sans photo, l'assiette avec l'initiale (D8) reste le repli. Cette décision devra réunir les deux origines d'images (fichiers du dépôt pour le seed, volume Docker pour les envois) sans jamais supprimer un fichier du dépôt.
+
+## D13 — Planning : « Changer » une recette planifiée (29/11/2026)
+
+**Contexte** : D10 n'ouvre la fenêtre de choix que depuis un créneau vide, alors que l'issue #13 demande qu'une autre recette **remplace** la précédente (une recette par date × créneau). Sans action dédiée, il faut vider le créneau (×) puis en choisir une autre.
+**Choix** : Un créneau rempli propose « Changer », qui ouvre la même fenêtre de choix. La nouvelle recette remplace l'ancienne, avec **ses** portions (D7). Côté API, `PUT /api/planning/{date}/{slot}` ajoute ou remplace (upsert sur `UNIQUE(meal_date, meal_slot)`).
+**Raison** : Un seul geste au lieu de deux, sans nouvelle route ni nouvelle fenêtre ; le planning est l'endroit où l'on réorganise ses repas.
+**Ce qui ne change pas** : L'ajout depuis la fiche recette (D10, #37) **refuse** toujours un créneau pris (409, rien n'est écrasé) : depuis la fiche, l'utilisateur ne voit pas le planning et ne doit pas écraser un repas par mégarde. Il aura sa propre route.
+**Écarté** : Retirer puis ajouter (deux gestes, pas de remplacement) ; menu déroulant par créneau (remplacé par D10).
