@@ -20,7 +20,8 @@ final class RecipeValidator
     // Bornes hautes : évitent qu'une valeur absurde fausse les coûts (quantité × prix) et les listes.
     // Elles ne sont pas citées dans les messages (choix du binôme).
     private const PREP_TIME_MAX = 1440; // 24 h
-    private const SERVINGS_MAX = 50;
+    // Public : PlanningValidator borne les portions d'un repas (D7) à la même valeur.
+    public const SERVINGS_MAX = 50;
     private const QUANTITY_MAX = 100000; // 100 kg, 100 L ou 100 000 pièces
     private const POSITIVE_INT_MESSAGE = 'Entier positif requis.';
     // Public : RecipeFilterValidator (F2) filtre sur les mêmes régimes.

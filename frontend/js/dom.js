@@ -155,14 +155,41 @@ export function showPendingNotice(container) {
 }
 
 /**
- * Fenêtre de confirmation. <dialog> natif ouvert en modal : le focus reste dedans, Échap annule.
- * Le focus part sur « Annuler » : un appui sur Entrée ne confirme pas par mégarde.
+ * Cycle de vie commun des fenêtres modales (confirmation, choix de recette) : <dialog> natif ouvert
+ * en modal, donc le focus reste dedans et Échap ferme ; un retour arrière du navigateur ferme aussi.
+ * À la fermeture, la fenêtre est retirée et le focus rendu au bouton d'ouverture (s'il existe encore).
+ * @param {HTMLDialogElement} dialog
+ * @param {HTMLElement | null} initialFocus
+ * @returns {Promise<void>} résolue à la fermeture (dialog.returnValue reste lisible)
+ */
+export function openModal(dialog, initialFocus) {
+    const opener = document.activeElement;
+    const cancelOnNavigation = () => dialog.close();
+
+    return new Promise((resolve) => {
+        dialog.addEventListener('close', () => {
+            window.removeEventListener('hashchange', cancelOnNavigation);
+            dialog.remove();
+            if (opener instanceof HTMLElement && opener.isConnected) {
+                opener.focus();
+            }
+            resolve();
+        }, { once: true });
+        window.addEventListener('hashchange', cancelOnNavigation);
+        document.body.append(dialog);
+        dialog.showModal();
+        initialFocus?.focus();
+    });
+}
+
+/**
+ * Fenêtre de confirmation (voir openModal). Le focus part sur « Annuler » : un appui sur Entrée
+ * ne confirme pas par mégarde.
  * confirmLabel null : fenêtre d'information (action impossible), un seul bouton « Fermer ».
  * @param {{ title: string, body: (Node | string | false)[], confirmLabel: string | null }} options
  * @returns {Promise<boolean>} true seulement si l'utilisateur confirme
  */
-export function confirmDialog({ title, body, confirmLabel }) {
-    const opener = document.activeElement;
+export async function confirmDialog({ title, body, confirmLabel }) {
     const cancelButton = el('button', { type: 'submit', value: 'cancel', class: 'button button--outline' },
         confirmLabel === null ? 'Fermer' : 'Annuler');
     // method="dialog" : le bouton cliqué ferme la fenêtre et donne sa value à dialog.returnValue.
@@ -179,23 +206,9 @@ export function confirmDialog({ title, body, confirmLabel }) {
             ),
         ),
     );
-    // Retour arrière du navigateur, fenêtre ouverte : on annule.
-    const cancelOnNavigation = () => dialog.close();
 
-    return new Promise((resolve) => {
-        dialog.addEventListener('close', () => {
-            window.removeEventListener('hashchange', cancelOnNavigation);
-            dialog.remove();
-            if (opener instanceof HTMLElement) {
-                opener.focus();
-            }
-            resolve(dialog.returnValue === 'confirm');
-        }, { once: true });
-        window.addEventListener('hashchange', cancelOnNavigation);
-        document.body.append(dialog);
-        dialog.showModal();
-        cancelButton.focus();
-    });
+    await openModal(dialog, cancelButton);
+    return dialog.returnValue === 'confirm';
 }
 
 /**

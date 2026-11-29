@@ -26,7 +26,7 @@ final class RecipeController extends AbstractController
     {
         $filters = (new RecipeFilterValidator())->validate($_GET);
 
-        $this->json(array_map($this->formatSummary(...), $this->catalog->search($filters)));
+        $this->json(array_map(self::formatSummary(...), $this->catalog->search($filters)));
     }
 
     // GET /api/recipes/{id} — id inexistant : RecipeNotFoundException, convertie en 404 par index.php.
@@ -34,7 +34,7 @@ final class RecipeController extends AbstractController
     {
         $recipe = $this->catalog->detailWithCost($id) ?? throw new RecipeNotFoundException();
 
-        $detail = $this->formatSummary($recipe);
+        $detail = self::formatSummary($recipe);
         $detail['total_cost_cents'] = $recipe['total_cost_cents'];
         // price_per_unit n'est pas exposé : l'écran affiche le coût de la ligne, déjà calculé.
         $detail['ingredients'] = array_map(fn (array $ingredient): array => [
@@ -80,12 +80,12 @@ final class RecipeController extends AbstractController
     }
 
     /**
-     * Champs communs à la liste et au détail ; les drapeaux SQLite (0/1) deviennent des booléens JSON.
+     * Champs communs à la liste, au détail et au planning ; les drapeaux SQLite (0/1) deviennent des booléens JSON.
      *
      * @param array<string, int|string|list<array<string, int|string>>> $recipe
      * @return array<string, int|string|bool>
      */
-    private function formatSummary(array $recipe): array
+    public static function formatSummary(array $recipe): array
     {
         return [
             'id' => $recipe['id'],
