@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Images générées — suivi</title>
+<link rel="stylesheet" href="../../frontend/css/tokens.css">
+<style>
+    body {
+        margin: 0;
+        padding: var(--space-5) var(--space-4);
+        background: var(--paper);
+        color: var(--ink);
+        font-family: var(--font-body);
+    }
+    h1 { font-family: var(--font-heading); font-size: var(--text-xl); margin: 0 0 var(--space-2); }
+    h2 { font-family: var(--font-heading); font-size: var(--text-l); margin: var(--space-6) 0 var(--space-3); }
+    .summary { color: var(--ink-soft); margin: 0 0 var(--space-4); }
+    .filters { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+    .filters button {
+        font: inherit;
+        padding: var(--space-1) var(--space-3);
+        border: var(--border);
+        border-radius: var(--radius-round);
+        background: var(--card);
+        color: var(--ink);
+        cursor: pointer;
+    }
+    .filters button[aria-pressed="true"] { background: var(--butter); }
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: var(--space-4);
+    }
+    .card {
+        background: var(--card);
+        border: var(--border);
+        border-radius: var(--radius-m);
+        padding: var(--space-3);
+    }
+    .card.missing { border-style: dashed; background: var(--paper-dark); }
+    .big {
+        width: 100%;
+        aspect-ratio: 1;
+        object-fit: cover;
+        border-radius: var(--radius-s);
+        display: block;
+    }
+    .placeholder {
+        width: 100%;
+        aspect-ratio: 1;
+        display: grid;
+        place-items: center;
+        color: var(--ink-soft);
+        font-size: var(--text-s);
+    }
+    .row { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); }
+    .small { width: 40px; height: 40px; object-fit: cover; border-radius: var(--radius-s); flex: none; }
+    .name { font-weight: 600; }
+    .meta { font-size: var(--text-xs); color: var(--ink-soft); font-family: var(--font-numbers); }
+</style>
+</head>
+<body>
+<h1>Images générées</h1>
+<p class="summary" id="summary"></p>
+<div class="filters" id="filters"></div>
+<main id="sections"></main>
+
+<script>
+// Liste recopiée de PROMPTS.md : une page ouverte en file:// ne peut pas lire le dossier.
+const IRIS = 'Iris';
+const MASS = 'Mass';
+// Le WebP versionné d'abord ; sinon l'original local, pas encore converti (convert.sh).
+const candidates = (file) => [`${file}.webp`, ...['png', 'jpg', 'jpeg', 'webp'].map((ext) => `originals/${file}.${ext}`)];
+
+const SECTIONS = [
+    ['Ingrédients — Fruits & Légumes', IRIS, [
+        ['tomato', 'Tomates'], ['onion', 'Oignons'], ['garlic', 'Ail'], ['carrot', 'Carottes'],
+        ['zucchini', 'Courgettes'], ['potato', 'Pommes de terre'], ['bell-pepper', 'Poivrons'],
+        ['mushroom', 'Champignons de Paris'], ['banana', 'Bananes'], ['lemon', 'Citrons'],
+        ['cucumber', 'Concombre'], ['lettuce', 'Salade verte'],
+    ]],
+    ['Ingrédients — Épicerie', IRIS, [
+        ['pasta', 'Pâtes'], ['rice', 'Riz'], ['red-lentils', 'Lentilles corail'],
+        ['chickpeas', 'Pois chiches en conserve'], ['crushed-tomatoes', 'Tomates concassées'],
+        ['pesto', 'Pesto'], ['tuna', 'Thon en conserve'], ['coconut-milk', 'Lait de coco'],
+        ['olive-oil', 'Huile d\'olive'], ['soy-sauce', 'Sauce soja'], ['flour', 'Farine de blé'],
+        ['curry-powder', 'Curry en poudre'], ['tortilla', 'Tortillas de blé'],
+    ]],
+    ['Ingrédients — Frais', IRIS, [
+        ['egg', 'Œufs'], ['milk', 'Lait'], ['butter', 'Beurre'], ['creme-fraiche', 'Crème fraîche'],
+        ['parmesan', 'Parmesan'], ['grated-emmental', 'Emmental râpé'], ['yogurt', 'Yaourt nature'],
+        ['tofu', 'Tofu nature'],
+    ]],
+    ['Ingrédients — Surgelés', IRIS, [
+        ['frozen-peas', 'Petits pois surgelés'], ['frozen-spinach', 'Épinards surgelés'],
+        ['frozen-vegetables', 'Poêlée de légumes surgelée'], ['pollock', 'Filets de colin surgelés'],
+    ]],
+    ['Ingrédients — Viandes & Poissons', MASS, [
+        ['chicken-breast', 'Blanc de poulet'], ['ground-beef', 'Bœuf haché'],
+        ['lardons', 'Lardons'], ['ham', 'Jambon blanc'],
+    ]],
+    ['Ingrédients — Autres', MASS, [
+        ['stock-cube', 'Bouillon cube de légumes'], ['white-wine', 'Vin blanc'], ['salt', 'Sel'],
+    ]],
+    ['Plats', MASS, [
+        ['pesto-pasta', 'Pâtes au pesto'], ['pasta-salad', 'Salade de pâtes'],
+        ['red-lentil-dahl', 'Dahl de lentilles corail'], ['mushroom-omelette', 'Omelette aux champignons'],
+        ['cantonese-rice', 'Riz cantonais'], ['creamy-bacon-pasta', 'Pâtes crème, lardons et champignons'],
+        ['chickpea-spinach-curry', 'Curry de pois chiches aux épinards'],
+        ['chicken-coconut-curry', 'Poulet curry coco et riz'], ['cottage-pie', 'Hachis parmentier'],
+        ['zucchini-gratin', 'Gratin de courgettes'], ['vegetable-soup', 'Soupe de légumes'],
+        ['chicken-wraps', 'Wraps au poulet'], ['banana-crepes', 'Crêpes à la banane'],
+        ['tofu-stir-fry', 'Poêlée de légumes au tofu'], ['pollock-potatoes', 'Colin et pommes vapeur'],
+        ['mushroom-risotto', 'Risotto aux champignons'], ['bolognese-pasta', 'Pâtes bolognaise'],
+        ['quiche-lorraine', 'Quiche lorraine'], ['shakshuka', 'Shakshuka'],
+        ['chickpea-rice-bowl', 'Bowl riz et pois chiches'],
+        ['steak-fries-salad', 'Steak haché, frites au four et salade'],
+        ['cheese-quesadillas', 'Quesadillas au fromage'], ['gratin-dauphinois', 'Gratin dauphinois'],
+        ['tuna-rice-salad', 'Salade de riz au thon'], ['summer-vegetable-pasta', 'Pâtes aux légumes du soleil'],
+    ]],
+];
+
+const cards = [];
+let filter = 'Tous';
+
+// Essaie chaque chemin tour à tour ; appelle onFound(src) ou onMissing().
+function findImage(file, onFound, onMissing, index = 0) {
+    const paths = candidates(file);
+    if (index === paths.length) {
+        onMissing();
+        return;
+    }
+    const probe = new Image();
+    const src = paths[index];
+    probe.onload = () => onFound(src);
+    probe.onerror = () => findImage(file, onFound, onMissing, index + 1);
+    probe.src = src;
+}
+
+function buildCard(file, label, owner) {
+    const card = document.createElement('article');
+    card.className = 'card missing';
+
+    const visual = document.createElement('div');
+    visual.className = 'placeholder';
+    visual.textContent = 'À générer';
+
+    const row = document.createElement('div');
+    row.className = 'row';
+    const text = document.createElement('div');
+    const name = document.createElement('div');
+    name.className = 'name';
+    name.textContent = label;
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    meta.textContent = `${file} · ${owner}`;
+    text.append(name, meta);
+    row.append(text);
+    card.append(visual, row);
+
+    const entry = { card, owner, found: false };
+    cards.push(entry);
+
+    findImage(file, (src) => {
+        const big = document.createElement('img');
+        big.className = 'big';
+        big.src = src;
+        big.alt = label;
+        visual.replaceWith(big);
+        const small = document.createElement('img');
+        small.className = 'small';
+        small.src = src;
+        small.alt = '';
+        row.prepend(small);
+        meta.textContent = `${src} · ${owner}`;
+        card.classList.remove('missing');
+        entry.found = true;
+        render();
+    }, render);
+
+    return card;
+}
+
+function render() {
+    const done = cards.filter((entry) => entry.found).length;
+    document.getElementById('summary').textContent = `${done} / ${cards.length} images présentes`;
+    for (const entry of cards) {
+        const visible = filter === 'Tous'
+            || (filter === 'À générer' && !entry.found)
+            || filter === entry.owner;
+        entry.card.hidden = !visible;
+    }
+    for (const section of document.querySelectorAll('section')) {
+        section.hidden = section.querySelectorAll('.card:not([hidden])').length === 0;
+    }
+}
+
+const filters = document.getElementById('filters');
+for (const value of ['Tous', IRIS, MASS, 'À générer']) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = value;
+    button.setAttribute('aria-pressed', String(value === filter));
+    button.addEventListener('click', () => {
+        filter = value;
+        for (const other of filters.children) {
+            other.setAttribute('aria-pressed', String(other === button));
+        }
+        render();
+    });
+    filters.append(button);
+}
+
+const container = document.getElementById('sections');
+for (const [title, owner, items] of SECTIONS) {
+    const section = document.createElement('section');
+    const heading = document.createElement('h2');
+    heading.textContent = `${title} · ${owner}`;
+    const grid = document.createElement('div');
+    grid.className = 'grid';
+    for (const [file, label] of items) {
+        grid.append(buildCard(file, label, owner));
+    }
+    section.append(heading, grid);
+    container.append(section);
+}
+render();
+</script>
+</body>
+</html>
