@@ -44,7 +44,8 @@ final class RecipeService
     {
         $recipeRepository = new RecipeRepository();
         $namesById = $recipeRepository->findAllNames();
-        // Vérifiée en premier : une recette absente n'a ni ingrédient ni nom à contrôler.
+        // Avant l'ingrédient et le nom (la forme du corps est déjà validée par le Controller) :
+        // une recette absente n'a ni ingrédient ni nom à contrôler.
         if (!isset($namesById[$id])) {
             throw new RecipeNotFoundException();
         }

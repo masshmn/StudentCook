@@ -1,8 +1,8 @@
 // Formulaire de création (#/recipes/new) et de modification (#/recipes/{id}/edit, pré-rempli).
 // Aucune règle n'est vérifiée ici : le serveur valide tout et renvoie un message par champ.
 import { get, post, put, ApiError } from '../api.js';
-import { groupByAisle } from '../ingredientCatalog.js';
-import { el, showErrors, showFieldErrors, clearErrors } from '../dom.js';
+import { groupByAisle, formatUnitPrice } from '../ingredientCatalog.js';
+import { el, showErrors, showFieldErrors, clearErrors, formatEuros } from '../dom.js';
 import { DIETS, backButton, quantityUnit, recipeNotFound } from '../recipe.js';
 
 const NO_UNIT = '—';
@@ -17,10 +17,13 @@ function createField(id, label, input) {
     return el('div', { class: 'field' }, el('label', { for: id }, label), input);
 }
 
-/** value : valeur de départ (modification), absente pour une création. */
-function createIntegerField(id, name, label, value) {
+/**
+ * value : valeur de départ (modification), absente pour une création.
+ * helpId : id d'une aide affichée ailleurs, lue avec le champ par les lecteurs d'écran ; absent → aucune.
+ */
+function createIntegerField(id, name, label, value, helpId) {
     return createField(id, label,
-        el('input', { id, name, ...INTEGER_ATTRIBUTES, value }));
+        el('input', { id, name, ...INTEGER_ATTRIBUTES, value, 'aria-describedby': helpId }));
 }
 
 function createRemoveButton(row, label) {
@@ -40,7 +43,8 @@ function createSelectTemplate(aisles) {
             aisleIngredients.map((ingredient) => el('option', {
                 value: ingredient.id,
                 dataset: { unit: ingredient.unit },
-            }, ingredient.name)),
+            // Le rayon est déjà le titre du groupe : seul le prix est ajouté (« Œufs (0,30 € / unité) »).
+            }, `${ingredient.name} (${formatUnitPrice(ingredient)})`)),
         )),
     );
 }
@@ -112,9 +116,10 @@ function readRecipe(form, ingredientList, stepList) {
     return recipe;
 }
 
-function createHeader(title) {
+/** recipeHref : fiche de la recette modifiée, null pour une création (← et « Annuler » y ramènent). */
+function createHeader(title, recipeHref) {
     return el('div', { class: 'screen-header' },
-        backButton(),
+        recipeHref === null ? backButton() : backButton(recipeHref, 'Retour à la recette'),
         el('h1', {}, title),
     );
 }
@@ -126,6 +131,7 @@ function createHeader(title) {
 export async function render(container, params) {
     const isEdit = params.id !== undefined;
     const title = isEdit ? 'Modifier la recette' : 'Nouvelle recette';
+    const recipeHref = isEdit ? `#/recipes/${params.id}` : null;
 
     // Recette chargée en même temps que le référentiel (null pour une création).
     let ingredients;
@@ -143,12 +149,12 @@ export async function render(container, params) {
             container.append(...recipeNotFound());
             return;
         }
-        container.append(createHeader(title));
+        container.append(createHeader(title, recipeHref));
         showErrors(container, error.errors);
         return;
     }
 
-    container.append(createHeader(title));
+    container.append(createHeader(title, recipeHref));
     if (!Array.isArray(ingredients) || ingredients.length === 0) {
         container.append(el('div', { class: 'empty-state' },
             el('p', {}, 'Aucun ingrédient dans le référentiel : impossible d\'enregistrer une recette.'),
@@ -166,8 +172,6 @@ export async function render(container, params) {
         : recipe.steps.map((step) => createStepRow(step.description)));
     const saveButton = el('button', { type: 'submit', class: 'button button--tomato' },
         isEdit ? 'Enregistrer les modifications' : 'Enregistrer la recette');
-    // Annuler ramène d'où l'on vient : la fiche en modification, la liste en création.
-    const cancelHref = isEdit ? `#/recipes/${params.id}` : '#/recipes';
 
     // name sur les fieldsets : showFieldErrors y rattache les erreurs diets / ingredients / steps.
     const main = el('div', { class: 'recipe-form__main' },
@@ -178,7 +182,14 @@ export async function render(container, params) {
                     autocomplete: 'off', placeholder: 'Ex. : Pâtes carbonara', value: recipe?.name,
                 })),
             createIntegerField('recipe-prep-time', 'prep_time', 'Temps (min)', recipe?.prep_time),
-            createIntegerField('recipe-servings', 'servings', 'Portions', recipe?.servings),
+            // Donnée de la recette (diviseur du prix par personne et de la règle de trois de D7), pas un
+            // réglage du jour : rien n'est recalculé ici, c'est le planning qui adapte les quantités.
+            createIntegerField('recipe-servings', 'servings', 'Nombre de personnes', recipe?.servings,
+                'recipe-servings-help'),
+            // Sur toute la largeur, sous les trois champs : trop long pour la colonne du nombre.
+            el('span', { id: 'recipe-servings-help', class: 'field__help recipe-form__identity-help' },
+                'Nombre de personnes prévu par les quantités ci-dessous. Pour cuisiner pour plus ou moins '
+                + 'de monde, ajuste le nombre de personnes dans le planning.'),
         ),
         el('fieldset', { class: 'box', name: 'diets' },
             el('legend', {}, 'Régimes'),
@@ -209,13 +220,21 @@ export async function render(container, params) {
     );
 
     // Coût en direct écarté (option a) : il est calculé côté serveur et affiché sur la fiche.
+    // En modification, on montre le coût enregistré (calculé par le serveur), qui ne suit pas la saisie.
     const panel = el('aside', { class: 'box recipe-form__panel' },
-        el('p', { class: 'recipe-form__panel-title' }, 'Coût par portion'),
+        el('p', { class: 'recipe-form__panel-title' }, 'Coût par personne'),
+        recipe !== null && el('p', { class: 'recipe-form__cost' }, formatEuros(recipe.cost_per_serving_cents)),
+        recipe !== null && el('p', { class: 'recipe-form__total' },
+            el('span', {}, 'Coût total'),
+            el('span', {}, formatEuros(recipe.total_cost_cents)),
+        ),
         el('p', { class: 'field__help' },
-            'Calculé avec les prix du référentiel et affiché sur la fiche après l\'enregistrement. '
-            + 'Quantités entières : grammes, millilitres ou pièces.'),
+            recipe === null
+                ? 'Calculé avec les prix du référentiel et affiché sur la fiche après l\'enregistrement. '
+                : 'Coût avant modification, recalculé à l\'enregistrement. ',
+            'Quantités entières : grammes, millilitres ou pièces.'),
         saveButton,
-        el('a', { class: 'button button--outline', href: cancelHref }, 'Annuler'),
+        el('a', { class: 'button button--outline', href: recipeHref ?? '#/recipes' }, 'Annuler'),
     );
 
     const form = el('form', { novalidate: true },
@@ -230,7 +249,8 @@ export async function render(container, params) {
         try {
             const body = readRecipe(form, ingredientList, stepList);
             const response = isEdit ? await put(`/recipes/${params.id}`, body) : await post('/recipes', body);
-            location.hash = `#/recipes/${response.id}`;
+            // replace : « Précédent » ne rouvre pas le formulaire déjà enregistré.
+            location.replace(`#/recipes/${response.id}`);
         } catch (error) {
             if (!(error instanceof ApiError)) {
                 throw error;

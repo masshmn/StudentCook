@@ -58,6 +58,7 @@
 **Raison** : Identité visuelle cohérente sur les 4 écrans, sans dépendance ni build ; une seule source de vérité pour les couleurs.
 **Polices** : système par défaut ; Bricolage Grotesque et DM Sans (OFL) prévues en fichiers locaux, jamais via Google Fonts (pas d'appel réseau externe).
 **Écarté** : Framework CSS (Tailwind, Bootstrap), préprocesseur (Sass), polices en ligne.
+**Mise à jour (29/11/2026, #10)** : le beurre est aussi autorisé pour le **bandeau de la fiche recette** (assiette avec l'initiale), comme la maquette, alors qu'il était réservé aux prix et au jour courant. Les régimes s'affichent en **points de couleur suivis du libellé** (« • Végé • Sans gluten ») sur la fiche et le catalogue ; les puces pastel restent pour les filtres (F2). Les assiettes gardent l'initiale du nom : la base n'a ni image ni couleur par recette.
 
 ## D9 — Fromages et drapeaux de régime (28/11/2026)
 

@@ -2,13 +2,15 @@
 import { el } from './dom.js';
 
 /**
- * Bouton « ← » vers la liste des recettes (fiche détail et formulaire).
+ * Bouton « ← » : vers la liste des recettes par défaut, vers la fiche depuis le formulaire de modification.
+ * @param {string} [href]
+ * @param {string} [label] aria-label (le bouton n'affiche qu'une flèche)
  * @returns {HTMLAnchorElement}
  */
-export const backButton = () => el('a', {
+export const backButton = (href = '#/recipes', label = 'Retour aux recettes') => el('a', {
     class: 'button button--outline button--icon',
-    href: '#/recipes',
-    'aria-label': 'Retour aux recettes',
+    href,
+    'aria-label': label,
 }, '←');
 
 /**
@@ -21,64 +23,82 @@ export const recipeNotFound = () => [
     el('a', { class: 'button', href: '#/recipes' }, 'Retour aux recettes'),
 ];
 
+/**
+ * Assiette décorative avec l'initiale du nom (catalogue et bandeau de la fiche).
+ * @param {string} name
+ * @param {string} [modifier] classe en plus (ex. 'plate--large')
+ * @returns {HTMLSpanElement}
+ */
+export function plate(name, modifier) {
+    // [...name][0] : premier caractère entier (charAt couperait un emoji en deux) ; '' si le nom est vide.
+    const initial = ([...name][0] ?? '').toUpperCase();
+    return el('span', { class: modifier === undefined ? 'plate' : `plate ${modifier}`, 'aria-hidden': 'true' }, initial);
+}
+
 // data-diet correspond aux couleurs de components.css. Partagée avec le formulaire de recette.
+// shortLabel : libellé des points de régime (maquette : « Végé »).
 export const DIETS = [
-    { field: 'is_vegetarian', diet: 'vegetarian', label: 'Végétarien' },
-    { field: 'is_vegan', diet: 'vegan', label: 'Végan' },
-    { field: 'is_gluten_free', diet: 'gluten-free', label: 'Sans gluten' },
-    { field: 'is_halal', diet: 'halal', label: 'Halal' },
+    { field: 'is_vegetarian', diet: 'vegetarian', label: 'Végétarien', shortLabel: 'Végé' },
+    { field: 'is_vegan', diet: 'vegan', label: 'Végan', shortLabel: 'Végan' },
+    { field: 'is_gluten_free', diet: 'gluten-free', label: 'Sans gluten', shortLabel: 'Sans gluten' },
+    { field: 'is_halal', diet: 'halal', label: 'Halal', shortLabel: 'Halal' },
 ];
 
 /**
- * Badges des régimes cochés (liste vide si aucun).
+ * Points de régime « • Végé • Sans gluten • Halal » ; null si la recette n'a aucun régime.
+ * Végan implique végétarien (règle du serveur) : « Végé » n'est pas répété à côté de « Végan ».
  * @param {Record<string, unknown>} recipe
- * @returns {HTMLElement[]}
+ * @returns {HTMLUListElement|null}
  */
-export function dietBadges(recipe) {
-    return DIETS
-        .filter(({ field }) => recipe[field] === true)
-        .map(({ diet, label }) => el('span', { class: 'badge', dataset: { diet } }, label));
+export function dietDots(recipe) {
+    const diets = DIETS.filter(({ field }) => recipe[field] === true
+        && !(field === 'is_vegetarian' && recipe.is_vegan === true));
+    if (diets.length === 0) {
+        return null;
+    }
+    return el('ul', { class: 'diet-dots' },
+        diets.map(({ diet, shortLabel }) => el('li', { dataset: { diet } }, shortLabel)));
 }
 
 /**
- * « 1 portion », « 2 portions »
+ * « 1 personne », « 2 personnes » (texte affiché ; la donnée reste `servings`)
  * @param {number} count
  * @returns {string}
  */
 export function formatServings(count) {
-    return `${count} ${count > 1 ? 'portions' : 'portion'}`;
+    return `${count} ${count > 1 ? 'personnes' : 'personne'}`;
 }
 
 /**
- * « 15 min · 2 portions »
+ * « 15 min · 2 pers. » (forme courte de la maquette pour les cartes du catalogue)
  * @param {{ prep_time: number, servings: number }} recipe
  * @returns {string}
  */
 export function recipeSummary(recipe) {
-    return `${recipe.prep_time} min · ${formatServings(recipe.servings)}`;
+    return `${recipe.prep_time} min · ${recipe.servings} pers.`;
 }
 
 /**
  * Quantités stockées en g (kg), mL (L) ou nombre de pièces (unité) : décision D5.
+ * « 200 g », « 20 mL », « × 4 » (maquette).
  * @param {{ unit: string, quantity: number }} line
  * @returns {string}
  */
 export function formatQuantity({ unit, quantity }) {
-    return `${quantity} ${quantityUnit(unit, quantity)}`;
+    return unit === 'kg' || unit === 'L' ? `${quantity} ${quantityUnit(unit)}` : `× ${quantity}`;
 }
 
 /**
  * Unité de saisie d'une quantité (D5) : g pour un prix au kg, mL pour un prix au L, sinon pièces.
  * @param {string} unit unité de prix du référentiel
- * @param {number} [quantity] pour l'accord de « pièce » ; absente → pluriel (libellé de colonne)
  * @returns {string}
  */
-export function quantityUnit(unit, quantity) {
+export function quantityUnit(unit) {
     if (unit === 'kg') {
         return 'g';
     }
     if (unit === 'L') {
         return 'mL';
     }
-    return quantity === 1 ? 'pièce' : 'pièces';
+    return 'pièces';
 }

@@ -46,6 +46,12 @@
     --diet-gluten-free: #F6DDB0;
     --diet-halal: #C9DDF2;
 
+    /* Points de régime (fiche, catalogue) : teinte vive, toujours suivie du libellé */
+    --diet-vegetarian-dot: #5E9E52;
+    --diet-vegan-dot: #2F6B3A;
+    --diet-gluten-free-dot: #D9A030;
+    --diet-halal-dot: #4A72C4;
+
     /* Rayons (pastille / liseré) */
     --aisle-produce: #E0492F;
     --aisle-grocery: #D9B24C;

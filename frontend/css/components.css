@@ -115,6 +115,38 @@ button.badge[aria-pressed="true"]::before {
     list-style: none;
 }
 
+/* Points de régime « • Végé • Sans gluten » (fiche, catalogue) : la couleur n'est jamais seule. */
+.diet-dots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--ink-soft);
+    font-size: var(--text-s);
+    font-weight: 600;
+}
+
+.diet-dots li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+}
+
+.diet-dots li::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--diet-dot);
+}
+
+.diet-dots [data-diet="vegetarian"] { --diet-dot: var(--diet-vegetarian-dot); }
+.diet-dots [data-diet="vegan"] { --diet-dot: var(--diet-vegan-dot); }
+.diet-dots [data-diet="gluten-free"] { --diet-dot: var(--diet-gluten-free-dot); }
+.diet-dots [data-diet="halal"] { --diet-dot: var(--diet-halal-dot); }
+
 /* ---------- Segments : choix budget/temps et Jour/Semaine/Mois ---------- */
 .segments {
     display: inline-flex;
@@ -205,32 +237,47 @@ button.badge[aria-pressed="true"]::before {
     height: 3rem;
     border: var(--border);
     border-radius: 50%;
-    background: radial-gradient(circle, var(--card) 55%, var(--paper-dark) 56%);
+    /* Maquette : bord blanc, fond de l'assiette en papier foncé. */
+    background: radial-gradient(circle, var(--paper-dark) 62%, var(--card) 63%);
     font-family: var(--font-heading);
     font-weight: 800;
     font-size: var(--text-l);
 }
 
+/* Grande assiette du bandeau de la fiche : à cheval sur le bas du bandeau. */
+.plate--large {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 9rem;
+    height: 9rem;
+    transform: translate(-50%, 40%);
+    font-size: var(--text-xxl);
+}
+
 /* ---------- Ligne de recette (catalogue) ---------- */
 .recipe-list {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
+    display: grid;
+    /* Colonnes selon la place, sans @media : 1 sur téléphone et iPad (jusqu'à ~1150 px),
+       2 sur un portable, 3 sur très grand écran (≥ ~1450 px : 77rem = 3 × 25rem + 2 écarts). */
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 25rem), 1fr));
+    gap: 0 var(--space-4);
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
+/* Maquette : lignes posées sur le papier, séparées par un trait (pas de boîte). */
 .recipe-row {
     position: relative;
     display: flex;
     align-items: center;
     gap: var(--space-4);
-    padding: var(--space-3) var(--space-4);
-    border: var(--border);
-    border-radius: var(--radius-l);
-    background: var(--card);
-    transition: transform 0.08s ease, box-shadow 0.08s ease;
+    padding: var(--space-3) var(--space-2);
+    border-bottom: var(--border-soft);
+    border-radius: var(--radius-m);
+    transition: background-color 0.08s ease;
+    container-type: inline-size; /* l'intérieur s'adapte à la largeur de la carte (voir @container) */
 }
 
 /* Toute la carte est cliquable : le lien du nom s'étend sur la ligne entière. */
@@ -242,8 +289,7 @@ button.badge[aria-pressed="true"]::before {
 }
 
 .recipe-row:hover {
-    transform: translate(-1px, -1px);
-    box-shadow: var(--shadow);
+    background: var(--card);
 }
 
 /* Le focus du lien entoure toute la carte, pas seulement le nom. */
@@ -264,7 +310,7 @@ button.badge[aria-pressed="true"]::before {
 .recipe-row__name {
     margin: 0;
     font-family: var(--font-heading);
-    font-size: var(--text-l);
+    font-size: var(--text-m);
     font-weight: 700;
 }
 
@@ -277,25 +323,39 @@ button.badge[aria-pressed="true"]::before {
     text-decoration: underline;
 }
 
+/* Texte qui coule : « 25 min · 2 pers. • Végan » puis « • Sans gluten • Halal » à la ligne,
+   chaque régime restant d'un seul tenant (au lieu d'un régime par ligne). */
 .recipe-row__meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
     margin-top: var(--space-1);
     color: var(--ink-soft);
     font-size: var(--text-s);
 }
 
-.recipe-row__price {
-    text-align: right;
-    font-size: var(--text-l);
+.recipe-row__meta > span,
+.recipe-row__meta .diet-dots li {
+    margin-right: var(--space-3);
 }
 
-.recipe-row__price small {
-    display: block;
-    color: var(--ink-soft);
-    font-size: var(--text-xs);
+.recipe-row__meta .diet-dots {
+    display: inline;
+}
+
+/* Carte étroite (téléphone) : assiette et prix plus petits, plus de place pour le nom. */
+@container (max-width: 22rem) {
+    .recipe-row .plate {
+        width: 2.5rem;
+        height: 2.5rem;
+        font-size: var(--text-m);
+    }
+
+    .recipe-row .recipe-row__price {
+        font-size: var(--text-m);
+    }
+}
+
+.recipe-row__price {
+    padding: var(--space-1) var(--space-2);
+    font-size: var(--text-l);
 }
 
 /* ---------- En-tête de page (titre + action principale) ---------- */
@@ -318,12 +378,28 @@ button.badge[aria-pressed="true"]::before {
 }
 
 /* ---------- Détail d'une recette ---------- */
-/* Barre du haut : retour « ← » à gauche, actions (Modifier…) à droite. */
+/* Bandeau beurre (D8 assoupli) : l'assiette déborde en bas, d'où la marge sous le bandeau. */
+.recipe-hero {
+    position: relative;
+    min-height: 13rem;
+    margin-bottom: 5rem;
+    padding: var(--space-4);
+    border: var(--border);
+    border-radius: var(--radius-l);
+    background: var(--butter);
+}
+
+/* Barre du haut : retour « ← » à gauche, « Modifier » à droite. */
 .recipe-toolbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
+}
+
+/* Boutons clairs sur le beurre, comme la maquette. */
+.recipe-hero .button--outline {
+    background: var(--card);
 }
 
 .recipe-header {
@@ -360,7 +436,7 @@ button.badge[aria-pressed="true"]::before {
 /* Bandeau « Temps · Portions · Par portion · Total » */
 .key-figures {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr); /* tient sur une ligne, même sur téléphone */
     margin: 0 0 var(--space-6);
     border: var(--border);
     border-radius: var(--radius-l);
@@ -459,18 +535,32 @@ button.badge[aria-pressed="true"]::before {
     font-weight: 700;
 }
 
+/* Numéro dans un rond noir, comme le formulaire (rond commun : voir .step-input::before). */
 .steps {
     margin: var(--space-3) 0 0;
-    padding-left: var(--space-5);
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
 }
 
 .steps li + li {
-    margin-top: var(--space-2);
+    margin-top: var(--space-3);
 }
 
 /* Retours à la ligne saisis dans une étape affichés tels quels (espaces multiples réduits). */
 .steps li {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-3);
+    line-height: 1.5;
     white-space: pre-line;
+    counter-increment: step;
+}
+
+/* Rond centré sur la 1re ligne (ligne de 1,5rem, rond de 2rem), y compris pour une étape longue. */
+.steps li::before {
+    margin-top: -0.25rem;
 }
 
 /* ---------- Ticket récapitulatif (coût, total des courses) ---------- */
@@ -910,17 +1000,21 @@ textarea:focus-visible {
     margin: 0;
 }
 
+/* Sans @media : le panneau passe sous le contenu quand il reste moins de 36rem pour celui-ci
+   (téléphone et iPad, jusqu'à ~1150 px) ; à côté sur un portable. */
 .recipe-form {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 18rem;
-    align-items: start;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
     gap: var(--space-5);
 }
 
 .recipe-form__main {
     display: flex;
+    flex: 999 1 36rem;
     flex-direction: column;
     gap: var(--space-4);
+    min-width: 0;
 }
 
 /* Le style vient de .box ; on retire seulement la marge de .box + .box (l'écart vient du gap)
@@ -941,22 +1035,53 @@ textarea:focus-visible {
     font-weight: 800;
 }
 
-.recipe-form fieldset.box > legend + * {
+/* ~ et non + : sur mobile, l'élément qui suit la légende (titres des colonnes) est masqué,
+   et la liste se rangeait alors à côté de la légende flottante, hors de l'écran. */
+.recipe-form fieldset.box > legend ~ * {
     clear: both;
 }
 
 .recipe-form__identity {
     display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+    /* 3e colonne plus large : « Nombre de personnes » tient sur une ligne. */
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.5fr);
+    align-items: end; /* champs alignés même si un libellé passe sur deux lignes */
     gap: var(--space-3);
 }
 
+.recipe-form__identity-help {
+    grid-column: 1 / -1;
+    margin-top: calc(-1 * var(--space-2));
+}
+
 .recipe-form__panel {
+    flex: 1 1 16rem;
     position: sticky;
     top: var(--space-4);
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
+}
+
+.recipe-form__cost {
+    margin: 0;
+    font-family: var(--font-numbers);
+    font-size: var(--text-xxl);
+    font-weight: 800;
+    line-height: 1;
+}
+
+.recipe-form__total {
+    display: flex;
+    justify-content: space-between;
+    margin: 0;
+    color: var(--ink-soft);
+}
+
+.recipe-form__total span + span {
+    color: var(--ink);
+    font-family: var(--font-numbers);
+    font-weight: 700;
 }
 
 .recipe-form__panel-title {
@@ -985,8 +1110,11 @@ textarea:focus-visible {
     cursor: pointer;
 }
 
-.checkbox:has(input:checked) {
-    background: var(--butter-light);
+.checkbox input {
+    width: 1.1rem;
+    height: 1.1rem;
+    margin: 0;
+    accent-color: var(--ink); /* case noire et coche blanche ; la pastille ne change pas de couleur */
 }
 
 /* Ingrédients : liste déroulante | quantité | unité | × */
@@ -1014,6 +1142,10 @@ textarea:focus-visible {
     font-weight: 600;
 }
 
+.ingredient-input > select {
+    min-width: 0; /* sinon la plus longue option (avec son prix) élargit la ligne et déborde */
+}
+
 .ingredient-input__unit {
     color: var(--ink-soft);
     font-size: var(--text-s);
@@ -1021,7 +1153,7 @@ textarea:focus-visible {
 
 /* Étapes : numéro dans un rond (compteur CSS, renuméroté seul) | texte | × */
 .step-list {
-    counter-reset: etape;
+    counter-reset: step;
 }
 
 .step-input {
@@ -1029,7 +1161,7 @@ textarea:focus-visible {
     grid-template-columns: 2rem minmax(0, 1fr) 2.5rem;
     align-items: start;
     gap: var(--space-2);
-    counter-increment: etape;
+    counter-increment: step;
 }
 
 .step-input textarea {
@@ -1038,8 +1170,9 @@ textarea:focus-visible {
     resize: none;
 }
 
-.step-input::before {
-    content: counter(etape);
+.step-input::before,
+.steps li::before {
+    content: counter(step);
     display: grid;
     place-items: center;
     width: 2rem;
@@ -1069,7 +1202,6 @@ textarea:focus-visible {
 }
 
 @media (max-width: 760px) {
-    .recipe-form,
     .recipe-form__identity {
         grid-template-columns: minmax(0, 1fr);
     }
@@ -1145,25 +1277,14 @@ textarea:focus-visible {
 
 /* ---------- Responsive (point de rupture unique : 760px) ---------- */
 @media (max-width: 760px) {
-    .recipe-row {
-        flex-wrap: wrap;
+    .recipe-hero {
+        min-height: 9rem;
+        margin-bottom: 4rem;
     }
 
-    .recipe-row__price {
-        text-align: left;
-    }
-
-    /* Bandeau de chiffres : 2 × 2 au lieu de 4 colonnes */
-    .key-figures {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-    .key-figures > div:nth-child(odd) {
-        border-left: none;
-    }
-
-    .key-figures > div:nth-child(n + 3) {
-        border-top: var(--border);
+    .plate--large {
+        width: 7rem;
+        height: 7rem;
     }
 
     .recipe-header__price {

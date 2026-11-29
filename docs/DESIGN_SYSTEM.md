@@ -5,7 +5,7 @@
 
 ## 1. Principes
 
-- **Cahier d'étudiant** : fond papier, encre noire, traits de 1,5 px, ombre décalée pleine (pas de flou), un seul accent fort (tomate) et un surligneur (beurre) réservé aux **prix**.
+- **Cahier d'étudiant** : fond papier, encre noire, traits de 1,5 px, ombre décalée pleine (pas de flou), un seul accent fort (tomate) et un surligneur (beurre) réservé aux **prix** (et au bandeau de la fiche, D8 mis à jour).
 - **Lisible avant d'être joli** : contraste AA partout, focus toujours visible, cibles tactiles ≥ 2 rem.
 - **Une seule source de vérité** : toute couleur, taille, espacement ou rayon passe par une variable de `tokens.css`.
 - **Sobriété** : pas d'image, pas d'icône externe, pas de police téléchargée depuis Internet.
@@ -24,10 +24,11 @@
 | `--line-soft` | `#D9D2C3` | Séparateurs internes, créneaux vides |
 | `--tomato` | `#E8452C` | Fond d'accent (bouton tomate) — **texte encre dessus** |
 | `--tomato-dark` | `#B3311B` | Liens et focus (5,62:1 sur papier) |
-| `--butter` / `--butter-light` | `#FFD45C` / `#FFF1C2` | Prix, aujourd'hui, survol |
+| `--butter` / `--butter-light` | `#FFD45C` / `#FFF1C2` | Prix, aujourd'hui, survol, bandeau de la fiche (D8 mis à jour) |
 | `--success` / `--success-bg` | | Notification de succès |
 | `--error` / `--error-bg` | | Erreurs, bouton danger |
-| `--diet-*` | pastels | `vegetarian`, `vegan`, `gluten-free`, `halal` |
+| `--diet-*` | pastels | `vegetarian`, `vegan`, `gluten-free`, `halal` (puces de filtre) |
+| `--diet-*-dot` | vives | Points de régime de la fiche et du catalogue |
 | `--aisle-*` | | `produce`, `grocery`, `fresh`, `frozen`, `meat-fish`, `other` |
 
 ### Autres variables
@@ -70,6 +71,17 @@ Un seul bouton tomate par écran (l'action principale). `button--icon` exige un 
 
 Regrouper dans `<ul class="badge-list">`. L'état d'un filtre passe par `aria-pressed` (lu par les lecteurs d'écran et par le CSS).
 
+### Points de régime (fiche, catalogue)
+
+```html
+<ul class="diet-dots">
+  <li data-diet="vegan">Végan</li>
+  <li data-diet="gluten-free">Sans gluten</li>
+</ul>
+```
+
+Créés par `dietDots()` (`recipe.js`) : libellés courts (« Végé »), « Végé » omis à côté de « Végan », rien si aucun régime.
+
 ### Choix (budget, temps) et segments (Jour / Semaine / Mois)
 
 ```html
@@ -99,16 +111,16 @@ Regrouper dans `<ul class="badge-list">`. L'état d'un filtre passe par `aria-pr
     <div class="recipe-row__body">
       <h2 class="recipe-row__name"><a href="#/recipes/3">Pâtes au pesto</a></h2>
       <div class="recipe-row__meta">
-        <span>15 min · 2 portions</span>
-        <span class="badge" data-diet="vegetarian">Végétarien</span>
+        <span>15 min · 2 pers.</span>
+        <ul class="diet-dots">…</ul>
       </div>
     </div>
-    <div class="recipe-row__price">
-      <span class="price">1,20 €</span><small>par portion</small>
-    </div>
+    <span class="price recipe-row__price">1,20 €</span>
   </li>
 </ul>
 ```
+
+Lignes sans boîte, séparées par un trait. Grille `auto-fill` de colonnes d'au moins 25rem, **sans `@media`** : 1 colonne sur téléphone et iPad (jusqu'à ~1150 px), 2 sur un portable, 3 sur très grand écran (≥ ~1450 px). Le temps et les régimes forment un texte qui passe à la ligne régime par régime. Chaque carte est un conteneur (`container-type: inline-size`) : sous 22rem de large, assiette et prix rétrécissent. « Prix par personne » est dit une fois, dans le sous-titre de la page.
 
 Le prix est **toujours** formaté par `formatEuros()` (centimes → euros, arrondi une seule fois).
 
@@ -129,27 +141,29 @@ Toute la carte est cliquable : le lien du nom s'étend sur la ligne (`::after`),
 ### Détail d'une recette
 
 ```html
-<div class="recipe-toolbar">
-  <a class="button button--outline button--icon" href="#/recipes" aria-label="Retour aux recettes">←</a>
-  <div class="actions"><a class="button button--outline" href="#/recipes/1/edit">Modifier</a></div>
+<div class="recipe-hero">  <!-- bandeau beurre, l'assiette déborde en bas -->
+  <div class="recipe-toolbar">
+    <a class="button button--outline button--icon" href="#/recipes" aria-label="Retour aux recettes">←</a>
+    <a class="button button--outline" href="#/recipes/1/edit">Modifier</a>
+  </div>
+  <span class="plate plate--large" aria-hidden="true">P</span>
 </div>
 <header class="recipe-header">
   <div>
-    <div class="badge-list">…</div>
+    <ul class="diet-dots">…</ul>
     <h1>Pâtes au pesto</h1>
   </div>
-  <p class="recipe-header__price">1,34 €<small>la portion</small></p>
+  <p class="recipe-header__price">1,34 €<small>par personne</small></p>
 </header>
 
 <dl class="key-figures">
   <div><dt>Temps</dt><dd>15 min</dd></div>
-  <div><dt>Portions</dt><dd>1</dd></div>
-  <div><dt>Par portion</dt><dd>1,34 €</dd></div>
+  <div><dt>Personnes</dt><dd>1</dd></div>
   <div><dt>Total</dt><dd>1,34 €</dd></div>
 </dl>
 
 <section class="recipe-section">
-  <div class="recipe-section__title"><h2>Ingrédients</h2><span>pour 1 portion</span></div>
+  <div class="recipe-section__title"><h2>Ingrédients</h2><span>pour 1 personne</span></div>
   <ul class="ingredient-rows">
     <li class="ingredient-row">
       <div><span class="ingredient-row__name">Pâtes</span><span class="ingredient-row__aisle">Épicerie</span></div>
@@ -164,7 +178,9 @@ Toute la carte est cliquable : le lien du nom s'étend sur la ligne (`::after`),
 </section>
 ```
 
-`.key-figures` passe en 2 × 2 sous 760 px. Le coût d'une ligne est arrondi pour l'affichage seulement ; le total et le prix par portion partent de la somme exacte.
+Une seule colonne. Le panneau d'actions de la maquette sera ajouté avec « Supprimer » (#11) et « Ajouter au planning » (#13, D10) : seul, il ne ferait que répéter « Modifier ». Les pièces s'affichent « × 4 » (`formatQuantity()`).
+
+`.key-figures` : 3 cases sur une ligne, même sur téléphone ; pas de case « Par personne », déjà affiché en grand dans l'en-tête. À l'écran, on dit « personnes » (la donnée reste `servings`). Le coût d'une ligne est arrondi pour l'affichage seulement ; le total et le prix par personne partent de la somme exacte.
 
 ### Boîte, prix, ticket
 
@@ -310,12 +326,14 @@ Les erreurs sont posées par `showFieldErrors()` (`.field-error` + `aria-invalid
 
 **Formulaire de recette** (`recipeFormView.js`) :
 - `.screen-header` : bouton retour `←` (`button--icon`, avec `aria-label`) à côté du `h1`.
-- `.recipe-form` : deux colonnes (contenu, puis panneau `__panneau` collant avec les actions) ; une seule colonne sous 760 px.
+- `.recipe-form` : contenu, puis panneau collant avec les actions. Le panneau passe **sous** le contenu quand celui-ci aurait moins de 36rem (`flex-wrap`, sans `@media`) : une colonne sur téléphone et iPad.
 - `fieldset.box` (sans `.field`) : la légende est affichée comme un titre dans la boîte ; le `name` du fieldset (`diets`, `ingredients`, `steps`) reçoit l'erreur de l'API.
-- `.checkbox` dans `.badge-list` : case à cocher en pastille (fond beurre clair quand elle est cochée).
+- `.checkbox` dans `.badge-list` : case à cocher en pastille ; la pastille reste blanche, seule la case devient noire (`accent-color: var(--ink)`).
 - `.ingredient-input` (liste déroulante groupée par rayon, quantité, unité g / mL / pièce(s), `×`) et `.step-input` (numéro dans un rond par compteur CSS, texte, `×`).
 - `.remove-button` : `×` sans bordure, avec un `aria-label` explicite.
-- Pas de coût en direct dans le panneau : le coût est calculé côté serveur et affiché sur la fiche.
+- Pas de coût en direct dans le panneau : le coût est calculé côté serveur et affiché sur la fiche. En modification, le panneau montre le coût **enregistré** (`.recipe-form__cost`, `.recipe-form__total`), qui ne suit pas la saisie.
+- Nombre de personnes : libellé « Nombre de personnes » et aide sur toute la largeur de `.recipe-form__identity` (`.recipe-form__identity-help`, reliée par `aria-describedby`) : c'est une donnée de la recette ; c'est le planning (D7) qui adapte les quantités.
+- Options de la liste déroulante : « Œufs (0,30 € / unité) » (`formatUnitPrice()`, partagé avec l'écran Ingrédients).
 
 ### Notifications et état vide
 
@@ -358,7 +376,7 @@ La structure `header.site-header > nav > ul.menu` est la même dans les deux cas
 
 - Coder une couleur, une taille ou un espacement en dur hors de `tokens.css`.
 - Mettre du texte blanc sur `--tomato`, ou du texte `--tomato` (non foncé) sur papier.
-- Utiliser `--butter` pour autre chose que les prix et le jour courant.
+- Utiliser `--butter` pour autre chose que les prix, le jour courant et le bandeau de la fiche.
 - Charger une police, une icône ou une feuille de style depuis Internet.
 - Ajouter un framework CSS, un préprocesseur ou une étape de build.
 - Utiliser `innerHTML` pour construire un composant.
