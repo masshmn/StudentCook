@@ -7,16 +7,30 @@ namespace StudentCook\Domain\Services;
 use StudentCook\Domain\Repositories\RecipeRepository;
 
 // Assemble recettes + coût par portion, et fixe l'ordre d'affichage.
-// F2 (filtres, tri par coût) s'appuiera sur listWithCost() au lieu de refaire le calcul.
 final class RecipeCatalogService
 {
     private RecipeRepository $recipes;
     private RecipeCostService $costs;
+    private RecipeFilterService $filter;
 
     public function __construct()
     {
         $this->recipes = new RecipeRepository();
         $this->costs = new RecipeCostService();
+        $this->filter = new RecipeFilterService();
+    }
+
+    /**
+     * Catalogue filtré et trié par coût par portion croissant (F2). Le filtre budget porte sur le coût
+     * calculé en PHP : le faire en SQL obligerait à écrire une 2e fois la formule de coût.
+     *
+     * @param array{diets: list<string>, max_cost_cents: int|null, max_prep_time: int|null} $filters
+     *     forme renvoyée par RecipeFilterValidator::validate() (aucun filtre actif : tout le catalogue)
+     * @return list<array<string, int|string>>
+     */
+    public function search(array $filters): array
+    {
+        return $this->filter->apply($this->listWithCost(), $filters);
     }
 
     /** @return list<array<string, int|string>> recettes triées par nom, avec 'cost_per_serving_cents' */

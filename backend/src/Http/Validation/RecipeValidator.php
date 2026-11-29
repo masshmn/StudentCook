@@ -23,7 +23,8 @@ final class RecipeValidator
     private const SERVINGS_MAX = 50;
     private const QUANTITY_MAX = 100000; // 100 kg, 100 L ou 100 000 pièces
     private const POSITIVE_INT_MESSAGE = 'Entier positif requis.';
-    private const DIET_FLAGS = ['is_vegetarian', 'is_vegan', 'is_gluten_free', 'is_halal'];
+    // Public : RecipeFilterValidator (F2) filtre sur les mêmes régimes.
+    public const DIET_FLAGS = ['is_vegetarian', 'is_vegan', 'is_gluten_free', 'is_halal'];
 
     /**
      * Toutes les erreurs sont renvoyées d'un coup (un message par champ).
