@@ -1,5 +1,5 @@
 // Affichage d'une recette, partagé par la liste, le détail (et plus tard la liste de courses).
-import { el } from './dom.js';
+import { el, formatEuros } from './dom.js';
 
 /**
  * Bouton « ← » : vers la liste des recettes par défaut, vers la fiche depuis le formulaire de modification.
@@ -59,6 +59,16 @@ export function dietDots(recipe) {
     return el('ul', { class: 'diet-dots' },
         diets.map(({ diet, shortLabel }) => el('li', { dataset: { diet } }, shortLabel)));
 }
+
+/**
+ * Coût par portion « 1,34 € » ; « par personne » est lu par les lecteurs d'écran (planning, fenêtre de choix).
+ * @param {{ cost_per_serving_cents: number }} recipe
+ * @param {Record<string, string>} attributes ex. { class: 'slot__price' }
+ * @returns {HTMLSpanElement}
+ */
+export const pricePerServing = (recipe, attributes) => el('span', attributes,
+    formatEuros(recipe.cost_per_serving_cents),
+    el('span', { class: 'visually-hidden' }, ' par personne'));
 
 /**
  * « 1 personne », « 2 personnes » (texte affiché ; la donnée reste `servings`)

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use StudentCook\Domain\Exceptions\AppException;
 use StudentCook\Http\Controllers\ErrorController;
 use StudentCook\Http\Controllers\IngredientController;
+use StudentCook\Http\Controllers\PlanningController;
 use StudentCook\Http\Controllers\RecipeController;
 
 require dirname(__DIR__) . '/bootstrap.php';
@@ -12,6 +13,8 @@ require dirname(__DIR__) . '/bootstrap.php';
 /*
  * Table des routes API : [méthode HTTP, chemin, Controller, méthode du Controller].
  * {id} n'accepte qu'un entier strictement positif, transmis au Controller en int.
+ * Les autres paramètres ({date}, {slot}) acceptent tout segment, transmis en texte : leur Validator
+ * répond 422 avec un message par champ, plutôt qu'un 404 « Route introuvable ».
  * Pour POST / PUT / PATCH, le corps JSON décodé est passé en dernier argument.
  * Exemple : ['GET', '/api/recipes/{id}', RecipeController::class, 'show'],
  */
@@ -22,6 +25,9 @@ const API_ROUTES = [
     ['POST', '/api/recipes', RecipeController::class, 'store'],
     ['PUT', '/api/recipes/{id}', RecipeController::class, 'update'],
     ['DELETE', '/api/recipes/{id}', RecipeController::class, 'destroy'],
+    ['GET', '/api/planning', PlanningController::class, 'index'],
+    ['PUT', '/api/planning/{date}/{slot}', PlanningController::class, 'assign'],
+    ['DELETE', '/api/planning/{date}/{slot}', PlanningController::class, 'destroy'],
 ];
 
 const JSON_BODY_METHODS = ['POST', 'PUT', 'PATCH'];
@@ -33,10 +39,32 @@ const STATIC_MIME_TYPES = [
     'woff2' => 'font/woff2', // polices locales prévues par D8
 ];
 
+// Paramètres entiers de route ; tout autre {nom} accepte un segment quelconque, transmis en texte.
+const INT_ROUTE_PARAMETERS = ['{id}' => '([1-9][0-9]{0,17})'];
+const TEXT_ROUTE_PARAMETER = '([^/]+)';
+
 function routePatternToRegex(string $routePath): string
 {
-    $escapedPath = preg_quote($routePath, '#');
-    return '#^' . str_replace(preg_quote('{id}', '#'), '([1-9][0-9]{0,17})', $escapedPath) . '$#';
+    $regex = preg_quote($routePath, '#');
+    $regex = strtr($regex, array_combine(array_map(fn (string $name): string => preg_quote($name, '#'),
+        array_keys(INT_ROUTE_PARAMETERS)), INT_ROUTE_PARAMETERS));
+    return '#^' . preg_replace('#\\\{[a-z]+\\\}#', TEXT_ROUTE_PARAMETER, $regex) . '$#';
+}
+
+/**
+ * Valeurs des paramètres dans l'ordre de la route ; les paramètres entiers deviennent des int.
+ *
+ * @param list<string> $values
+ * @return list<int|string>
+ */
+function routeArguments(string $routePath, array $values): array
+{
+    preg_match_all('#\{[a-z]+\}#', $routePath, $parameters);
+    return array_map(
+        fn (string $name, string $value): int|string => isset(INT_ROUTE_PARAMETERS[$name]) ? (int) $value : $value,
+        $parameters[0],
+        $values,
+    );
 }
 
 /** @return array<string, mixed>|null null si le corps n'est pas un objet JSON valide */
@@ -95,7 +123,7 @@ function dispatchApi(string $httpMethod, string $requestPath): void
             continue;
         }
 
-        $arguments = array_map('intval', array_slice($matches, 1));
+        $arguments = routeArguments($routePath, array_slice($matches, 1));
 
         if (in_array($httpMethod, JSON_BODY_METHODS, true)) {
             $requestBody = readJsonObjectBody();

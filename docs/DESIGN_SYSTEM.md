@@ -234,28 +234,75 @@ Toute la carte est cliquable : le lien du nom s'étend sur la ligne (`::after`),
 </div>
 ```
 
-### Planning : tableau (jour, semaine)
+### Planning : tableau de la semaine (maquette V1)
+
+Un jour par ligne, Midi et Soir en colonnes ; la ligne du jour courant est surlignée en beurre (`.planning__today`).
 
 ```html
 <div class="planning-scroll">
   <table class="planning">
-    <thead><tr><th scope="col"></th><th scope="col" aria-current="date">Lun. 16</th>…</tr></thead>
+    <thead><tr><th scope="col"><span class="visually-hidden">Jour</span></th><th scope="col">Midi</th><th scope="col">Soir</th></tr></thead>
     <tbody>
-      <tr>
-        <th scope="row">Midi</th>
+      <tr class="planning__today">
+        <th scope="row" aria-current="date">
+          <abbr class="planning__weekday" title="Lundi 23 novembre">lun</abbr><span class="planning__day-number">23</span>
+        </th>
         <td><div class="slot">
-          <label class="visually-hidden" for="c-2026-11-16-Midi">Lundi 16 midi</label>
-          <select id="c-2026-11-16-Midi">…</select>
-          <a class="slot__recipe" href="#/recipes/3">Pâtes au pesto</a>
+          <span class="plate" aria-hidden="true">P</span>
+          <div class="slot__body">
+            <a class="slot__recipe" href="#/recipes/1">Pâtes au pesto</a>
+            <span class="slot__price">1,34 €<span class="visually-hidden"> par personne</span></span>
+          </div>
+          <button class="slot__change" aria-label="Changer la recette, Lundi 23 novembre · Midi">Changer</button>
+          <div class="counter" role="group" aria-label="Portions, Lundi 23 novembre · Midi">…</div>
+          <button class="icon-button" aria-label="Retirer Pâtes au pesto, Lundi 23 novembre · Midi">×</button>
         </div></td>
-        <td><div class="slot slot--empty">…</div></td>
+        <td><div class="slot">
+          <button class="slot__add" aria-label="Ajouter une recette, Lundi 23 novembre · Soir">+ Ajouter</button>
+        </div></td>
       </tr>
     </tbody>
   </table>
 </div>
+<p class="planning__help">« + Ajouter » pour choisir une recette, − / + pour le nombre de portions, …</p>
 ```
 
-`.planning-scroll` permet le défilement horizontal sur mobile. Le jour courant porte `aria-current="date"`.
+- Lignes compactes (assiette 2,5 rem) ; nom du repas sur une ligne, coupé par « … » si besoin, nom complet dans `title`. Ligne Midi / Soir de l'en-tête soulignée d'un trait épais.
+- Créneau vide : grand bouton en pointillés tomate (`.slot__add`). × : `.icon-button` (bouton icône sans cadre, partagé avec la fenêtre de choix). Le tableau est nommé par le titre de la période (`aria-labelledby`), sans `<caption>` qui le répéterait. Le compteur prend une forme en cases dans un créneau (`.slot .counter`).
+- « Changer » n'est pas sur la maquette : ajouté pour remplacer une recette sans la retirer (#13).
+- Colonnes Midi / Soir de même largeur (`table-layout: fixed`) ; dans une colonne étroite, « Changer », le compteur et × passent sous le nom (`flex-wrap`). `.planning-scroll` permet le défilement horizontal sur mobile.
+- Chaque bouton porte la date et le créneau dans son `aria-label` (« + Ajouter » seul serait ambigu pour un lecteur d'écran). Après une action, la semaine est relue et le focus rendu au même créneau.
+- En-tête : « Générer la liste de courses » (`.button--tomato`, lien vers `#/shopping`, F4). Pas encore là : sélecteur Jour / Semaine / Mois, ◀ ▶ et « Aujourd'hui » (#14), total en € (#15).
+
+### Fenêtre de choix de recette (D10, `pickRecipe()` dans `js/recipePicker.js`)
+
+```html
+<dialog class="dialog picker" aria-labelledby="picker-title">
+  <form method="dialog">
+    <div class="picker__header">
+      <div><p class="picker__eyebrow">Ajouter au planning</p><h2 id="picker-title">Jeudi 26 novembre · Soir</h2></div>
+      <button class="icon-button" aria-label="Fermer">×</button>
+    </div>
+    <p class="picker__intro">Du moins cher au plus cher · prix par personne.</p>
+    <ul class="picker__list">
+      <li class="picker__option">
+        <span class="plate" aria-hidden="true">G</span>
+        <div class="picker__info">
+          <button type="button" class="picker__choose" aria-describedby="picker-recipe-23 picker-price-23">Gratin dauphinois</button>
+          <div class="picker__details" id="picker-recipe-23"><span>60 min</span><ul class="diet-dots">…</ul></div>
+        </div>
+        <span class="price picker__price" id="picker-price-23">1,15 €<span class="visually-hidden"> par personne</span></span>
+      </li>
+    </ul>
+    <button class="button button--outline picker__cancel">Annuler</button>
+  </form>
+</dialog>
+```
+
+- Partagée par le Planning et l'Accueil (F5). Recettes dans l'ordre de `GET /api/recipes` (moins chère d'abord). Seule la liste défile : l'en-tête et « Annuler » restent visibles.
+- Le bouton ne contient que le nom (une liste `<ul>` est interdite dans un `<button>`) et s'étend sur toute la ligne (`::after`), dont il entoure le focus.
+- Focus sur la 1re recette à l'ouverture ; Échap, la croix et « Annuler » ferment sans rien choisir ; le focus revient au bouton d'ouverture.
+- Écart avec la maquette : pas de « déjà 1× cette semaine » (compteur de répétitions hors périmètre, D10, piste 10).
 
 ### Planning : calendrier du mois
 
@@ -380,7 +427,7 @@ Chaque message a un bouton `×` (`.notification__close`). Un succès disparaît 
 
 ### Utilitaire
 
-`.visually-hidden` : texte lu par les lecteurs d'écran mais invisible (libellés de `<select>` dans les cases du planning).
+`.visually-hidden` : texte lu par les lecteurs d'écran mais invisible (légende et en-tête de la colonne des jours du tableau du planning).
 
 ## 4. Accessibilité
 
