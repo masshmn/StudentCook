@@ -51,11 +51,42 @@ function markActiveLink(firstSegment) {
     });
 }
 
+const SITE_NAME = 'Student Cook';
+// En local, la plupart des écrans s'affichent avant : pas de flash de « Chargement… ».
+const LOADING_DELAY_MS = 300;
+
+/**
+ * Un changement d'écran sans rechargement n'est pas annoncé par les lecteurs d'écran :
+ * le titre de l'onglet suit le h1, et le focus y est placé (sauf au premier affichage,
+ * pour ne pas sauter le menu à l'ouverture de l'appli).
+ */
+function announceScreen(zone, moveFocus) {
+    const heading = zone.querySelector('h1');
+    document.title = heading === null ? SITE_NAME : `${heading.textContent} · ${SITE_NAME}`;
+    if (heading === null || !moveFocus) {
+        return;
+    }
+    heading.setAttribute('tabindex', '-1');
+    heading.focus();
+}
+
+/** Le lien d'évitement ne peut pas viser « #app » : le routeur le lirait comme un écran inconnu. */
+function setupSkipLink(container) {
+    document.querySelector('.skip-link')?.addEventListener('click', (event) => {
+        event.preventDefault();
+        const target = container.querySelector('h1') ?? container;
+        target.setAttribute('tabindex', '-1');
+        target.focus();
+    });
+}
+
 /**
  * routes : [{ pattern: 'recipes/:id', view: { render(container, params) } }]
  * defaultRoute : cible quand le hash est vide (« / » ou « #/ »)
  */
 export function startRouter({ container, routes, notFoundView, defaultRoute }) {
+    let isFirstScreen = true;
+
     async function navigate() {
         const segments = readSegments(location.hash);
 
@@ -84,7 +115,16 @@ export function startRouter({ container, routes, notFoundView, defaultRoute }) {
         // une réponse de l'API, cette vue écrit dans une zone déjà retirée (rien ne s'affiche).
         const zone = document.createElement('div');
         zone.className = 'view-zone';
-        container.replaceChildren(zone);
+        // Hors de la zone : une vue qui vide son conteneur ne l'efface pas avant la fin.
+        const loading = document.createElement('p');
+        loading.className = 'loading';
+        loading.textContent = 'Chargement…';
+        loading.hidden = true;
+        container.replaceChildren(loading, zone);
+        zone.setAttribute('aria-busy', 'true');
+        const moveFocus = !isFirstScreen;
+        isFirstScreen = false;
+        const loadingTimer = setTimeout(() => { loading.hidden = false; }, LOADING_DELAY_MS);
         window.scrollTo(0, 0);
 
         try {
@@ -94,9 +134,19 @@ export function startRouter({ container, routes, notFoundView, defaultRoute }) {
             // Erreur d'API (serveur injoignable, 500…) : son message est plus utile que le texte générique.
             const errors = error instanceof ApiError ? error.errors : { view: "Impossible d'afficher cet écran." };
             showErrors(zone, errors);
+        } finally {
+            clearTimeout(loadingTimer);
+            loading.remove();
+            zone.removeAttribute('aria-busy');
+        }
+
+        // Un autre écran a été demandé pendant le chargement : il annoncera le sien.
+        if (zone.isConnected) {
+            announceScreen(zone, moveFocus);
         }
     }
 
+    setupSkipLink(container);
     window.addEventListener('hashchange', navigate);
     navigate();
 }
