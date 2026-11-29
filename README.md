@@ -62,7 +62,7 @@ Autoload PSR-4 maison : `StudentCook\` → `backend/src/`. Fuseau horaire : `Eur
 
 ## Conventions de l'API
 
-- Code (classes, méthodes, variables, routes) **en anglais** ; textes affichés et messages d'erreur **en français**.
+- Code **en anglais** (PHP, SQL, JS, CSS, noms de fichiers, routes, clés JSON) ; textes affichés, messages d'erreur, commentaires et docs **en français**. Détail dans `AGENTS.md` (« Langue »).
 - Routes au pluriel : `/api/recipes`, `/api/recipes/{id}`, `/api/ingredients`…
 - `{id}` n'accepte qu'un entier strictement positif.
 - Pour `POST` / `PUT` / `PATCH`, le corps doit être un **objet JSON** envoyé avec `Content-Type: application/json` (sinon 415), validé côté serveur. Avec curl : `curl -X POST -H 'Content-Type: application/json' -d '{…}' …`.
@@ -79,7 +79,7 @@ Le Controller reçoit les `{id}` en `int`, puis le corps JSON (tableau) en derni
 ### Format des erreurs
 
 ```json
-{"erreurs": {"champ": "message"}}
+{"errors": {"field": "message"}}
 ```
 
 | Code | Cas |
@@ -93,6 +93,6 @@ Le Controller reçoit les `{id}` en `int`, puis le corps JSON (tableau) en derni
 ## Documentation
 
 - `docs/SPEC.md` : fonctionnalités et critères d'acceptation
-- `docs/MODELE_DONNEES.md` : schéma SQL
+- `docs/DATA_MODEL.md` : schéma SQL
 - `docs/TESTS.md` : cas de test manuels
 - `AGENTS.md` : règles pour les agents IA

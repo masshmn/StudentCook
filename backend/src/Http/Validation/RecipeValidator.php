@@ -7,7 +7,7 @@ namespace StudentCook\Http\Validation;
 use StudentCook\Domain\Exceptions\ValidationException;
 
 /**
- * Forme du corps de POST /api/recipes (sans accès à la base : l'existence des ingrédients
+ * Forme du corps de POST /api/recipes et PUT /api/recipes/{id} (sans accès à la base : l'existence des ingrédients
  * et l'unicité du nom sont vérifiées par RecipeService).
  * `mixed` sur les méthodes qui lisent le JSON brut : le client peut envoyer n'importe quel type,
  * c'est justement ce qu'elles vérifient (seul cas inévitable).
@@ -23,7 +23,8 @@ final class RecipeValidator
     private const SERVINGS_MAX = 50;
     private const QUANTITY_MAX = 100000; // 100 kg, 100 L ou 100 000 pièces
     private const POSITIVE_INT_MESSAGE = 'Entier positif requis.';
-    private const DIET_FLAGS = ['is_vegetarian', 'is_vegan', 'is_gluten_free', 'is_halal'];
+    // Public : RecipeFilterValidator (F2) filtre sur les mêmes régimes.
+    public const DIET_FLAGS = ['is_vegetarian', 'is_vegan', 'is_gluten_free', 'is_halal'];
 
     /**
      * Toutes les erreurs sont renvoyées d'un coup (un message par champ).
@@ -34,7 +35,7 @@ final class RecipeValidator
      *     is_vegetarian: bool, is_vegan: bool, is_gluten_free: bool, is_halal: bool,
      *     ingredients: list<array{ingredient_id: int, quantity: int}>,
      *     steps: list<string>
-     * } forme reprise telle quelle par RecipeService::create() et RecipeRepository::create()
+     * } forme reprise telle quelle par RecipeService et RecipeRepository (create() et update())
      * @throws ValidationException
      */
     public function validate(array $body): array
@@ -68,7 +69,7 @@ final class RecipeValidator
         }
         $dietError = $this->dietError($flags);
         if ($dietError !== null) {
-            $errors['regimes'] = $dietError;
+            $errors['diets'] = $dietError;
         }
 
         $ingredients = $body['ingredients'] ?? null;

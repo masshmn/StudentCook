@@ -1,5 +1,5 @@
 -- Schéma Student Cook — SQLite 3
--- Source : docs/MODELE_DONNEES.md
+-- Source : docs/DATA_MODEL.md
 -- Exécuté par database/init.php (dans une transaction, avec PRAGMA foreign_keys = ON).
 -- Montants en centimes (INTEGER), quantités entières (g, mL ou nombre de pièces).
 

@@ -1,6 +1,7 @@
 # Spécification fonctionnelle — Student Cook
 
-> Version 2.1 — 15 novembre 2026
+> Version 2.2 — 29 novembre 2026
+> Changements v2.2 (D10, écarts avec la maquette V1) : écran Accueil (F5, page de démarrage), fenêtre de choix de recette à la place du menu déroulant (F3), ajout au planning depuis la fiche recette (F3), « Dans le panier » et « Reste à payer » dans la liste de courses (F4).
 > Changements v2.1 : ingrédients en référentiel fixe (plus de création), filtre halal, planning en vues jour/semaine/mois, liste de courses par jour/semaine/mois courant.
 > Auteurs : [vos noms]
 
@@ -14,6 +15,7 @@
 1. Je consulte des recettes économiques adaptées à mes contraintes (régime, budget, temps)
 2. Je planifie mes repas (midi et soir) et je les consulte par jour, par semaine ou par mois
 3. Je génère automatiquement ma liste de courses du jour, de la semaine ou du mois, organisée par rayon
+4. En ouvrant l'application, je vois d'un coup d'œil mes repas du jour, ma semaine et ce qu'il reste à planifier (Accueil)
 
 ## 2. Fonctionnalités du MVP
 
@@ -130,10 +132,22 @@ Chaque repas planifié est rattaché à une **date** (AAAA-MM-JJ) et à un **cr�
   - Mois : « Novembre 2026 »
 
 **Actions** (dans les trois vues) :
-- Assigner une recette à un créneau via un **menu déroulant** (drag & drop prévu en V2)
+- Assigner une recette à un créneau via la **fenêtre de choix** (D10, drag & drop prévu en V2)
 - Retirer une recette d'un créneau
 - Régler le nombre de portions du repas (− / +, minimum 1) ; par défaut, celui de la recette (D7)
 - Voir le détail d'une recette depuis le planning
+
+**Fenêtre de choix de recette** (D10, partagée par le Planning et l'Accueil) :
+- S'ouvre depuis un créneau vide (« + Ajouter » / « + Choisir une recette ») ; son titre rappelle le créneau (ex : « Mardi 25 novembre · Soir »)
+- Liste toutes les recettes, **du moins cher au plus cher** par portion (même ordre que F2) ; pour chacune : nom, temps, coût par portion, badges régime
+- Choisir une recette l'assigne au créneau avec les portions de la recette (D7) et ferme la fenêtre
+- « Annuler », la croix ou la touche Échap ferment la fenêtre sans rien changer
+
+**Ajouter au planning depuis la fiche recette** (D10) :
+- Formulaire sur la fiche : **date** (par défaut aujourd'hui), **créneau** (Midi / Soir), **portions** (− / +, minimum 1, par défaut celles de la recette)
+- Rappel sous les portions : seules les quantités de la liste de courses s'adaptent (D7)
+- Si le créneau est déjà occupé, l'ajout est **refusé** (rien n'est écrasé) : l'utilisateur retire d'abord l'autre recette dans le planning
+- Après l'ajout, un message confirme la date et le créneau
 
 **Critères d'acceptation** :
 - [ ] Le planning affiche la semaine courante au chargement
@@ -145,8 +159,12 @@ Chaque repas planifié est rattaché à une **date** (AAAA-MM-JJ) et à un **cr�
 - [ ] Les modifications sont persistées en base
 - [ ] Les créneaux vides sont clairement identifiables
 - [ ] Le nombre de portions d'un repas est modifiable, persisté, et refusé s'il n'est pas un entier ≥ 1 (422)
+- [ ] La fenêtre de choix est utilisable au clavier seul : à l'ouverture le focus va dans la fenêtre, Tab y reste, Échap la ferme, et le focus revient sur le bouton qui l'a ouverte
+- [ ] Depuis la fiche d'une recette, je peux l'ajouter à une date et un créneau avec un nombre de portions ; le repas apparaît ensuite dans le planning
+- [ ] Ajouter sur un créneau déjà occupé est refusé (409) avec le message « Ce créneau est déjà pris par « [nom de la recette] ». Retirez-la d'abord dans le planning. » ; le repas existant est inchangé
+- [ ] Une date invalide, un créneau autre que Midi / Soir ou des portions < 1 sont refusés (422)
 
-**Hors périmètre** : Drag & drop (V2), copier/coller de semaine ou de jour, historique des plannings, vue année.
+**Hors périmètre** : Drag & drop (V2), copier/coller de semaine ou de jour, historique des plannings, vue année, compteur de répétitions et recherche dans la fenêtre de choix (`humain/DEPASSEMENT.md`, piste 10).
 
 ---
 
@@ -172,6 +190,8 @@ Chaque repas planifié est rattaché à une **date** (AAAA-MM-JJ) et à un **cr�
 - Liste des ingrédients avec quantité totale et coût
 - Case à cocher pour chaque ingrédient
 - Total général en bas de page
+- **Dans le panier** : nombre d'ingrédients cochés sur le nombre total (ex : « 3 / 12 ») — D10
+- **Reste à payer** : coût des ingrédients non cochés, mis à jour à chaque case — D10
 
 **Actions** :
 - Générer la liste (bouton depuis le planning)
@@ -188,8 +208,36 @@ Chaque repas planifié est rattaché à une **date** (AAAA-MM-JJ) et à un **cr�
 - [ ] Le coût total est affiché en euros
 - [ ] L'état des cases est persisté, séparément pour chaque période
 - [ ] Si aucun repas n'est planifié sur la période, afficher un message explicatif
+- [ ] « Dans le panier » et « Reste à payer » suivent les cases cochées ; sans case cochée, le reste à payer est égal au total, toutes cochées il vaut 0,00 €
 
 **Hors périmètre** : Liste de courses d'une période passée ou future (seule la période courante est proposée), période personnalisée, conversion d'unités, export PDF, partage.
+
+---
+
+### F5 — Accueil (D10)
+
+**En tant qu'** utilisateur
+**je veux** voir en ouvrant l'application mes repas du jour et l'état de ma semaine
+**afin de** savoir tout de suite quoi cuisiner, quoi planifier et combien je vais dépenser
+
+L'Accueil est la **page de démarrage** : l'adresse vide, le logo et l'entrée « Accueil » (en tête du menu) y mènent. Il n'a pas de données propres : il **réutilise** le planning (F3), la liste de courses (F4) et le tri par coût (F2).
+
+**Blocs** :
+- **Aujourd'hui** : date du jour, puis le Midi et le Soir. Un créneau rempli affiche la recette (nom, temps, coût par portion) avec un lien vers sa fiche ; un créneau vide affiche « Rien de prévu » et « + Choisir une recette » (fenêtre de choix, F3)
+- **Ma semaine** (semaine courante, lundi → dimanche) : nombre de créneaux remplis sur 14, **total de la liste de courses de la semaine** (le même montant que l'écran Courses, « Cette semaine »), liens « Voir le planning » et « Ouvrir la liste de courses »
+- **Créneaux libres** : les créneaux vides de la semaine courante, **d'aujourd'hui à dimanche** (les jours passés sont ignorés), chacun avec « + » qui ouvre la fenêtre de choix ; s'il n'y en a aucun : « Ta semaine est complète. »
+- **Les moins chères** : les **5 recettes** au plus faible coût par portion (à égalité, par nom), avec un lien vers leur fiche, et un lien « Toutes les recettes »
+
+**Critères d'acceptation** :
+- [ ] L'application s'ouvre sur l'Accueil ; le logo et l'entrée « Accueil » du menu y ramènent
+- [ ] Le bloc « Aujourd'hui » montre les repas planifiés aujourd'hui, Midi et Soir, et les créneaux vides sont clairement identifiables
+- [ ] Choisir une recette depuis l'Accueil l'ajoute au planning (même fenêtre et même règle que F3) et l'Accueil se met à jour
+- [ ] « Ma semaine » affiche le bon nombre de créneaux remplis sur 14 et le même total que la liste de courses de la semaine (F4)
+- [ ] « Créneaux libres » ne liste que les créneaux vides d'aujourd'hui à dimanche
+- [ ] « Les moins chères » affiche les 5 recettes au plus faible coût par portion, dans l'ordre croissant
+- [ ] Planning vide : « Aujourd'hui » et « Créneaux libres » proposent de choisir une recette, « Ma semaine » affiche 0 / 14 et un message au lieu d'un total
+
+**Hors périmètre** : Statistiques sur plusieurs semaines, conseils personnalisés, Accueil configurable (choix ou ordre des blocs).
 
 ---
 
@@ -225,6 +273,7 @@ Quantité d'un repas (exacte) = quantité recette × portions du repas / portion
 Quantité affichée (par ingrédient) = arrondi SUPÉRIEUR( Σ quantités exactes des repas de la période )
 Coût d'une ligne = calculé sur la Σ exacte (même formule que ci-dessus)
 Coût total (centimes) = arrondi( Σ coûts des lignes ) — une seule fois, au résultat final
+Reste à payer (centimes) = arrondi( Σ coûts des lignes NON cochées ) — même règle, sur les coûts exacts (D10)
 ```
 Exemple : recette pour 4 avec 200 g de pâtes, planifiée pour 1 → 50 g ; deux repas de 1 portion → 100 g.
 
@@ -260,7 +309,7 @@ Les portions d'un repas n'affectent **que** la liste de courses : la recette, sa
 - **Transactions** pour les modifications de recettes (ingrédients + étapes)
 - **Montants en centimes** en base (INTEGER), conversion en euros pour l'affichage
 - **Validation côté serveur** : tous les formulaires doivent être validés par l'API
-- **Format d'erreur** : `{"erreurs": {"champ": "message"}}`
+- **Format d'erreur** : `{"errors": {"field": "message"}}`
 
 ---
 
@@ -281,7 +330,7 @@ Fichier `database/seed.sql` avec :
 
 ## 7. Critères de succès du projet
 
-- [ ] Toutes les fonctionnalités F0 à F4 sont implémentées
+- [ ] Toutes les fonctionnalités F0 à F5 sont implémentées
 - [ ] Tous les cas de test de `TESTS.md` passent
 - [ ] L'architecture en couches est respectée (3 règles d'or)
 - [ ] Aucune dépendance externe (Composer, npm)
@@ -292,8 +341,9 @@ Fichier `database/seed.sql` avec :
 
 ## 8. Décisions en suspens
 
-Toutes tranchées le 15/11/2026, détail dans `docs/DECISIONS.md` :
+Toutes tranchées, détail dans `docs/DECISIONS.md` :
 
-- [x] Interface du planning : **menu déroulant** (drag & drop reporté en V2) — D4
+- [x] Interface du planning : **fenêtre de choix** (drag & drop reporté en V2) — D4 (15/11), remplacée par D10 (29/11)
+- [x] Écarts avec la maquette V1 : Accueil (F5), ajout depuis la fiche, « Dans le panier » / « Reste à payer » acceptés ; compteur de répétitions, recherche dans la fenêtre et colonne « Recettes » des ingrédients reportés — D10 (29/11)
 - [x] Décimales des quantités : **0** (entiers : g, mL ou nombre d'unités) — D5
 - [x] Suppression d'une recette planifiée : **bloquée (409)** — D6

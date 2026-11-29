@@ -7,12 +7,13 @@ Référence fonctionnelle : `docs/SPEC.md`. N'implémente rien qui n'y figure pa
 
 **Objectif** : Aider un étudiant à planifier ses repas à petit prix.
 
-**Version minimale (4 fonctionnalités) :**
+**Version minimale (6 fonctionnalités, F0 à F5) :**
 0. Référentiel d'ingrédients en lecture seule (sélectionnés dans une liste, jamais créés)
 1. Catalogue de recettes (CRUD complet)
 2. Filtres et suggestions (régime : végétarien, végan, sans gluten, halal ; budget par portion ; temps) — règle déterministe
 3. Planning daté (midi/soir) avec vues jour, semaine et mois
-4. Liste de courses du jour, de la semaine ou du mois courant (quantités agrégées, par rayon, coût, cases à cocher)
+4. Liste de courses du jour, de la semaine ou du mois courant (quantités agrégées, par rayon, coût, cases à cocher, reste à payer)
+5. Accueil : repas du jour, semaine (créneaux remplis, total des courses), créneaux libres, recettes les moins chères (D10)
 
 **Hors périmètre** : photo du frigo, Too Good To Go, comptes utilisateurs, prix en temps réel, nutrition, déploiement en ligne, conversion d'unités, création/modification/suppression d'ingrédients.
 
@@ -32,7 +33,7 @@ Référence fonctionnelle : `docs/SPEC.md`. N'implémente rien qui n'y figure pa
 **Alternatives refusées** : FastAPI (Python), Laravel, Symfony → dépendances lourdes, complexité inutile.
 
 ### Frontend : JS natif
-**Pourquoi** : Pas de build, manipulation DOM simple suffit pour 4 écrans.
+**Pourquoi** : Pas de build, manipulation DOM simple suffit pour 5 écrans.
 **Alternatives refusées** : React, Vue, Alpine.js → build + dépendances npm.
 
 ### Base de données : SQLite
@@ -51,7 +52,7 @@ Référence fonctionnelle : `docs/SPEC.md`. N'implémente rien qui n'y figure pa
 - **Ingrédients** : Référentiel fixe fourni par le seed, écran de consultation (F0) ; le formulaire de recette les propose dans une liste déroulante. Aucune route d'écriture.
 - **Liste de courses** : Calculée à la volée depuis le planning sur la période courante (jour, semaine ou mois), pas stockée ; seules les cases à cocher sont persistées, par période.
 - **Montants** : En centimes (INTEGER), conversion en euros uniquement pour l'affichage.
-- **Planning** : Une date par repas (table `meal_planning`) ; vues jour/semaine/mois avec navigation ◀ ▶ et « Aujourd'hui ». Pas de copier/coller (hors périmètre).
+- **Planning** : Une date par repas (table `meal_planning`) ; vues jour/semaine/mois avec navigation ◀ ▶ et « Aujourd'hui ». Recette choisie dans une fenêtre (`<dialog>`, D10, remplace le menu déroulant de D4), aussi depuis l'Accueil ; ajout possible depuis la fiche recette (créneau pris → 409). Pas de copier/coller (hors périmètre).
 - **Halal** : Drapeau déclaratif sur la recette, comme les autres régimes.
 
 **⚠️ NE PROPOSE JAMAIS** : Export PDF, import Open Prices, PWA, multi-utilisateurs, calcul nutritionnel (voir `humain/DEPASSEMENT.md` pour la liste complète, mais **interdit de les implémenter**).
@@ -81,7 +82,7 @@ student-cook/
 │       └── Infrastructure/
 │           └── Database.php
 ├── database/           # schema.sql · seed.sql · init.php
-├── docs/               # SPEC.md · MODELE_DONNEES.md · TESTS.md · DECISIONS.md · DESIGN_SYSTEM.md
+├── docs/               # SPEC.md · DATA_MODEL.md · TESTS.md · DECISIONS.md · DESIGN_SYSTEM.md
 ├── humain/             # DEPASSEMENT.md · JOURNAL_PROMPTS.md (docs pour humains)
 ├── .github/            # PULL_REQUEST_TEMPLATE.md
 └── AGENTS.md · CLAUDE.md · README.md · Dockerfile · docker-compose.yml
@@ -143,7 +144,7 @@ abstract class AbstractController {
     }
 
     protected function jsonError(array $errors, int $status = 422): void {
-        $this->json(['erreurs' => $errors], $status);
+        $this->json(['errors' => (object) $errors], $status);
     }
 }
 ```
@@ -178,7 +179,7 @@ abstract class AbstractRepository {
 
 ### Exceptions métier (`Domain/Exceptions/`)
 
-Toutes héritent de `AppException`, qui porte ses erreurs au format de l'API (`['champ' => 'message']`).
+Toutes héritent de `AppException`, qui porte ses erreurs au format de l'API (`['field' => 'message']`).
 
 ```php
 <?php
@@ -186,7 +187,7 @@ namespace StudentCook\Domain\Exceptions;
 
 abstract class AppException extends \Exception { /* getErrors(): array<string, string> */ }
 class ValidationException extends AppException {}          // 422
-class RecipeNotFoundException extends AppException { … }   // 404, champ « recette »
+class RecipeNotFoundException extends AppException { … }   // 404, champ « recipe »
 class RecipeIsPlannedException extends AppException { … }  // 409, message de D6
 ```
 
@@ -222,7 +223,13 @@ class RecipeIsPlannedException extends AppException { … }  // 409, message de 
 - Ne modifie que les fichiers liés à la demande. Pas de refactorisation globale sans accord préalable.
 
 ### Lisibilité et style
-- **Nommage explicite**, une seule langue par couche (convention existante) : **anglais** en PHP et SQL, **français** en JS et CSS. Ne mélange jamais les deux dans un même fichier. Portée des variables limitée au strict nécessaire.
+- **Nommage explicite** et portée des variables limitée au strict nécessaire.
+- **Langue** :
+  - **Anglais** pour tout le code : PHP, SQL, JS, CSS (classes, variables, `data-*`), noms de fichiers, routes API et routes du front (`#/recipes`), clés JSON (données et erreurs).
+  - **Français** pour les textes affichés, les messages d'erreur, les commentaires, la documentation et les messages de commit.
+  - Exception : les documents de `docs/` et `humain/` gardent leur nom français (`DECISIONS.md`, `JOURNAL_PROMPTS.md`…), sauf `docs/DATA_MODEL.md`.
+  - Les valeurs venant de la base restent telles quelles (ex. rayon `Épicerie`, utilisé dans `data-aisle`).
+  - **Branches** : en anglais, sans accent ni apostrophe, au format `type/numero-description` (ex. `feat/11-delete-recipe`).
 - **Formatage constant** : PSR-12 en PHP (4 espaces), même style en JS ; pas d'imbrication profonde (retour anticipé).
 - **Commentaires utiles** : explique le *pourquoi* (choix, contrainte, piège, décision Dx), jamais une paraphrase du code. Pas de commentaire s'il n'apporte rien.
 
@@ -252,7 +259,7 @@ Aucun linter ni test automatisé n'est installé (zéro dépendance). Le minimum
 - La liste de courses est **calculée** à partir du planning, jamais stockée.
 
 ### Format des réponses
-- Erreurs API au format `{"erreurs": {"champ": "message"}}` :
+- Erreurs API au format `{"errors": {"field": "message"}}` :
   - 422 : validation échouée
   - 404 : ressource introuvable
   - 409 : doublon ou suppression refusée (RESTRICT)

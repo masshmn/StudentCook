@@ -1,83 +1,83 @@
 // F0 : consultation seule du référentiel, aucun bouton créer / modifier / supprimer.
 import { get, ApiError } from '../api.js';
-import { grouperParRayon } from '../referentiel.js';
-import { el, afficherErreurs, formatEuros } from '../dom.js';
+import { groupByAisle, formatUnitPrice } from '../ingredientCatalog.js';
+import { el, showErrors } from '../dom.js';
 
 // Même point de rupture que le CSS (760 px, voir tokens.css) : cartes repliées sur mobile.
-const ECRAN_MOBILE = '(max-width: 760px)';
+const MOBILE_SCREEN = '(max-width: 760px)';
 
 /** 1 → « 1 ingrédient », 3 → « 3 ingrédients » */
-function compterIngredients(nombre) {
-    return `${nombre} ingrédient${nombre > 1 ? 's' : ''}`;
+function countIngredients(count) {
+    return `${count} ingrédient${count > 1 ? 's' : ''}`;
 }
 
-function creerLigne(ingredient) {
+function createRow(ingredient) {
     return el('tr', {},
         el('th', { scope: 'row' }, ingredient.name),
-        el('td', { class: 'tableau__nombre' }, `${formatEuros(ingredient.price_per_unit)} / ${ingredient.unit}`),
+        el('td', { class: 'table__number' }, formatUnitPrice(ingredient)),
     );
 }
 
 // <details> natif : repliable au clic et au clavier, sans JS ni ARIA à gérer.
-function creerCarteRayon(rayon, ingredients, idTitre, ouverte) {
-    // data-rayon = valeur exacte de la base : la couleur de la pastille vient du CSS.
-    return el('section', { class: 'boite', dataset: { rayon }, 'aria-labelledby': idTitre },
-        el('details', { open: ouverte },
-            el('summary', { class: 'carte-rayon__entete' },
-                el('h2', { class: 'carte-rayon__titre', id: idTitre },
-                    el('span', { class: 'pastille-rayon', 'aria-hidden': 'true' }),
-                    rayon,
+function createAisleCard(aisle, ingredients, titleId, open) {
+    // data-aisle = valeur exacte de la base : la couleur de la pastille vient du CSS.
+    return el('section', { class: 'box', dataset: { aisle }, 'aria-labelledby': titleId },
+        el('details', { open },
+            el('summary', { class: 'aisle-card__header' },
+                el('h2', { class: 'aisle-card__title', id: titleId },
+                    el('span', { class: 'aisle-dot', 'aria-hidden': 'true' }),
+                    aisle,
                 ),
-                el('span', { class: 'carte-rayon__compteur' }, compterIngredients(ingredients.length)),
+                el('span', { class: 'aisle-card__count' }, countIngredients(ingredients.length)),
             ),
-            el('table', { class: 'tableau', 'aria-labelledby': idTitre },
+            el('table', { class: 'table', 'aria-labelledby': titleId },
                 el('thead', {},
                     el('tr', {},
                         el('th', { scope: 'col' }, 'Nom'),
-                        el('th', { scope: 'col', class: 'tableau__nombre' }, 'Prix'),
+                        el('th', { scope: 'col', class: 'table__number' }, 'Prix'),
                     ),
                 ),
-                el('tbody', {}, ingredients.map(creerLigne)),
+                el('tbody', {}, ingredients.map(createRow)),
             ),
         ),
     );
 }
 
-/** @param {HTMLElement} conteneur */
-export async function afficher(conteneur) {
-    const titre = el('h1', {}, 'Ingrédients');
-    conteneur.append(titre);
+/** @param {HTMLElement} container */
+export async function render(container) {
+    const title = el('h1', {}, 'Ingrédients');
+    container.append(title);
 
     let ingredients;
     try {
         ingredients = await get('/ingredients');
-    } catch (erreur) {
-        if (!(erreur instanceof ApiError)) {
-            throw erreur;
+    } catch (error) {
+        if (!(error instanceof ApiError)) {
+            throw error;
         }
-        afficherErreurs(conteneur, erreur.erreurs);
+        showErrors(container, error.errors);
         return;
     }
 
     if (!Array.isArray(ingredients) || ingredients.length === 0) {
-        conteneur.append(el('div', { class: 'etat-vide' },
+        container.append(el('div', { class: 'empty-state' },
             el('p', {}, 'Aucun ingrédient dans le référentiel.'),
         ));
         return;
     }
 
-    titre.after(el('p', { class: 'sous-titre' },
-        `${compterIngredients(ingredients.length)} · référentiel fixe, consultation uniquement`,
+    title.after(el('p', { class: 'subtitle' },
+        `${countIngredients(ingredients.length)} · référentiel fixe, consultation uniquement`,
     ));
 
     // Ordinateur : tout est visible d'un coup d'œil. Mobile : les en-têtes tiennent sur un écran.
     // État fixé à l'affichage, pas suivi au redimensionnement (l'utilisateur garde la main).
-    const ouvertes = !window.matchMedia(ECRAN_MOBILE).matches;
-    const grille = el('div', { class: 'grille-rayons' });
+    const open = !window.matchMedia(MOBILE_SCREEN).matches;
+    const grid = el('div', { class: 'aisle-grid' });
     let index = 0;
-    for (const [rayon, ingredientsDuRayon] of grouperParRayon(ingredients)) {
+    for (const [aisle, aisleIngredients] of groupByAisle(ingredients)) {
         index += 1;
-        grille.append(creerCarteRayon(rayon, ingredientsDuRayon, `titre-rayon-${index}`, ouvertes));
+        grid.append(createAisleCard(aisle, aisleIngredients, `aisle-title-${index}`, open));
     }
-    conteneur.append(grille);
+    container.append(grid);
 }

@@ -20,6 +20,7 @@ const API_ROUTES = [
     ['GET', '/api/recipes', RecipeController::class, 'index'],
     ['GET', '/api/recipes/{id}', RecipeController::class, 'show'],
     ['POST', '/api/recipes', RecipeController::class, 'store'],
+    ['PUT', '/api/recipes/{id}', RecipeController::class, 'update'],
 ];
 
 const JSON_BODY_METHODS = ['POST', 'PUT', 'PATCH'];

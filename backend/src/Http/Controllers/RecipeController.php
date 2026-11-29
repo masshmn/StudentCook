@@ -8,6 +8,7 @@ use StudentCook\Domain\Exceptions\RecipeNotFoundException;
 use StudentCook\Domain\Services\RecipeCatalogService;
 use StudentCook\Domain\Services\RecipeService;
 use StudentCook\Http\AbstractController;
+use StudentCook\Http\Validation\RecipeFilterValidator;
 use StudentCook\Http\Validation\RecipeValidator;
 
 final class RecipeController extends AbstractController
@@ -19,10 +20,13 @@ final class RecipeController extends AbstractController
         $this->catalog = new RecipeCatalogService();
     }
 
-    // GET /api/recipes
+    // GET /api/recipes?is_vegetarian=1&is_halal=1&max_cost_cents=250&max_prep_time=20 (F2)
+    // Paramètres invalides : ValidationException, convertie en 422 par index.php.
     public function index(): void
     {
-        $this->json(array_map($this->formatSummary(...), $this->catalog->listWithCost()));
+        $filters = (new RecipeFilterValidator())->validate($_GET);
+
+        $this->json(array_map($this->formatSummary(...), $this->catalog->search($filters)));
     }
 
     // GET /api/recipes/{id} — id inexistant : RecipeNotFoundException, convertie en 404 par index.php.
@@ -54,6 +58,16 @@ final class RecipeController extends AbstractController
         $recipeId = (new RecipeService())->create($recipe);
 
         $this->json(['id' => $recipeId], 201);
+    }
+
+    // PUT /api/recipes/{id} — mêmes validations que store() ; id inexistant : 404 (RecipeService).
+    /** @param array<string, mixed> $body corps JSON décodé par le routeur */
+    public function update(int $id, array $body): void
+    {
+        $recipe = (new RecipeValidator())->validate($body);
+        (new RecipeService())->update($id, $recipe);
+
+        $this->json(['id' => $id]);
     }
 
     /**

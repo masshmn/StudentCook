@@ -1,5 +1,5 @@
 /* Student Cook — styles de base et mise en page.
-   Design system V1 « Cahier » : variables dans tokens.css, composants dans composants.css.
+   Design system V1 « Cahier » : variables dans tokens.css, composants dans components.css.
    Voir docs/DESIGN_SYSTEM.md. */
 
 *,
@@ -8,40 +8,45 @@
     box-sizing: border-box;
 }
 
+/* hidden doit gagner sur les display des composants (ex. .button en inline-flex). */
+[hidden] {
+    display: none !important;
+}
+
 body {
     margin: 0;
-    font-family: var(--police-texte);
-    font-size: var(--texte-m);
+    font-family: var(--font-body);
+    font-size: var(--text-m);
     line-height: 1.5;
-    color: var(--encre);
-    background: var(--papier);
+    color: var(--ink);
+    background: var(--paper);
     /* Mise en page : barre latérale (ordinateur) */
     display: grid;
-    grid-template-columns: var(--largeur-barre) minmax(0, 1fr);
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
     min-height: 100vh;
 }
 
 h1,
 h2,
 h3 {
-    font-family: var(--police-titre);
+    font-family: var(--font-heading);
     line-height: 1.15;
 }
 
 h1 {
     margin-top: 0;
-    font-size: var(--texte-xl);
+    font-size: var(--text-xl);
     font-weight: 800;
     line-height: 1.02;
     letter-spacing: -0.03em;
 }
 
 h2 {
-    font-size: var(--texte-l);
+    font-size: var(--text-l);
 }
 
 a {
-    color: var(--tomate-fonce);
+    color: var(--tomato-dark);
 }
 
 a:focus-visible,
@@ -52,39 +57,40 @@ summary:focus-visible {
 }
 
 /* ---------- Mise en page : barre latérale sombre (ordinateur) ---------- */
-.entete {
+.site-header {
     position: sticky;
     top: 0;
     display: flex;
     flex-direction: column;
-    gap: var(--espace-4);
+    gap: var(--space-6);
     height: 100vh;
-    padding: var(--espace-4) var(--espace-3);
-    background: var(--encre);
-    color: var(--papier);
+    padding: var(--space-6) var(--space-4);
+    background: var(--ink);
+    color: var(--paper);
     /* Le focus tomate foncé est illisible sur fond encre : tout ce qui est focalisable
        dans la barre hérite d'un contour beurre */
-    --focus: 3px solid var(--beurre);
+    --focus: 3px solid var(--butter);
 }
 
 .logo {
-    font-family: var(--police-titre);
-    font-size: var(--texte-l);
+    padding: 0 var(--space-3);
+    font-family: var(--font-heading);
+    font-size: var(--text-xl);
     font-weight: 800;
     letter-spacing: -0.03em;
-    color: var(--papier);
+    color: var(--paper);
     text-decoration: none;
 }
 
 /* Contraste tomate / encre vérifié dans DESIGN_SYSTEM.md (§ Accessibilité) */
 .logo__accent {
-    color: var(--tomate);
+    color: var(--tomato);
 }
 
 .menu {
     display: flex;
     flex-direction: column;
-    gap: var(--espace-1);
+    gap: var(--space-2);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -93,25 +99,25 @@ summary:focus-visible {
 .menu a {
     display: flex;
     align-items: center;
-    gap: var(--espace-2);
-    padding: var(--espace-2);
+    gap: var(--space-3);
+    padding: var(--space-3);
     border: 1.5px solid transparent;
-    border-radius: var(--rayon-m);
-    color: var(--papier);
-    font-size: var(--texte-s);
+    border-radius: var(--radius-m);
+    color: var(--paper);
+    font-size: var(--text-m);
     font-weight: 600;
     text-decoration: none;
 }
 
 .menu a:hover {
-    border-color: var(--encre-douce);
+    border-color: var(--ink-soft);
 }
 
 /* Icône SVG du menu : trait de la couleur du texte (suit l'état actif) */
-.menu__icone {
+.menu__icon {
     flex: none;
-    width: 1.125rem;
-    height: 1.125rem;
+    width: 1.375rem;
+    height: 1.375rem;
     fill: none;
     stroke: currentColor;
     stroke-width: 1.8;
@@ -121,49 +127,50 @@ summary:focus-visible {
 
 /* Texte encre sur tomate (le blanc sur tomate est interdit : 3,95:1) */
 .menu a[aria-current="page"] {
-    border-color: var(--tomate);
-    background: var(--tomate);
-    color: var(--encre);
+    border-color: var(--tomato);
+    background: var(--tomato);
+    color: var(--ink);
 }
 
+/* Même écart sur les 4 côtés entre la barre latérale et le contenu. */
 main {
     width: 100%;
-    max-width: var(--largeur-contenu);
-    padding: var(--espace-5);
+    max-width: var(--content-width);
+    padding: var(--space-7);
 }
 
-.a-venir {
-    color: var(--encre-douce);
+.coming-soon {
+    color: var(--ink-soft);
     font-style: italic;
 }
 
 /* Ligne sous le h1 d'un écran (compteur, rappel du contexte) */
-h1:has(+ .sous-titre) {
-    margin-bottom: var(--espace-2);
+h1:has(+ .subtitle) {
+    margin-bottom: var(--space-2);
 }
 
-.sous-titre {
-    margin: 0 0 var(--espace-4);
-    color: var(--encre-douce);
-    font-size: var(--texte-s);
+.subtitle {
+    margin: 0 0 var(--space-4);
+    color: var(--ink-soft);
+    font-size: var(--text-s);
     font-weight: 600;
 }
 
 
-.erreur-champ {
-    margin: var(--espace-1) 0 0;
-    color: var(--erreur);
-    font-size: var(--texte-s);
+.field-error {
+    margin: var(--space-1) 0 0;
+    color: var(--error);
+    font-size: var(--text-s);
 }
 
 [aria-invalid="true"] {
-    border-color: var(--erreur);
+    border-color: var(--error);
 }
 
 /* ---------- Très grand écran : contenu plus large ---------- */
 @media (min-width: 1440px) {
     main {
-        max-width: var(--largeur-contenu-large);
+        max-width: var(--content-width-wide);
     }
 }
 
@@ -173,17 +180,17 @@ h1:has(+ .sous-titre) {
         display: block;
     }
 
-    .entete {
+    .site-header {
         position: fixed;
         top: auto;
-        right: var(--espace-3);
-        bottom: var(--espace-3);
-        left: var(--espace-3);
+        right: var(--space-3);
+        bottom: var(--space-3);
+        left: var(--space-3);
         z-index: 10;
         height: auto;
-        padding: var(--espace-1);
-        border-radius: var(--rayon-l);
-        box-shadow: var(--ombre);
+        padding: var(--space-1);
+        border-radius: var(--radius-l);
+        box-shadow: var(--shadow);
     }
 
     .logo {
@@ -204,12 +211,18 @@ h1:has(+ .sous-titre) {
     .menu a {
         flex-direction: column;
         gap: 2px;
-        padding: var(--espace-1);
-        font-size: var(--texte-xs);
+        padding: var(--space-1);
+        font-size: var(--text-xs);
         text-align: center;
     }
 
-    .menu__texte {
+    /* Barre flottante inchangée : icônes à leur taille d'avant l'agrandissement du menu. */
+    .menu__icon {
+        width: 1.125rem;
+        height: 1.125rem;
+    }
+
+    .menu__label {
         max-width: 100%;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -218,6 +231,6 @@ h1:has(+ .sous-titre) {
 
     main {
         /* place pour la barre flottante */
-        padding: var(--espace-5) var(--espace-4) 6rem;
+        padding: var(--space-5) var(--space-4) 6rem;
     }
 }
