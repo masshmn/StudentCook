@@ -105,7 +105,7 @@ Les ingrédients forment un **référentiel fixe** fourni par `database/seed.sql
 - [ ] Je peux réinitialiser les filtres
 - [ ] Chaque filtre écarte au moins une recette (validé dans les données de départ)
 
-**Hors périmètre** : Algorithme de recommandation intelligent, historique des préférences.
+**Hors périmètre** : Algorithme de recommandation intelligent, historique des préférences, recherche par nom (`humain/DEPASSEMENT.md`, piste 10).
 
 ---
 
