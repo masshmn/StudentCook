@@ -2,23 +2,21 @@
    Règle : aucune couleur codée en dur ailleurs que dans ce fichier.
    Voir docs/DESIGN_SYSTEM.md. */
 
-/* Polices de la maquette (licence OFL) : déposer les .woff2 dans frontend/fonts/
-   puis décommenter. Laissé commenté pour éviter des 404 en console tant que
-   les fichiers sont absents. Aucun appel réseau externe (pas de Google Fonts).
-
+/* Polices de la maquette (D8), servies depuis frontend/fonts/ : aucun appel réseau externe
+   (pas de Google Fonts, interdit aussi par la CSP). Fichiers variables, jeu « latin » (accents,
+   €, « »), Fontsource 5.3.0, licence SIL OFL 1.1 (fichiers OFL-*.txt à côté des polices). */
 @font-face {
     font-family: "Bricolage Grotesque";
     src: url("../fonts/BricolageGrotesque.woff2") format("woff2");
-    font-weight: 400 800;
+    font-weight: 200 800;
     font-display: swap;
 }
 @font-face {
     font-family: "DM Sans";
     src: url("../fonts/DMSans.woff2") format("woff2");
-    font-weight: 400 700;
+    font-weight: 100 1000;
     font-display: swap;
 }
-*/
 
 :root {
     /* Couleurs de base */

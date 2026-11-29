@@ -1,6 +1,6 @@
 # Cas de test — Student Cook
 
-> 14 cas à vérifier manuellement avant la soutenance : 9 normaux, 4 limites, 1 piège.
+> 15 cas à vérifier manuellement avant la soutenance : 9 normaux, 5 limites, 1 piège.
 > **Ces cas sont figés avant de coder. Toute modification doit être justifiée et versionnée.**
 >
 > **v2.1 (15/11/2026)** — alignement sur SPEC v2.1 :
@@ -14,6 +14,10 @@
 > - CN3 : choix dans la fenêtre de choix (plus de menu déroulant) et vérification au clavier.
 > - CN5 : vérification de « Dans le panier » et « Reste à payer ».
 > - Ajout de CN8 (Accueil, F5), CN9 (ajout au planning depuis la fiche) et CL4 (créneau déjà pris).
+>
+> **v2.4 (29/11/2026)** — justifié par la décision D11 (suppression bloquée seulement par un repas à venir) :
+> - CL2 : suppression bloquée dès la fiche (fenêtre « Suppression impossible »), puis 409 au `curl` avec le nouveau message.
+> - Ajout de CL5 (recette planifiée seulement dans le passé : supprimée avec ses repas passés).
 
 ---
 
@@ -190,7 +194,7 @@
 
 ---
 
-## Cas limites (4)
+## Cas limites (5)
 
 ### CL1 — Envoyer à l'API un ingrédient hors référentiel
 
@@ -213,13 +217,14 @@
 **Pré-requis** : Base réinitialisée. Recette du seed « Pâtes au pesto » planifiée aujourd'hui au Midi (via l'écran Planning).
 
 **Actions** :
-1. Aller sur l'écran Catalogue
-2. Tenter de supprimer « Pâtes au pesto »
+1. Ouvrir la fiche de « Pâtes au pesto »
+2. Cliquer sur « Supprimer »
+3. Via `curl -X DELETE`, supprimer quand même son id
 
 **Résultat attendu** :
-- Message d'erreur : « Impossible de supprimer cette recette car elle est planifiée dans un repas. »
-- Code HTTP 409
-- La recette n'est pas supprimée
+- Étape 2 : fenêtre « Suppression impossible » : « « Pâtes au pesto » est prévue dans 1 repas à venir. », puis les 2 étapes « Pour la supprimer » (retirer ce repas du planning, revenir cliquer sur « Supprimer ») ; un seul bouton « Fermer »
+- Étape 3 : code HTTP 409, message « Impossible de supprimer cette recette car elle est planifiée dans un repas à venir. »
+- La recette n'est pas supprimée ; le repas d'aujourd'hui est toujours dans le planning (aujourd'hui compte comme « à venir », D11)
 
 ---
 
@@ -255,6 +260,26 @@
 
 ---
 
+### CL5 — Supprimer une recette planifiée seulement dans le passé (D11)
+
+**Pré-requis** : Base réinitialisée. « Salade de pâtes » planifiée **hier** au Soir (via le Planning, en reculant d'un jour) et nulle part ailleurs.
+
+**Actions** :
+1. Ouvrir la fiche de « Salade de pâtes », cliquer sur « Supprimer », puis **annuler** (bouton ou Échap)
+2. Cliquer de nouveau sur « Supprimer », puis confirmer
+3. Revenir sur la vue Jour d'hier dans le Planning
+4. Via `curl -X DELETE`, supprimer de nouveau l'id de « Salade de pâtes »
+
+**Résultat attendu** :
+- Étape 1 : la fenêtre liste « Seront supprimés : la recette, ses ingrédients et ses étapes · son repas passé du planning », puis « Cette action est définitive. » en gras ; après annulation, rien ne change
+- Étape 2 : code HTTP 204 ; retour au catalogue avec « Recette « Salade de pâtes » supprimée. », qui disparaît seul après 5 s (ou au « × ») ; la recette n'est plus dans la liste
+- Étape 3 : le Soir d'hier est vide (le repas passé est parti avec la recette)
+- Étape 4 : code 404, `{"errors": {"recipe": "Recette introuvable."}}`
+
+**Justification** : la frontière passé / à venir (aujourd'hui compte comme à venir) se teste avec une date de chaque côté (CL2 : aujourd'hui, CL5 : hier). La suppression du repas passé et de la recette se fait dans une transaction : sans `PRAGMA foreign_keys = ON`, le `RESTRICT` ne bloquerait plus CL2.
+
+---
+
 ## Cas piège (1)
 
 ### CP1 — Liste du mois courant et frontière de mois
@@ -277,7 +302,7 @@
 ## Checklist de vérification finale
 
 Avant la soutenance, vérifier que :
-- [ ] Les 14 cas passent sur une base réinitialisée (`php database/init.php --reset`)
+- [ ] Les 15 cas passent sur une base réinitialisée (`php database/init.php --reset`)
 - [ ] Tous les messages d'erreur sont en français
 - [ ] Les montants sont affichés en euros avec 2 décimales
 - [ ] Les codes HTTP sont corrects (422, 404, 409)

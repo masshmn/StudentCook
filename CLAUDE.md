@@ -13,7 +13,7 @@
 - **AGENTS.md** : contexte principal (stack, archi, règles, pièges)
 - **docs/SPEC.md** : fonctionnalités F0-F5, critères d'acceptation, hors périmètre
 - **docs/DATA_MODEL.md** : schéma SQL, contraintes, requêtes importantes
-- **docs/TESTS.md** : 14 cas de test manuels (9 normaux, 4 limites, 1 piège)
+- **docs/TESTS.md** : 15 cas de test manuels (9 normaux, 5 limites, 1 piège)
 
 ### Règles strictes
 - **Git** : Ne fais JAMAIS `git commit` ni `git push`. Nous relisons et commitons nous-mêmes (refus imposé par `.claude/settings.json`).

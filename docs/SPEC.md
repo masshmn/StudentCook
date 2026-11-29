@@ -68,7 +68,7 @@ Les ingrédients forment un **référentiel fixe** fourni par `database/seed.sql
 - Créer une recette complète (nom, temps, portions, régimes, ingrédients, étapes)
   - Chaque ingrédient est **choisi dans la liste du référentiel (F0)** puis on saisit sa quantité
 - Modifier une recette (remplacement complet des ingrédients et étapes)
-- Supprimer une recette (uniquement si elle n'est pas dans le planning)
+- Supprimer une recette, après confirmation, depuis sa fiche (refusée si elle est planifiée aujourd'hui ou plus tard ; ses repas passés sont supprimés avec elle — D11)
 - Voir le détail d'une recette
 
 **Critères d'acceptation** :
@@ -78,7 +78,7 @@ Les ingrédients forment un **référentiel fixe** fourni par `database/seed.sql
 - [ ] Les ingrédients se choisissent uniquement dans une liste ; un identifiant d'ingrédient inconnu envoyé à l'API est refusé (422)
 - [ ] Un même ingrédient ne peut pas être ajouté deux fois dans une recette (422)
 - [ ] Je peux modifier tous les champs d'une recette existante
-- [ ] La suppression d'une recette planifiée affiche un message d'erreur
+- [ ] La suppression d'une recette planifiée dans un repas à venir affiche un message d'erreur (409) ; une recette planifiée seulement dans le passé se supprime
 - [ ] Les drapeaux régime sont clairement visibles (icônes ou badges)
 
 ---
@@ -105,7 +105,7 @@ Les ingrédients forment un **référentiel fixe** fourni par `database/seed.sql
 - [ ] Je peux réinitialiser les filtres
 - [ ] Chaque filtre écarte au moins une recette (validé dans les données de départ)
 
-**Hors périmètre** : Algorithme de recommandation intelligent, historique des préférences.
+**Hors périmètre** : Algorithme de recommandation intelligent, historique des préférences, recherche par nom (`humain/DEPASSEMENT.md`, piste 10).
 
 ---
 
@@ -316,7 +316,7 @@ Les portions d'un repas n'affectent **que** la liste de courses : la recette, sa
 ## 6. Données de départ
 
 Fichier `database/seed.sql` avec :
-- ~35 ingrédients (couvrant tous les rayons) — c'est le référentiel définitif, aucun ajout depuis l'interface
+- 44 ingrédients (couvrant tous les rayons) — c'est le référentiel définitif, aucun ajout depuis l'interface
 - ~25 recettes variées :
   - Au moins 1 végétarienne, 1 végane, 1 sans gluten, 1 halal
   - Au moins 1 recette **non** halal (ex : lardons, vin) pour que le filtre écarte quelque chose
@@ -346,4 +346,4 @@ Toutes tranchées, détail dans `docs/DECISIONS.md` :
 - [x] Interface du planning : **fenêtre de choix** (drag & drop reporté en V2) — D4 (15/11), remplacée par D10 (29/11)
 - [x] Écarts avec la maquette V1 : Accueil (F5), ajout depuis la fiche, « Dans le panier » / « Reste à payer » acceptés ; compteur de répétitions, recherche dans la fenêtre et colonne « Recettes » des ingrédients reportés — D10 (29/11)
 - [x] Décimales des quantités : **0** (entiers : g, mL ou nombre d'unités) — D5
-- [x] Suppression d'une recette planifiée : **bloquée (409)** — D6
+- [x] Suppression d'une recette planifiée : **bloquée (409) si un repas est à venir** (aujourd'hui compris), autorisée avec ses repas passés sinon — D6 (15/11), remplacée par D11 (29/11)

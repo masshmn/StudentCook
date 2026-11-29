@@ -21,6 +21,7 @@ const API_ROUTES = [
     ['GET', '/api/recipes/{id}', RecipeController::class, 'show'],
     ['POST', '/api/recipes', RecipeController::class, 'store'],
     ['PUT', '/api/recipes/{id}', RecipeController::class, 'update'],
+    ['DELETE', '/api/recipes/{id}', RecipeController::class, 'destroy'],
 ];
 
 const JSON_BODY_METHODS = ['POST', 'PUT', 'PATCH'];
@@ -62,6 +63,20 @@ function hasJsonContentType(): bool
 {
     $mediaType = strtolower(trim(explode(';', $_SERVER['CONTENT_TYPE'] ?? '', 2)[0]));
     return $mediaType === 'application/json';
+}
+
+/**
+ * Envoyés sur toutes les réponses (pages, fichiers, API, erreurs). La CSP n'autorise que nos propres
+ * fichiers : un script injecté en ligne ou chargé depuis un autre domaine ne s'exécute pas (XSS),
+ * et l'appli ne peut pas être affichée dans le cadre d'un autre site (clickjacking).
+ * `data:` pour les images : l'icône vide d'index.html. Aucune police ni CSS externe (D8).
+ */
+function sendSecurityHeaders(): void
+{
+    header_remove('X-Powered-By');
+    header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+    header('X-Content-Type-Options: nosniff');
+    header('Referrer-Policy: no-referrer');
 }
 
 function dispatchApi(string $httpMethod, string $requestPath): void
@@ -147,6 +162,8 @@ register_shutdown_function(function () use ($isApiRequest): void {
         (new ErrorController())->serverError();
     }
 });
+
+sendSecurityHeaders();
 
 try {
     if ($isApiRequest) {

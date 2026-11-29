@@ -64,7 +64,7 @@ Référence fonctionnelle : `docs/SPEC.md`. N'implémente rien qui n'y figure pa
 ## Structure du monorepo
 ```
 student-cook/
-├── frontend/           # index.html · css/ · js/
+├── frontend/           # index.html · css/ · js/ · fonts/ (polices locales, OFL)
 │   └── js/             # app.js · router.js · api.js · dom.js · views/
 ├── backend/
 │   ├── bootstrap.php   # amorçage commun : autoload, fuseau, réglages d'erreurs
@@ -82,6 +82,7 @@ student-cook/
 │       └── Infrastructure/
 │           └── Database.php
 ├── database/           # schema.sql · seed.sql · init.php
+├── scripts/            # verify.sh (vérification avant PR)
 ├── docs/               # SPEC.md · DATA_MODEL.md · TESTS.md · DECISIONS.md · DESIGN_SYSTEM.md
 ├── humain/             # DEPASSEMENT.md · JOURNAL_PROMPTS.md (docs pour humains)
 ├── .github/            # PULL_REQUEST_TEMPLATE.md
@@ -188,7 +189,7 @@ namespace StudentCook\Domain\Exceptions;
 abstract class AppException extends \Exception { /* getErrors(): array<string, string> */ }
 class ValidationException extends AppException {}          // 422
 class RecipeNotFoundException extends AppException { … }   // 404, champ « recipe »
-class RecipeIsPlannedException extends AppException { … }  // 409, message de D6
+class RecipeIsPlannedException extends AppException { … }  // 409, message de D11
 ```
 
 **Usage** :
@@ -244,7 +245,7 @@ class RecipeIsPlannedException extends AppException { … }  // 409, message de 
 
 ### Vérification avant de conclure
 Aucun linter ni test automatisé n'est installé (zéro dépendance). Le minimum avant de conclure :
-1. `php -l` sur chaque fichier PHP modifié, `node --check` sur chaque fichier JS modifié.
+1. `php -l` sur chaque fichier PHP modifié, `node --check` sur chaque fichier JS modifié ; avant une PR, `sh scripts/verify.sh` fait tout le dépôt plus le point 2.
 2. Si `schema.sql` ou `seed.sql` change : les exécuter sur une base en mémoire et vérifier `PRAGMA foreign_key_check`. Ne lance jamais `init.php --reset` sur la base de l'utilisateur sans son accord.
 3. Lancer le serveur et tester les routes touchées (`curl`).
 4. Lister les cas de `docs/TESTS.md` à vérifier manuellement, et dire honnêtement ce qui n'a pas été testé.
@@ -283,7 +284,7 @@ Aucun linter ni test automatisé n'est installé (zéro dépendance). Le minimum
 - Front : ne jamais utiliser `innerHTML` avec des données utilisateur, toujours `textContent` ou `createElement`.
 
 ## Données de départ
-- **~25 recettes, ~35 ingrédients** dans `database/seed.sql`.
+- **25 recettes, 44 ingrédients** dans `database/seed.sql` (comptés par `scripts/verify.sh`).
 - Chaque filtre (régime, budget, temps) doit écarter au moins une recette.
 - Vérifier manuellement chaque drapeau et chaque prix avant de valider le seed.
 

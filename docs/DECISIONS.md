@@ -36,7 +36,9 @@
 **Raison** : Pas d'arrondi flottant, cohérent avec les montants en centimes.
 **Écarté** : 1 ou 2 décimales (0,5 œuf) → REAL ou stockage ×10, agrégation plus fragile.
 
-## D6 — Suppression d'une recette planifiée : bloquée (15/11/2026)
+## D6 — Suppression d'une recette planifiée : bloquée (15/11/2026) — remplacée par D11
+
+> Remplacée le 29/11/2026 par D11 : seuls les repas d'aujourd'hui et à venir bloquent la suppression.
 
 **Choix** : Refus en 409 avec le message « Impossible de supprimer cette recette car elle est planifiée dans un repas. » (`ON DELETE RESTRICT`).
 **Raison** : Évite de vider des créneaux en silence ; l'utilisateur retire d'abord la recette du planning.
@@ -58,7 +60,7 @@
 
 **Choix** : Charte « cahier d'étudiant » (papier `#F6F3EC`, encre `#171512`, tomate `#E8452C`, beurre `#FFD45C`, traits 1,5 px, ombre décalée) en CSS natif : `tokens.css` (variables), `components.css`, `style.css`. Documentation : `docs/DESIGN_SYSTEM.md`.
 **Raison** : Identité visuelle cohérente sur les 4 écrans, sans dépendance ni build ; une seule source de vérité pour les couleurs.
-**Polices** : système par défaut ; Bricolage Grotesque et DM Sans (OFL) prévues en fichiers locaux, jamais via Google Fonts (pas d'appel réseau externe).
+**Polices** : Bricolage Grotesque et DM Sans (OFL) en fichiers locaux dans `frontend/fonts/` (ajoutées le 29/11/2026, #26 T7), jamais via Google Fonts (pas d'appel réseau externe).
 **Écarté** : Framework CSS (Tailwind, Bootstrap), préprocesseur (Sass), polices en ligne.
 **Mise à jour (29/11/2026, #10)** : le beurre est aussi autorisé pour le **bandeau de la fiche recette** (assiette avec l'initiale), comme la maquette, alors qu'il était réservé aux prix et au jour courant. Les régimes s'affichent en **points de couleur suivis du libellé** (« • Végé • Sans gluten ») sur la fiche et le catalogue ; les puces pastel restent pour les filtres (F2). Les assiettes gardent l'initiale du nom : la base n'a ni image ni couleur par recette.
 
@@ -83,3 +85,12 @@
 **Coût assumé** : 1 écran, 1 composant de fenêtre et 1 route d'ajout de plus ; 3 cas de test de plus (CN8, CN9, CL4). La fenêtre demande plus de soin d'accessibilité que le `<select>` natif.
 **Écarté (reporté dans `humain/DEPASSEMENT.md`)** : compteur de répétitions et recherche dans la fenêtre (piste 10), colonne « Recettes » des ingrédients (piste 11).
 **Déjà tranché ailleurs** : polices de la maquette chargées par Google Fonts → interdit par D8, fichiers locaux à ajouter (#26, T7).
+
+## D11 — Suppression d'une recette : bloquée seulement par un repas à venir (29/11/2026)
+
+**Contexte** : Avec D6, une recette cuisinée une seule fois ne pouvait plus être supprimée sans effacer son repas passé du planning : le catalogue se figeait (issue #11).
+**Choix** : Une recette planifiée **aujourd'hui ou plus tard** (`meal_date >= aujourd'hui`) reste protégée : refus en 409, message « Impossible de supprimer cette recette car elle est planifiée dans un repas à venir. ». Une recette planifiée **seulement avant aujourd'hui** est supprimée avec ses repas passés, dans **une transaction** (repas passés, puis recette ; ingrédients et étapes suivent par `CASCADE`).
+**Raison** : Garde l'intention de D6 (ne jamais vider en silence un créneau qui reste à cuisiner) sans bloquer le catalogue ; l'historique des plannings est hors périmètre (SPEC F3). Aujourd'hui compte comme « à venir » : pas de règle sur l'heure ni sur le créneau.
+**Détails** : La date du jour vient de PHP (fuseau de `backend/bootstrap.php`), pas de `date('now')` de SQLite (UTC). Le schéma ne change pas : c'est le `ON DELETE RESTRICT` de `meal_planning` qui bloque (les repas passés sont supprimés juste avant, dans la même transaction), traduit en 409 par le Repository. La fiche reçoit les compteurs (`meals`) pour prévenir avant le clic.
+**Coût assumé** : La liste de courses de la semaine ou du mois courant perd les ingrédients des repas passés de la recette supprimée (courses normalement déjà faites). 1 cas de test de plus (CL5).
+**Écarté** : `ON DELETE SET NULL` (repas passés sans recette à gérer dans planning et courses) ; archivage de la recette (corbeille, hors périmètre) ; `CASCADE` sur tout le planning (viderait des créneaux à venir).
