@@ -37,7 +37,7 @@ CREATE TABLE recipes (
 -- Ingrédients d'une recette. La clé primaire composite garantit
 -- UNIQUE(recipe_id, ingredient_id) : un ingrédient une seule fois par recette.
 -- CASCADE côté recette : supprimer une recette supprime ses lignes d'ingrédients
--- (la suppression d'une recette planifiée reste bloquée par meal_planning).
+-- (un repas d'aujourd'hui ou à venir bloque la suppression : RESTRICT de meal_planning, D11).
 -- RESTRICT côté ingrédient : un ingrédient utilisé ne peut pas être supprimé.
 -- ---------------------------------------------------------------------------
 CREATE TABLE recipe_ingredients (
@@ -68,7 +68,8 @@ CREATE TABLE recipe_steps (
 
 -- ---------------------------------------------------------------------------
 -- Planning (F3) : un repas = une date + un créneau. Vide après init.
--- RESTRICT : une recette planifiée ne peut pas être supprimée (409).
+-- RESTRICT : une recette avec un repas d'aujourd'hui ou à venir ne peut pas être supprimée (409) ;
+-- ses repas passés sont supprimés avec elle, dans la même transaction (D11).
 -- ---------------------------------------------------------------------------
 CREATE TABLE meal_planning (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

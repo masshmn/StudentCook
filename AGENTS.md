@@ -189,7 +189,7 @@ namespace StudentCook\Domain\Exceptions;
 abstract class AppException extends \Exception { /* getErrors(): array<string, string> */ }
 class ValidationException extends AppException {}          // 422
 class RecipeNotFoundException extends AppException { … }   // 404, champ « recipe »
-class RecipeIsPlannedException extends AppException { … }  // 409, message de D6
+class RecipeIsPlannedException extends AppException { … }  // 409, message de D11
 ```
 
 **Usage** :

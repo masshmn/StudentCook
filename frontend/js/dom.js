@@ -99,12 +99,103 @@ export function showErrors(container, errors) {
         return;
     }
 
-    const banner = el('div', { class: 'notification notification--error', role: 'alert' },
-        messages.length === 1
-            ? el('p', {}, messages[0])
-            : el('ul', {}, messages.map((message) => el('li', {}, message))),
+    container.prepend(notification('error', messages.length === 1
+        ? el('p', {}, messages[0])
+        : el('ul', {}, messages.map((message) => el('li', {}, message)))));
+}
+
+// Un succès se relit sans perte : il part seul. Une erreur reste jusqu'au « × » (WCAG 2.2.1).
+const SUCCESS_DURATION_MS = 5000;
+
+function notification(type, content) {
+    const banner = el('div', {
+        class: `notification notification--${type}`,
+        role: type === 'error' ? 'alert' : 'status',
+    },
+    content,
+    el('button', {
+        type: 'button',
+        class: 'notification__close',
+        'aria-label': 'Fermer le message',
+        onClick: () => banner.remove(),
+    }, '×'));
+    if (type === 'success') {
+        setTimeout(() => banner.remove(), SUCCESS_DURATION_MS);
+    }
+    return banner;
+}
+
+// Message pour l'écran suivant : une variable suffit, le routeur par hash ne recharge jamais la page.
+let pendingNotice = null;
+
+/**
+ * @param {'success' | 'error'} type
+ * @param {string} message
+ */
+export function setNotice(type, message) {
+    pendingNotice = { type, message };
+}
+
+/**
+ * Affiche en haut du conteneur le message laissé par setNotice(), une seule fois.
+ * @param {HTMLElement} container
+ */
+export function showPendingNotice(container) {
+    if (pendingNotice === null) {
+        return;
+    }
+    const { type, message } = pendingNotice;
+    pendingNotice = null;
+    const text = el('p');
+    container.prepend(notification(type, text));
+    // Région live insérée vide puis remplie : déjà pleine, beaucoup de lecteurs d'écran ne la lisent pas.
+    setTimeout(() => {
+        text.textContent = message;
+    }, 100);
+}
+
+/**
+ * Fenêtre de confirmation. <dialog> natif ouvert en modal : le focus reste dedans, Échap annule.
+ * Le focus part sur « Annuler » : un appui sur Entrée ne confirme pas par mégarde.
+ * confirmLabel null : fenêtre d'information (action impossible), un seul bouton « Fermer ».
+ * @param {{ title: string, body: (Node | string | false)[], confirmLabel: string | null }} options
+ * @returns {Promise<boolean>} true seulement si l'utilisateur confirme
+ */
+export function confirmDialog({ title, body, confirmLabel }) {
+    const opener = document.activeElement;
+    const cancelButton = el('button', { type: 'submit', value: 'cancel', class: 'button button--outline' },
+        confirmLabel === null ? 'Fermer' : 'Annuler');
+    // method="dialog" : le bouton cliqué ferme la fenêtre et donne sa value à dialog.returnValue.
+    const dialog = el('dialog', {
+        class: 'dialog', 'aria-labelledby': 'dialog-title', 'aria-describedby': 'dialog-body',
+    },
+        el('form', { method: 'dialog' },
+            el('h2', { id: 'dialog-title' }, title),
+            el('div', { class: 'dialog__body', id: 'dialog-body' }, body),
+            el('div', { class: 'dialog__actions' },
+                cancelButton,
+                confirmLabel !== null
+                    && el('button', { type: 'submit', value: 'confirm', class: 'button button--danger' }, confirmLabel),
+            ),
+        ),
     );
-    container.prepend(banner);
+    // Retour arrière du navigateur, fenêtre ouverte : on annule.
+    const cancelOnNavigation = () => dialog.close();
+
+    return new Promise((resolve) => {
+        dialog.addEventListener('close', () => {
+            window.removeEventListener('hashchange', cancelOnNavigation);
+            dialog.remove();
+            if (opener instanceof HTMLElement) {
+                opener.focus();
+            }
+            resolve(dialog.returnValue === 'confirm');
+        }, { once: true });
+        window.addEventListener('hashchange', cancelOnNavigation);
+        document.body.append(dialog);
+        dialog.showModal();
+        cancelButton.focus();
+    });
 }
 
 /**

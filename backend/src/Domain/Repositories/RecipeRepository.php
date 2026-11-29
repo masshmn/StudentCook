@@ -6,7 +6,9 @@ namespace StudentCook\Domain\Repositories;
 
 use Closure;
 use PDO;
+use PDOException;
 use StudentCook\Domain\AbstractRepository;
+use StudentCook\Domain\Exceptions\RecipeIsPlannedException;
 use Throwable;
 
 // Pas d'ORDER BY sur les noms : COLLATE NOCASE ignore les accents, le tri est fait par NameSorter.
@@ -146,6 +148,34 @@ final class RecipeRepository extends AbstractRepository
             $this->insertIngredientsAndSteps($id, $recipe);
             return true;
         });
+    }
+
+    /**
+     * D11 : repas passés puis recette, tout ou rien (ingrédients et étapes suivent par CASCADE).
+     * $today en paramètre (écart à la convention delete(int $id)) : la frontière passé / à venir
+     * est une règle métier, calculée par le Service.
+     *
+     * @return bool false si l'id n'existe pas
+     * @throws RecipeIsPlannedException un repas d'aujourd'hui ou à venir reste (RESTRICT, 409)
+     */
+    public function delete(int $id, string $today): bool
+    {
+        try {
+            return $this->inTransaction(function () use ($id, $today): bool {
+                $this->pdo->prepare('DELETE FROM meal_planning WHERE recipe_id = :recipe_id AND meal_date < :today')
+                    ->execute(['recipe_id' => $id, 'today' => $today]);
+
+                $statement = $this->pdo->prepare('DELETE FROM recipes WHERE id = :id');
+                $statement->execute(['id' => $id]);
+                return $statement->rowCount() > 0;
+            });
+        } catch (PDOException $exception) {
+            // 23000 : seule contrainte possible ici, le RESTRICT de meal_planning.
+            if ($exception->getCode() === '23000') {
+                throw new RecipeIsPlannedException();
+            }
+            throw $exception;
+        }
     }
 
     /**

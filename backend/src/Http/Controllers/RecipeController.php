@@ -46,6 +46,7 @@ final class RecipeController extends AbstractController
             'cost_cents' => $ingredient['cost_cents'],
         ], $recipe['ingredients']);
         $detail['steps'] = $recipe['steps'];
+        $detail['meals'] = (new RecipeService())->mealCounts($id);
 
         $this->json($detail);
     }
@@ -68,6 +69,14 @@ final class RecipeController extends AbstractController
         (new RecipeService())->update($id, $recipe);
 
         $this->json(['id' => $id]);
+    }
+
+    // DELETE /api/recipes/{id}
+    public function destroy(int $id): void
+    {
+        (new RecipeService())->delete($id);
+
+        http_response_code(204);
     }
 
     /**

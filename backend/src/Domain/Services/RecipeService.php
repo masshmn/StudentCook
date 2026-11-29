@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace StudentCook\Domain\Services;
 
+use DateTimeImmutable;
+use StudentCook\Domain\Exceptions\RecipeIsPlannedException;
 use StudentCook\Domain\Exceptions\RecipeNameTakenException;
 use StudentCook\Domain\Exceptions\RecipeNotFoundException;
 use StudentCook\Domain\Exceptions\ValidationException;
 use StudentCook\Domain\Repositories\IngredientRepository;
+use StudentCook\Domain\Repositories\PlanningRepository;
 use StudentCook\Domain\Repositories\RecipeRepository;
 
 /**
@@ -56,6 +59,33 @@ final class RecipeService
         if (!$recipeRepository->update($id, $recipe)) {
             throw new RecipeNotFoundException();
         }
+    }
+
+    /**
+     * D11 : les repas passés partent avec la recette ; un repas à venir restant la bloque (RESTRICT).
+     *
+     * @throws RecipeIsPlannedException repas à venir (409, levée par le Repository)
+     * @throws RecipeNotFoundException id inexistant (404)
+     */
+    public function delete(int $id): void
+    {
+        if (!(new RecipeRepository())->delete($id, $this->today())) {
+            throw new RecipeNotFoundException();
+        }
+    }
+
+    /**
+     * @return array{past: int, upcoming: int}
+     */
+    public function mealCounts(int $id): array
+    {
+        return (new PlanningRepository())->countMealsByRecipe($id, $this->today());
+    }
+
+    private function today(): string
+    {
+        // Fuseau fixé par bootstrap.php ; date('now') de SQLite serait en UTC (faux jour après minuit).
+        return (new DateTimeImmutable('today'))->format('Y-m-d');
     }
 
     /**
