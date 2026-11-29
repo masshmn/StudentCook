@@ -106,6 +106,24 @@ button.badge[aria-pressed="true"]::before {
     content: "✓";
 }
 
+/* Filtre de régime « • Végan » : point de couleur, remplacé par ✓ une fois actif (fond coloré en plus). */
+.badge--dot {
+    --diet-dot: var(--ink);
+}
+
+.badge--dot[data-diet="vegetarian"] { --diet-dot: var(--diet-vegetarian-dot); }
+.badge--dot[data-diet="vegan"] { --diet-dot: var(--diet-vegan-dot); }
+.badge--dot[data-diet="gluten-free"] { --diet-dot: var(--diet-gluten-free-dot); }
+.badge--dot[data-diet="halal"] { --diet-dot: var(--diet-halal-dot); }
+
+.badge--dot[aria-pressed="false"]::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--diet-dot);
+}
+
 .badge-list {
     display: flex;
     flex-wrap: wrap;
@@ -201,43 +219,71 @@ button.badge[aria-pressed="true"]::before {
     color: var(--ink-soft);
 }
 
-/*
- * Barre avec champs saisis (filtres du catalogue, F2) : régimes sur une ligne entière, puis budget,
- * temps et boutons alignés en haut, pour qu'un message d'erreur sous un champ ne décale pas les autres.
- */
-.filter-bar--fields {
-    align-items: flex-start;
+/* ---------- Filtres du catalogue (F2, maquette V1) ---------- */
+.filter-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin-bottom: var(--space-5);
+    padding: var(--space-4) var(--space-5);
+    border: 2px solid var(--line);
+    border-radius: var(--radius-l);
 }
 
-.filter-bar--fields fieldset {
-    flex-basis: 100%;
-    min-width: 0;
-    margin: 0;
-    padding: 0;
-    border: none;
-}
-
-/* Une légende n'est pas un élément flex : son écart avec les puces est donné ici. */
-.filter-bar--fields legend {
-    margin-bottom: var(--space-1);
-    padding: 0;
-}
-
-.filter-bar--fields input[type="text"] {
-    width: 9rem;
-}
-
-.filter-bar--fields .field-error {
-    max-width: 16rem;
-    margin: 0;
-}
-
-.filter-bar__actions {
+.filter-panel__ranges {
     display: flex;
     flex-wrap: wrap;
+    gap: var(--space-3) var(--space-6);
+}
+
+/* Curseur : libellé et valeur au-dessus, échelle en dessous. */
+.range-field {
+    display: flex;
+    flex: 1 1 14rem;
+    flex-direction: column;
+    gap: var(--space-1);
+    max-width: 22rem;
+}
+
+.range-field__header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
     gap: var(--space-2);
-    min-height: 2.5rem; /* hauteur des champs : boutons centrés sur leur ligne */
+}
+
+.range-field label {
+    color: var(--ink-soft);
+    font-size: var(--text-s);
+    font-weight: 700;
+}
+
+.range-field__value {
+    font-family: var(--font-numbers);
+    font-weight: 700;
+}
+
+.range-field input[type="range"] {
+    width: 100%;
+    margin: 0;
+    accent-color: var(--ink);
+}
+
+.filter-panel__footer {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding-top: var(--space-3);
+    border-top: 2px solid var(--line);
+}
+
+.filter-panel__count {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: var(--text-l);
+    font-weight: 800;
 }
 
 /* ---------- Boîte, prix, assiette ---------- */
@@ -297,9 +343,9 @@ button.badge[aria-pressed="true"]::before {
 /* ---------- Ligne de recette (catalogue) ---------- */
 .recipe-list {
     display: grid;
-    /* Colonnes selon la place, sans @media : 1 sur téléphone et iPad (jusqu'à ~1150 px),
-       2 sur un portable, 3 sur très grand écran (≥ ~1450 px : 77rem = 3 × 25rem + 2 écarts). */
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 25rem), 1fr));
+    /* Colonnes selon la place, sans @media : cartes de 17rem au moins, et jamais plus de 3 colonnes
+       (une colonne fait au moins le tiers de la largeur, écarts de 1rem déduits). */
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(17rem, (100% - 2rem) / 3)), 1fr));
     gap: 0 var(--space-4);
     margin: 0;
     padding: 0;
@@ -311,7 +357,7 @@ button.badge[aria-pressed="true"]::before {
     position: relative;
     display: flex;
     align-items: center;
-    gap: var(--space-4);
+    gap: var(--space-3);
     padding: var(--space-3) var(--space-2);
     border-bottom: var(--border-soft);
     border-radius: var(--radius-m);
@@ -379,16 +425,27 @@ button.badge[aria-pressed="true"]::before {
     display: inline;
 }
 
-/* Carte étroite (téléphone) : assiette et prix plus petits, plus de place pour le nom. */
+/* Carte étroite (téléphone, ou 3 colonnes sur un portable) : assiette, prix et détails plus petits,
+   plus de place pour le nom. */
 @container (max-width: 22rem) {
     .recipe-row .plate {
-        width: 2.5rem;
-        height: 2.5rem;
+        width: 2.25rem;
+        height: 2.25rem;
         font-size: var(--text-m);
     }
 
     .recipe-row .recipe-row__price {
-        font-size: var(--text-m);
+        padding: var(--space-1);
+        font-size: var(--text-s);
+    }
+
+    .recipe-row .recipe-row__meta {
+        font-size: var(--text-xs);
+    }
+
+    .recipe-row .recipe-row__meta > span,
+    .recipe-row .recipe-row__meta .diet-dots li {
+        margin-right: var(--space-2);
     }
 }
 
@@ -1102,6 +1159,13 @@ textarea:focus-visible {
     gap: var(--space-3);
 }
 
+/* « Enregistrer les modifications » tient sur une ligne dans le panneau (16rem au plus étroit). */
+.recipe-form__panel button[type="submit"] {
+    padding-inline: var(--space-3);
+    font-size: var(--text-s);
+    white-space: nowrap;
+}
+
 .recipe-form__cost {
     margin: 0;
     font-family: var(--font-numbers);
@@ -1347,9 +1411,8 @@ textarea:focus-visible {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    /* Filtres : les boutons passent sous les champs, le titre vide qui les alignait ne sert plus. */
-    .filter-bar--fields .filter-bar__title[aria-hidden="true"] {
-        display: none;
+    .filter-panel {
+        padding: var(--space-4);
     }
 }
 

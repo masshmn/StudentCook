@@ -94,8 +94,8 @@
     --focus: 3px solid var(--tomato-dark);
 
     /* Mise en page */
-    --sidebar-width: 168px;
-    --content-width: 960px;
+    --sidebar-width: 224px;
+    --content-width: 1120px;   /* 3 colonnes de cartes sur un portable */
     --content-width-wide: 1280px;   /* écrans ≥ 1440px : place pour 3 colonnes de cartes */
     /* Points de rupture : 760px (mobile) et 1440px (très grand écran). Les media queries
        ne lisent pas les variables : 760px est répété dans components.css, style.css et

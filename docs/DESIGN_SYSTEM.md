@@ -37,7 +37,7 @@
 - Tailles : `--text-xs` (0,75 rem) → `--text-xxl` (2,25 rem).
 - Espacements : `--space-1` (4 px) → `--space-7` (48 px).
 - Formes : `--radius-s|m|l|rond`, `--border`, `--border-soft`, `--border-thin` (1 px), `--shadow`, `--focus` (redéfini en beurre dans la barre sombre).
-- Mise en page : `--sidebar-width` (168 px), `--content-width` (960 px), `--content-width-wide` (1280 px, écrans ≥ 1440 px).
+- Mise en page : `--sidebar-width` (224 px ; contenu à `--space-7` de la barre sur les 4 côtés), `--content-width` (1120 px, 3 colonnes de cartes), `--content-width-wide` (1280 px, écrans ≥ 1440 px).
 - **Points de rupture : 760 px** (mobile ; répété en dur dans les `@media` et dans `views/ingredientsView.js` pour l'état replié par défaut) **et 1440 px** (très grand écran : contenu élargi, 3 colonnes de cartes). Les variables CSS ne sont pas lues dans les `@media`.
 
 ### Polices
@@ -82,19 +82,11 @@ Regrouper dans `<ul class="badge-list">`. L'état d'un filtre passe par `aria-pr
 
 Créés par `dietDots()` (`recipe.js`) : libellés courts (« Végé »), « Végé » omis à côté de « Végan », rien si aucun régime.
 
-### Choix (budget, temps) et segments (Jour / Semaine / Mois)
+### Segments (Jour / Semaine / Mois)
+
+Budget et temps du catalogue : curseurs, voir « Filtres du catalogue ».
 
 ```html
-<div class="filter-bar">
-  <div class="filter-bar__group">
-    <span class="filter-bar__title">Budget / portion</span>
-    <div class="segments" role="group" aria-label="Budget par portion">
-      <button aria-pressed="true">Tous</button>
-      <button aria-pressed="false">≤ 2 €</button>
-    </div>
-  </div>
-</div>
-
 <div class="segments" role="group" aria-label="Vue du planning">
   <button aria-pressed="false">Jour</button>
   <button aria-pressed="true">Semaine</button>
@@ -105,28 +97,30 @@ Créés par `dietDots()` (`recipe.js`) : libellés courts (« Végé »), « Vé
 ### Filtres du catalogue (F2, `recipesView.js`)
 
 ```html
-<form class="filter-bar filter-bar--fields" role="search" aria-label="Filtrer les recettes" novalidate>
-  <fieldset class="filter-bar__group" name="diets">
-    <legend class="filter-bar__title">Régimes</legend>
-    <ul class="badge-list"><li><button type="button" class="badge" data-diet="halal" aria-pressed="false">Halal</button></li></ul>
-  </fieldset>
-  <div class="filter-bar__group">
-    <label class="filter-bar__title" for="filter-max_cost">Budget max / personne (€)</label>
-    <input id="filter-max_cost" name="max_cost" type="text" inputmode="decimal" placeholder="ex. 2,50">
-  </div>
-  <div class="filter-bar__group">
-    <span class="filter-bar__title" aria-hidden="true">&nbsp;</span>
-    <div class="filter-bar__actions">
-      <button type="submit" class="button button--outline button--small">Filtrer</button>
-      <button type="button" class="button button--outline button--small">Réinitialiser</button>
+<section class="filter-panel" aria-label="Filtrer les recettes">
+  <ul class="badge-list" aria-label="Régimes">
+    <li><button type="button" class="badge badge--dot" data-diet="halal" aria-pressed="false">Halal</button></li>
+  </ul>
+  <div class="filter-panel__ranges">
+    <div class="range-field">
+      <div class="range-field__header">
+        <label for="filter-budget">Budget max</label>
+        <output class="range-field__value" for="filter-budget">≤ 1,50 €</output>
+      </div>
+      <input id="filter-budget" type="range" min="100" max="460" step="10" value="150" aria-valuetext="1,50 € maximum">
     </div>
   </div>
-</form>
+  <div class="filter-panel__footer">
+    <p class="filter-panel__count" role="status">8 recettes</p>
+    <button type="button" class="button button--outline button--small">Réinitialiser les filtres</button>
+  </div>
+</section>
 ```
 
-- Budget et temps **saisis** (et non des segments à valeurs fixes) : le critère 7 de l'issue #12 demande un message pour une saisie négative ou non numérique. `type="text"`, car un champ `number` renvoie une valeur vide pour « abc ».
-- `.filter-bar--fields` : régimes sur une ligne entière, puis champs et boutons alignés en haut, pour qu'un message d'erreur sous un champ ne décale pas les autres. Le titre vide `aria-hidden` aligne les boutons sur les champs ; il est masqué sous 760 px.
-- Le nombre de résultats est le sous-titre de l'en-tête (`role="status"`, annoncé à chaque filtre) ; aucun résultat : `.empty-state`.
+- Budget (1 € à 4,50 €, pas de 0,10 €) et temps (10 à 60 min, pas de 5) en **curseurs** (SPEC : « curseur ou saisie ») ; la dernière position vaut « Tous ». La valeur s'affiche en glissant (`input`), la liste se met à jour au lâcher (`change`). L'écran ne peut pas envoyer de valeur invalide ; la validation reste côté serveur (422, critère 7 de #12 vérifié au `curl`).
+- `.badge--dot` : point de couleur du régime, remplacé par ✓ et fond coloré une fois actif (l'état ne repose pas que sur la couleur).
+- Le nombre de résultats n'apparaît qu'ici (`role="status"`, annoncé à chaque filtre) ; le sous-titre de l'en-tête dit l'ordre et l'unité (« Du moins cher au plus cher · prix par personne »). Aucun résultat : `.empty-state`.
+- « Réinitialiser les filtres » n'est affiché (`hidden`) que si un filtre est actif ; après le clic, le focus passe au premier régime.
 
 ### Ligne de recette (catalogue)
 

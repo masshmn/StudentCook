@@ -1,11 +1,11 @@
 import { ApiError, get } from '../api.js';
-import { clear, clearErrors, el, formatEuros, showFieldErrors } from '../dom.js';
+import { clear, clearErrors, el, formatEuros, showErrors } from '../dom.js';
 import { DIETS, dietDots, plate, recipeSummary } from '../recipe.js';
 
-// Le budget est saisi en euros mais envoyé en centimes : l'erreur de l'API (max_cost_cents)
-// est rattachée au champ en euros (max_cost).
-const FIELD_BY_PARAM = { max_cost_cents: 'max_cost' };
-const EURO_AMOUNT = /^(\d+)(?:[.,](\d{1,2}))?$/;
+// Bornes des curseurs : couvrent le seed (1,15 € à 4,13 €, 15 à 60 min). La position après `max` vaut « Tous »,
+// donc l'écran ne peut pas envoyer de valeur invalide ; la validation reste côté serveur (422, critère 7 de #12).
+const BUDGET_RANGE = { min: 100, max: 450, step: 10 };
+const PREP_TIME_RANGE = { min: 10, max: 60, step: 5 };
 
 // Toute la carte est cliquable : le lien du nom s'étend sur la ligne (voir .recipe-row dans components.css).
 function recipeRow(recipe) {
@@ -20,100 +20,108 @@ function recipeRow(recipe) {
                 dietDots(recipe),
             ),
         ),
-        // « par personne » est dit une fois dans le sous-titre de la page (maquette : étiquette seule).
+        // Coût par personne (maquette : étiquette seule).
         el('span', { class: 'price recipe-row__price' }, formatEuros(recipe.cost_per_serving_cents)),
     );
 }
 
-// « par personne » est dit une fois ici, pas sur chaque prix (maquette, #10).
 function countLabel(count) {
-    const label = count > 1 ? `${count} recettes` : `${count} recette`;
-    return count === 0 ? label : `${label} · prix par personne`;
+    return count > 1 ? `${count} recettes` : `${count} recette`;
 }
 
 /**
- * « 2,50 » ou « 2.5 » → « 250 » (centimes, calcul entier : pas d'erreur d'arrondi des flottants).
- * Une saisie non convertible (« abc », « -2 », « 2,505 ») est envoyée telle quelle :
- * l'API répond 422 avec le message du champ, la règle de validation reste côté serveur.
+ * Curseur « Budget max  ≤ 1,50 € » : la valeur s'affiche pendant qu'on glisse, la liste se met à jour
+ * au lâcher (change), pour ne pas envoyer une requête par pixel. Dernière position = « Tous » (null).
+ * @returns {{ element: HTMLElement, reset: () => void }}
  */
-function budgetParam(text) {
-    const match = EURO_AMOUNT.exec(text);
-    if (match === null) {
-        return text;
-    }
-    return String(Number(match[1]) * 100 + Number((match[2] ?? '').padEnd(2, '0')));
-}
+function rangeFilter(id, label, { min, max, step }, format, onChange) {
+    const anyValue = max + step;
+    const input = el('input', { id, type: 'range', min, max: anyValue, step, value: anyValue });
+    const output = el('output', { class: 'range-field__value', for: id });
 
-// type="text" et non "number" : un champ number renvoie '' pour « abc », le filtre serait ignoré sans message.
-function textFilter(name, label, placeholder, inputMode) {
-    const id = `filter-${name}`;
-    return el('div', { class: 'filter-bar__group' },
-        el('label', { class: 'filter-bar__title', for: id }, label),
-        el('input', { id, name, type: 'text', inputmode: inputMode, placeholder, autocomplete: 'off' }),
-    );
+    const currentValue = () => (Number(input.value) === anyValue ? null : Number(input.value));
+
+    function refresh() {
+        const value = currentValue();
+        output.textContent = value === null ? 'Tous' : `≤ ${format(value)}`;
+        input.setAttribute('aria-valuetext', value === null ? 'Tous' : `${format(value)} maximum`);
+    }
+
+    input.addEventListener('input', refresh);
+    input.addEventListener('change', () => onChange(currentValue()));
+    refresh();
+
+    return {
+        element: el('div', { class: 'range-field' },
+            el('div', { class: 'range-field__header' }, el('label', { for: id }, label), output),
+            input,
+        ),
+        reset() {
+            input.value = String(anyValue);
+            refresh();
+        },
+    };
 }
 
 /** @param {HTMLElement} container */
 export async function render(container) {
-    const subtitle = el('p', { class: 'page-header__subtitle', role: 'status' });
+    const filters = { diets: new Set(), max_cost_cents: null, max_prep_time: null };
+
+    // Le nombre de résultats n'est affiché qu'une fois, dans l'encadré des filtres.
+    const subtitle = el('p', { class: 'page-header__subtitle' }, 'Du moins cher au plus cher · prix par personne');
+    const resultCount = el('p', { class: 'filter-panel__count', role: 'status' });
     const results = el('div', {});
 
     const dietButtons = DIETS.map(({ field, diet, label }) => el('button', {
         type: 'button',
-        class: 'badge',
+        class: 'badge badge--dot',
         'aria-pressed': 'false',
-        dataset: { diet, field },
+        dataset: { diet },
         onClick: (event) => {
-            const button = event.currentTarget;
-            button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'));
+            if (filters.diets.has(field)) {
+                filters.diets.delete(field);
+            } else {
+                filters.diets.add(field);
+            }
+            event.currentTarget.setAttribute('aria-pressed', String(filters.diets.has(field)));
             update();
         },
     }, label));
 
-    // name="diets" : le fieldset reçoit l'erreur « diets » de l'API, comme dans le formulaire de recette.
-    const form = el('form', { class: 'filter-bar filter-bar--fields', role: 'search', 'aria-label': 'Filtrer les recettes', novalidate: true },
-        el('fieldset', { class: 'filter-bar__group', name: 'diets' },
-            el('legend', { class: 'filter-bar__title' }, 'Régimes'),
-            el('ul', { class: 'badge-list' }, dietButtons.map((button) => el('li', {}, button))),
-        ),
-        textFilter('max_cost', 'Budget max / personne (€)', 'ex. 2,50', 'decimal'),
-        textFilter('max_prep_time', 'Temps max (min)', 'ex. 20', 'numeric'),
-        // Titre vide (masqué aux lecteurs d'écran) : les boutons s'alignent sur les champs, quelle que soit la police.
-        el('div', { class: 'filter-bar__group' },
-            el('span', { class: 'filter-bar__title', 'aria-hidden': 'true' }, ' '),
-            el('div', { class: 'filter-bar__actions' },
-                el('button', { type: 'submit', class: 'button button--outline button--small' }, 'Filtrer'),
-                el('button', { type: 'button', class: 'button button--outline button--small', onClick: reset }, 'Réinitialiser'),
-            ),
-        ),
-    );
-    // Cases : à chaque clic ; champs : à la sortie du champ (change) ou avec Entrée (submit).
-    form.addEventListener('change', update);
-    form.addEventListener('submit', (event) => {
-        event.preventDefault();
+    const budget = rangeFilter('filter-budget', 'Budget max', BUDGET_RANGE, formatEuros, (value) => {
+        filters.max_cost_cents = value;
         update();
     });
+    const prepTime = rangeFilter('filter-prep-time', 'Temps max', PREP_TIME_RANGE, (minutes) => `${minutes} min`, (value) => {
+        filters.max_prep_time = value;
+        update();
+    });
+    // Affiché seulement si un filtre est actif (voir update()).
+    const resetButton = el('button', {
+        type: 'button', class: 'button button--outline button--small', hidden: true, onClick: reset,
+    }, 'Réinitialiser les filtres');
+
+    const panel = el('section', { class: 'filter-panel', 'aria-label': 'Filtrer les recettes' },
+        el('ul', { class: 'badge-list', 'aria-label': 'Régimes' },
+            dietButtons.map((button) => el('li', {}, button))),
+        el('div', { class: 'filter-panel__ranges' }, budget.element, prepTime.element),
+        el('div', { class: 'filter-panel__footer' }, resultCount, resetButton),
+    );
 
     function filterQuery() {
         const params = new URLSearchParams();
-        for (const button of dietButtons) {
-            if (button.getAttribute('aria-pressed') === 'true') {
-                params.set(button.dataset.field, '1');
-            }
+        filters.diets.forEach((field) => params.set(field, '1'));
+        if (filters.max_cost_cents !== null) {
+            params.set('max_cost_cents', String(filters.max_cost_cents));
         }
-        const budget = form.elements.namedItem('max_cost').value.trim();
-        if (budget !== '') {
-            params.set('max_cost_cents', budgetParam(budget));
-        }
-        const prepTime = form.elements.namedItem('max_prep_time').value.trim();
-        if (prepTime !== '') {
-            params.set('max_prep_time', prepTime);
+        if (filters.max_prep_time !== null) {
+            params.set('max_prep_time', String(filters.max_prep_time));
         }
         return params.toString();
     }
 
     function showResults(recipes, filtered) {
-        subtitle.textContent = countLabel(recipes.length);
+        resultCount.textContent = countLabel(recipes.length);
         if (recipes.length > 0) {
             results.replaceChildren(el('ul', { class: 'recipe-list' }, recipes.map(recipeRow)));
             return;
@@ -133,6 +141,7 @@ export async function render(container) {
     async function update() {
         const request = ++lastRequest;
         const query = filterQuery();
+        resetButton.hidden = query === '';
         let recipes;
         try {
             recipes = await get(query === '' ? '/recipes' : `/recipes?${query}`);
@@ -144,24 +153,27 @@ export async function render(container) {
                 return;
             }
             // Pas de liste affichée sous des filtres refusés : elle ne leur correspondrait pas.
-            subtitle.textContent = '';
+            resultCount.textContent = '';
             clear(results);
-            const errors = Object.fromEntries(
-                Object.entries(error.errors).map(([param, message]) => [FIELD_BY_PARAM[param] ?? param, message]),
-            );
-            showFieldErrors(form, errors);
+            showErrors(panel, error.errors);
             return;
         }
         if (request !== lastRequest) {
             return;
         }
-        clearErrors(form);
+        clearErrors(panel);
         showResults(recipes, query !== '');
     }
 
     function reset() {
-        form.reset();
+        filters.diets.clear();
+        filters.max_cost_cents = null;
+        filters.max_prep_time = null;
         dietButtons.forEach((button) => button.setAttribute('aria-pressed', 'false'));
+        budget.reset();
+        prepTime.reset();
+        // Le bouton va disparaître : le focus passe au premier filtre au lieu de se perdre.
+        dietButtons[0].focus();
         update();
     }
 
@@ -173,7 +185,7 @@ export async function render(container) {
             ),
             el('a', { class: 'button', href: '#/recipes/new' }, '+ Nouvelle'),
         ),
-        form,
+        panel,
         results,
     );
 
