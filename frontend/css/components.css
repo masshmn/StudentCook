@@ -169,6 +169,45 @@ button.badge[aria-pressed="true"]::before {
     color: var(--ink-soft);
 }
 
+/*
+ * Barre avec champs saisis (filtres du catalogue, F2) : régimes sur une ligne entière, puis budget,
+ * temps et boutons alignés en haut, pour qu'un message d'erreur sous un champ ne décale pas les autres.
+ */
+.filter-bar--fields {
+    align-items: flex-start;
+}
+
+.filter-bar--fields fieldset {
+    flex-basis: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
+}
+
+/* Une légende n'est pas un élément flex : son écart avec les puces est donné ici. */
+.filter-bar--fields legend {
+    margin-bottom: var(--space-1);
+    padding: 0;
+}
+
+.filter-bar--fields input[type="text"] {
+    width: 9rem;
+}
+
+.filter-bar--fields .field-error {
+    max-width: 16rem;
+    margin: 0;
+}
+
+.filter-bar__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    min-height: 2.5rem; /* hauteur des champs : boutons centrés sur leur ligne */
+    align-items: center;
+}
+
 /* ---------- Boîte, prix, assiette ---------- */
 .box {
     padding: var(--space-4);
@@ -1177,6 +1216,11 @@ textarea:focus-visible {
 
     .aisle-grid {
         grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Filtres : les boutons passent sous les champs, le titre vide qui les alignait ne sert plus. */
+    .filter-bar--fields .filter-bar__title[aria-hidden="true"] {
+        display: none;
     }
 }
 

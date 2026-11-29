@@ -90,6 +90,32 @@ Regrouper dans `<ul class="badge-list">`. L'état d'un filtre passe par `aria-pr
 </div>
 ```
 
+### Filtres du catalogue (F2, `recipesView.js`)
+
+```html
+<form class="filter-bar filter-bar--fields" role="search" aria-label="Filtrer les recettes" novalidate>
+  <fieldset class="filter-bar__group" name="diets">
+    <legend class="filter-bar__title">Régimes</legend>
+    <ul class="badge-list"><li><button type="button" class="badge" data-diet="halal" aria-pressed="false">Halal</button></li></ul>
+  </fieldset>
+  <div class="filter-bar__group">
+    <label class="filter-bar__title" for="filter-max_cost">Budget max / portion (€)</label>
+    <input id="filter-max_cost" name="max_cost" type="text" inputmode="decimal" placeholder="ex. 2,50">
+  </div>
+  <div class="filter-bar__group">
+    <span class="filter-bar__title" aria-hidden="true">&nbsp;</span>
+    <div class="filter-bar__actions">
+      <button type="submit" class="button button--outline button--small">Filtrer</button>
+      <button type="button" class="button button--outline button--small">Réinitialiser</button>
+    </div>
+  </div>
+</form>
+```
+
+- Budget et temps **saisis** (et non des segments à valeurs fixes) : le critère 7 de l'issue #12 demande un message pour une saisie négative ou non numérique. `type="text"`, car un champ `number` renvoie une valeur vide pour « abc ».
+- `.filter-bar--fields` : régimes sur une ligne entière, puis champs et boutons alignés en haut, pour qu'un message d'erreur sous un champ ne décale pas les autres. Le titre vide `aria-hidden` aligne les boutons sur les champs ; il est masqué sous 760 px.
+- Le nombre de résultats est le sous-titre de l'en-tête (`role="status"`, annoncé à chaque filtre) ; aucun résultat : `.empty-state`.
+
 ### Ligne de recette (catalogue)
 
 ```html
