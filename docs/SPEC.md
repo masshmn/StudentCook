@@ -1,6 +1,7 @@
 # Spécification fonctionnelle — Student Cook
 
-> Version 2.2 — 29 novembre 2026
+> Version 2.3 — 29 novembre 2026
+> Changements v2.3 (D14) : liste de courses (F4), nombre de repas de la période sous le titre, sélecteur « Aujourd'hui | Semaine | Mois ».
 > Changements v2.2 (D10, écarts avec la maquette V1) : écran Accueil (F5, page de démarrage), fenêtre de choix de recette à la place du menu déroulant (F3), ajout au planning depuis la fiche recette (F3), « Dans le panier » et « Reste à payer » dans la liste de courses (F4).
 > Changements v2.1 : ingrédients en référentiel fixe (plus de création), filtre halal, planning en vues jour/semaine/mois, liste de courses par jour/semaine/mois courant.
 > Auteurs : [vos noms]
@@ -176,7 +177,7 @@ Chaque repas planifié est rattaché à une **date** (AAAA-MM-JJ) et à un **cr�
 **afin de** faire mes achats en une seule fois
 
 **Génération** :
-- Basée sur le planning d'une **période courante** au choix (sélecteur « Aujourd'hui | Cette semaine | Ce mois ») :
+- Basée sur le planning d'une **période courante** au choix (sélecteur « Aujourd'hui | Semaine | Mois », D14) :
   - **Jour courant** : repas planifiés aujourd'hui
   - **Semaine courante** : du lundi au dimanche de la semaine en cours — **choix par défaut**
   - **Mois courant** : du 1er au dernier jour du mois en cours
@@ -186,7 +187,7 @@ Chaque repas planifié est rattaché à une **date** (AAAA-MM-JJ) et à un **cr�
 - Calcul du coût total
 
 **Affichage** :
-- Période affichée (ex : « Courses du 16 au 22 novembre »)
+- Période affichée et nombre de repas planifiés sur la période (ex : « Courses du 16 au 22 novembre · 9 repas ») — D14
 - Rayon (titre de section)
 - Liste des ingrédients avec quantité totale et coût
 - Case à cocher pour chaque ingrédient
@@ -225,7 +226,7 @@ L'Accueil est la **page de démarrage** : l'adresse vide, le logo et l'entrée �
 
 **Blocs** :
 - **Aujourd'hui** : date du jour, puis le Midi et le Soir. Un créneau rempli affiche la recette (nom, temps, coût par portion) avec un lien vers sa fiche ; un créneau vide affiche « Rien de prévu » et « + Choisir une recette » (fenêtre de choix, F3)
-- **Ma semaine** (semaine courante, lundi → dimanche) : nombre de créneaux remplis sur 14, **total de la liste de courses de la semaine** (le même montant que l'écran Courses, « Cette semaine »), liens « Voir le planning » et « Ouvrir la liste de courses »
+- **Ma semaine** (semaine courante, lundi → dimanche) : nombre de créneaux remplis sur 14, **total de la liste de courses de la semaine** (le même montant que l'écran Courses, « Semaine »), liens « Voir le planning » et « Ouvrir la liste de courses »
 - **Créneaux libres** : les créneaux vides de la semaine courante, **d'aujourd'hui à dimanche** (les jours passés sont ignorés), chacun avec « + » qui ouvre la fenêtre de choix ; s'il n'y en a aucun : « Ta semaine est complète. »
 - **Les moins chères** : les **5 recettes** au plus faible coût par portion (à égalité, par nom), avec un lien vers leur fiche, et un lien « Toutes les recettes »
 

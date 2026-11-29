@@ -30,6 +30,7 @@ final class ShoppingListService
      * @param string $period day, week ou month, déjà validée
      * @return array{
      *     period: array{type: string, start: string, end: string, today: string},
+     *     meal_count: int,
      *     items: list<array{ingredient_id: int, name: string, aisle: string, unit: string, quantity: int, cost_cents: int}>,
      *     total_cents: int
      * } items triés par rayon (ordre de la SPEC) ; liste vide si aucun repas sur la période
@@ -66,6 +67,7 @@ final class ShoppingListService
 
         return [
             'period' => ['type' => $period, 'start' => $bounds['start'], 'end' => $bounds['end'], 'today' => $today],
+            'meal_count' => $this->shopping->countMealsBetween($bounds['start'], $bounds['end']),
             'items' => $items,
             'total_cents' => (int) round($totalThousandthsOfCent / 1000),
         ];

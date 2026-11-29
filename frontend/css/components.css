@@ -1023,7 +1023,9 @@ button.badge[aria-pressed="true"]::before {
     cursor: pointer;
 }
 
+/* Poussée à droite, contre le prix : les quantités forment une colonne qui se lit d'un coup d'œil (maquette). */
 .item__quantity {
+    margin-left: auto;
     color: var(--ink-soft);
     font-family: var(--font-numbers);
     font-size: var(--text-s);
@@ -1039,7 +1041,7 @@ button.badge[aria-pressed="true"]::before {
     color: var(--ink-soft);
 }
 
-/* Sélecteur « Aujourd'hui | Cette semaine | Ce mois » au-dessus des rayons. */
+/* Sélecteur « Aujourd'hui | Semaine | Mois » au-dessus des rayons. */
 .shopping-period {
     margin-bottom: var(--space-5);
 }

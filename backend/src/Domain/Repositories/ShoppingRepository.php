@@ -37,4 +37,20 @@ final class ShoppingRepository extends AbstractRepository
 
         return $statement->fetchAll();
     }
+
+    /**
+     * Nombre de repas planifiés sur la période (D14), affiché à côté des dates.
+     *
+     * @param string $start AAAA-MM-JJ, inclus
+     * @param string $end AAAA-MM-JJ, inclus
+     */
+    public function countMealsBetween(string $start, string $end): int
+    {
+        $statement = $this->pdo->prepare(
+            'SELECT COUNT(*) FROM meal_planning WHERE meal_date BETWEEN :start AND :end'
+        );
+        $statement->execute([':start' => $start, ':end' => $end]);
+
+        return (int) $statement->fetchColumn();
+    }
 }

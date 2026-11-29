@@ -5,11 +5,11 @@ import { formatDateRange } from '../dates.js';
 import { groupByAisle } from '../ingredientCatalog.js';
 import { formatQuantity } from '../recipe.js';
 
-// Valeurs de l'API (?period=) et libellés du sélecteur de la SPEC ; « Cette semaine » par défaut.
+// Valeurs de l'API (?period=) et libellés du sélecteur (SPEC, D14) ; « Semaine » par défaut.
 const PERIODS = [
     { value: 'day', label: 'Aujourd\'hui' },
-    { value: 'week', label: 'Cette semaine' },
-    { value: 'month', label: 'Ce mois' },
+    { value: 'week', label: 'Semaine' },
+    { value: 'month', label: 'Mois' },
 ];
 const DEFAULT_PERIOD = 'week';
 const EMPTY_MESSAGE = 'Aucun repas planifié sur cette période. '
@@ -40,7 +40,7 @@ export async function render(container) {
     const buttons = PERIODS.map(({ value, label }) => el('button', { type: 'button', 'aria-pressed': 'false' }, label));
     const list = el('div');
     container.append(
-        el('div', { class: 'page-header' }, el('div', {}, el('h1', {}, 'Liste de courses'), subtitle)),
+        el('div', { class: 'page-header' }, el('div', {}, el('h1', {}, 'Courses'), subtitle)),
         el('div', { class: 'segments shopping-period', role: 'group', 'aria-label': 'Période de la liste de courses' }, ...buttons),
         list,
     );
@@ -59,7 +59,9 @@ export async function render(container) {
             return;
         }
 
-        subtitle.textContent = `Courses du ${formatDateRange(shopping.period.start, shopping.period.end)}`;
+        // « repas » est invariable : « 1 repas », « 9 repas » (D14).
+        subtitle.textContent = `Courses du ${formatDateRange(shopping.period.start, shopping.period.end)}`
+            + ` · ${shopping.meal_count} repas`;
 
         if (shopping.items.length === 0) {
             // CL3 : un message et un lien plutôt qu'un tableau vide.

@@ -350,7 +350,7 @@ Le bouton − est `disabled` à 1.
 </section>
 ```
 
-Écran Courses (#15) : sous le `h1`, `.page-header__subtitle` donne la période (« Courses du 23 au 29 novembre », `formatDateRange()` de `js/dates.js`), puis `.segments.shopping-period` « Aujourd'hui | Cette semaine | Ce mois ». Tant que les cases à cocher (#16) ne sont pas là, `<div class="item__main">` remplace le `<label>` (même mise en page). Le total est un `.ticket` qui ne contient que `.ticket__total`. Sans repas sur la période : `.empty-state` (plus bas).
+Écran Courses (#15) : `h1` « Courses » (comme le menu) ; la quantité est alignée à droite, contre le prix (`margin-left: auto`). Sous le `h1`, `.page-header__subtitle` donne la période et le nombre de repas (« Courses du 23 au 29 novembre · 9 repas », `formatDateRange()` de `js/dates.js`, D14), puis `.segments.shopping-period` « Aujourd'hui | Semaine | Mois ». Tant que les cases à cocher (#16) ne sont pas là, `<div class="item__main">` remplace le `<label>` (même mise en page). Le total est un `.ticket` qui ne contient que `.ticket__total`. Sans repas sur la période : `.empty-state` (plus bas).
 
 `data-aisle` reprend **exactement** la valeur `aisle` de la base (valeurs fixées par le `CHECK`) : la couleur du liseré en découle, sans table de correspondance en JS. Un article coché est barré.
 

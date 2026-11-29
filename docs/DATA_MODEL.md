@@ -228,6 +228,7 @@ ORDER BY CASE aisle WHEN 'Fruits & Légumes' THEN 1 … WHEN 'Autres' THEN 6 END
 - quantité exacte = Σ `quantity × meal_servings / recipe_servings`, gardée en **fraction d'entiers** (un `SUM` en SQL donnerait un réel : 3 × 200/3 g = 199,99… g) ;
 - quantité affichée = arrondi **supérieur** de cette somme ; coût d'une ligne calculé sur la somme exacte (formule de `RecipeCostService`) ; total arrondi **une seule fois**. Le total peut donc différer d'1 centime de la somme des lignes affichées.
 - Rayons dans l'ordre de la SPEC (`IngredientRepository::AISLE_ORDER`), pas alphabétique ; noms re-triés en français à l'écran.
+- Le nombre de repas de la période (`meal_count`, D14) est un `SELECT COUNT(*) FROM meal_planning WHERE meal_date BETWEEN :start AND :end`, sur les mêmes bornes.
 - `:start` et `:end` sont calculés par le Service à partir de la date du jour (voir SPEC § 4 « Périodes ») ; `period_type` / `period_start` de `shopping_check` serviront aux cases à cocher (#16).
 
 ---

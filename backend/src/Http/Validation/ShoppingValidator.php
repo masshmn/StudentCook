@@ -10,7 +10,7 @@ use StudentCook\Domain\Exceptions\ValidationException;
 final class ShoppingValidator
 {
     private const PERIODS = ['day', 'week', 'month'];
-    // Choix par défaut de la SPEC F4 : « Cette semaine ».
+    // Choix par défaut de la SPEC F4 : « Semaine ».
     private const DEFAULT_PERIOD = 'week';
 
     /**
