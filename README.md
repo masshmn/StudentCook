@@ -65,7 +65,7 @@ Autoload PSR-4 maison : `StudentCook\` → `backend/src/`. Fuseau horaire : `Eur
 
 - Code **en anglais** (PHP, SQL, JS, CSS, noms de fichiers, routes, clés JSON) ; textes affichés, messages d'erreur, commentaires et docs **en français**. Détail dans `AGENTS.md` (« Langue »).
 - Routes au pluriel : `/api/recipes`, `/api/recipes/{id}`, `/api/ingredients`…
-- `{id}` n'accepte qu'un entier strictement positif.
+- `{id}` n'accepte qu'un entier strictement positif. `{date}` et `{slot}` (planning : `/api/planning/2026-11-30/Midi`) acceptent tout segment, vérifié par le Validator (422 avec un message par champ).
 - Pour `POST` / `PUT` / `PATCH`, le corps doit être un **objet JSON** envoyé avec `Content-Type: application/json` (sinon 415), validé côté serveur. Avec curl : `curl -X POST -H 'Content-Type: application/json' -d '{…}' …`.
 - Montants en **centimes** (entiers).
 - Toutes les réponses portent des en-têtes de sécurité (`sendSecurityHeaders()` dans `index.php`). La CSP n'autorise que les fichiers du site : pas de code écrit dans le HTML (`<script>…</script>`, `onclick=`, `style="…"`), pas de police ni de CSS chargés depuis un autre domaine (D8).
@@ -76,7 +76,7 @@ Ajouter une route : une ligne dans `API_ROUTES` (`backend/public/index.php`) :
 ['GET', '/api/recipes/{id}', RecipeController::class, 'show'],
 ```
 
-Le Controller reçoit les `{id}` en `int`, puis le corps JSON (tableau) en dernier argument pour `POST` / `PUT` / `PATCH`.
+Le Controller reçoit les `{id}` en `int` (les autres paramètres en texte), puis le corps JSON (tableau) en dernier argument pour `POST` / `PUT` / `PATCH`.
 
 ### Format des erreurs
 

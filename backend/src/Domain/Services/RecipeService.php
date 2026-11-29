@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace StudentCook\Domain\Services;
 
-use DateTimeImmutable;
 use StudentCook\Domain\Exceptions\RecipeIsPlannedException;
 use StudentCook\Domain\Exceptions\RecipeNameTakenException;
 use StudentCook\Domain\Exceptions\RecipeNotFoundException;
@@ -82,10 +81,10 @@ final class RecipeService
         return (new PlanningRepository())->countMealsByRecipe($id, $this->today());
     }
 
+    // Même « aujourd'hui » que le planning ; date('now') de SQLite serait en UTC (faux jour après minuit).
     private function today(): string
     {
-        // Fuseau fixé par bootstrap.php ; date('now') de SQLite serait en UTC (faux jour après minuit).
-        return (new DateTimeImmutable('today'))->format('Y-m-d');
+        return (new PeriodService())->today();
     }
 
     /**

@@ -709,7 +709,7 @@ button.badge[aria-pressed="true"]::before {
     font-weight: 700;
 }
 
-/* ---------- Planning : tableau jour / semaine ---------- */
+/* ---------- Planning : tableau de la semaine (un jour par ligne, Midi / Soir en colonnes) ---------- */
 .planning {
     width: 100%;
     border-collapse: separate;
@@ -718,45 +718,157 @@ button.badge[aria-pressed="true"]::before {
     border-radius: var(--radius-l);
     background: var(--card);
     overflow: hidden;
+    table-layout: fixed; /* Midi et Soir de même largeur, remplis ou vides */
+}
+
+.planning thead th:first-child {
+    width: 5rem;
 }
 
 .planning th,
 .planning td {
-    padding: var(--space-2);
+    padding: var(--space-2) var(--space-3);
     border-bottom: var(--border-soft);
     border-right: var(--border-soft);
-    vertical-align: top;
+    vertical-align: middle;
     text-align: left;
 }
 
-.planning tr:last-child > * { border-bottom: none; }
+/* tbody seulement : la ligne Midi / Soir de l'en-tête garde son trait épais. */
+.planning tbody tr:last-child > * { border-bottom: none; }
 .planning tr > *:last-child { border-right: none; }
 
 .planning thead th {
-    background: var(--paper-dark);
-    font-size: var(--text-s);
+    padding-block: var(--space-3);
+    border-bottom: var(--border);
+    border-right: none;
+    font-size: var(--text-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
 }
 
-.planning th[aria-current="date"] {
+.planning tbody th {
+    text-align: center;
+    line-height: 1.1;
+}
+
+.planning__weekday {
+    display: block;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    text-decoration: none;
+    text-transform: uppercase;
+}
+
+.planning__day-number {
+    display: block;
+    font-family: var(--font-heading);
+    font-size: var(--text-xl);
+    font-weight: 800;
+}
+
+/* Jour courant : toute la ligne surlignée (maquette). */
+.planning__today > * {
     background: var(--butter);
+}
+
+.planning__help {
+    margin-top: var(--space-4);
+    color: var(--ink-soft);
+    font-size: var(--text-s);
 }
 
 .slot {
     display: flex;
+    flex-wrap: wrap; /* colonne étroite : « Changer », le compteur et × passent sous le nom */
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    min-height: 3rem;
+}
+
+.slot .plate {
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: var(--text-m);
+}
+
+.slot__body {
+    display: flex;
+    flex: 1 1 8rem;
     flex-direction: column;
-    gap: var(--space-1);
-    min-height: 4rem;
+    min-width: 0;
 }
 
 .slot__recipe {
+    overflow: hidden;
+    color: var(--ink);
+    font-weight: 700;
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap; /* maquette : une ligne par repas ; nom complet dans title */
+}
+
+.slot__recipe:hover {
+    text-decoration: underline;
+}
+
+.slot__price {
+    color: var(--ink-soft);
+    font-size: var(--text-s);
     font-weight: 600;
 }
 
-.slot--empty {
-    border: 1.5px dashed var(--line-soft);
-    border-radius: var(--radius-s);
+/* Créneau vide : grand bouton en pointillés tomate (maquette). */
+.slot__add {
+    flex: 1;
+    min-height: 2.5rem;
+    border: 1.5px dashed var(--tomato-dark);
+    border-radius: var(--radius-round);
+    background: transparent;
+    color: var(--tomato-dark);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.slot__add:hover {
+    background: var(--butter-light);
+}
+
+.slot__change {
+    flex: none;
     padding: var(--space-1);
+    border: none;
+    border-radius: var(--radius-s);
+    background: transparent;
     color: var(--ink-soft);
+    font: inherit;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.slot__change:hover {
+    background: var(--butter-light);
+}
+
+/* Compteur en cases (maquette) plutôt qu'en pastille. */
+.slot .counter {
+    flex: none;
+    border-radius: var(--radius-s);
+    overflow: hidden;
+}
+
+.slot .counter button {
+    border-radius: 0;
+}
+
+.slot .counter output {
+    align-self: stretch;
+    display: grid;
+    place-items: center;
+    border-inline: var(--border);
 }
 
 /* ---------- Planning : calendrier du mois ---------- */
@@ -1397,6 +1509,140 @@ textarea:focus-visible {
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: var(--space-3);
+}
+
+/* ---------- Bouton icône sans cadre (× de la fenêtre de choix et des créneaux) ---------- */
+.icon-button {
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    border: none;
+    border-radius: var(--radius-s);
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: var(--text-l);
+    line-height: 1;
+    cursor: pointer;
+}
+
+.icon-button:hover {
+    background: var(--butter-light);
+}
+
+/* ---------- Fenêtre de choix de recette (pickRecipe, D10) ---------- */
+.picker {
+    width: min(42rem, calc(100% - 2 * var(--space-4)));
+    background: var(--paper);
+}
+
+/* Seule la liste défile : en-tête et « Annuler » restent visibles. */
+.picker form {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 2 * var(--space-6) - 2 * var(--space-5));
+}
+
+.picker__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3);
+}
+
+.picker__eyebrow {
+    margin: 0;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.picker h2 {
+    margin: 0;
+}
+
+.picker__intro {
+    margin: var(--space-2) 0 0;
+    padding-bottom: var(--space-3);
+    border-bottom: var(--border);
+    color: var(--ink-soft);
+    font-size: var(--text-s);
+}
+
+.picker__list {
+    flex: 1;
+    min-height: 0;
+    margin: 0 0 var(--space-4);
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.picker__option {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-1);
+    border-bottom: var(--border-soft);
+}
+
+.picker__option:hover {
+    background: var(--butter-light);
+}
+
+.picker__info {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Toute la ligne est cliquable : le bouton du nom s'étend dessus, et son focus entoure la ligne. */
+.picker__choose {
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-size: var(--text-m);
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+}
+
+.picker__choose::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+.picker__choose:focus-visible {
+    outline: none;
+}
+
+/* :focus-visible et non :focus-within : à l'ouverture à la souris, le focus posé sur la 1re recette
+   ne dessine pas de cadre ; au clavier, le navigateur l'affiche. */
+.picker__option:has(.picker__choose:focus-visible) {
+    outline: var(--focus);
+    outline-offset: -3px;
+}
+
+.picker__details {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+    color: var(--ink-soft);
+    font-size: var(--text-s);
+}
+
+.picker__price {
+    flex: none;
+    font-size: var(--text-m);
+}
+
+.picker__cancel {
+    width: 100%;
 }
 
 /* ---------- Messages ---------- */
