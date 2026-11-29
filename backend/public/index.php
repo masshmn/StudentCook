@@ -7,6 +7,7 @@ use StudentCook\Http\Controllers\ErrorController;
 use StudentCook\Http\Controllers\IngredientController;
 use StudentCook\Http\Controllers\PlanningController;
 use StudentCook\Http\Controllers\RecipeController;
+use StudentCook\Http\Controllers\ShoppingController;
 
 require dirname(__DIR__) . '/bootstrap.php';
 
@@ -28,6 +29,7 @@ const API_ROUTES = [
     ['GET', '/api/planning', PlanningController::class, 'index'],
     ['PUT', '/api/planning/{date}/{slot}', PlanningController::class, 'assign'],
     ['DELETE', '/api/planning/{date}/{slot}', PlanningController::class, 'destroy'],
+    ['GET', '/api/shopping', ShoppingController::class, 'index'],
 ];
 
 const JSON_BODY_METHODS = ['POST', 'PUT', 'PATCH'];
