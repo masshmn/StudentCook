@@ -22,6 +22,9 @@
 > **v2.5 (29/11/2026)** — justifié par la décision D14 (écran Courses) :
 > - Libellés du sélecteur : « Semaine » et « Mois » au lieu de « Cette semaine » et « Ce mois » (CN4, CN5, CN8, CP1).
 > - CN4 : la période affichée indique aussi le nombre de repas planifiés.
+>
+> **v2.6 (29/11/2026)** — justifié par la décision D15 (ticket de caisse, sous-total par rayon, « Tout décocher ») :
+> - CN5 : sous-totaux vérifiés, « Reste à payer » exact (plus « à 1 centime près »), étape « Tout décocher » ajoutée.
 
 ---
 
@@ -114,13 +117,17 @@
 1. Sur « Semaine », noter le total et le nombre d'ingrédients (N), puis cocher 3 ingrédients
 2. Rafraîchir la page
 3. Basculer sur « Mois »
+4. Revenir sur « Semaine » et cliquer sur « Tout décocher »
 
 **Résultat attendu** :
+- Chaque rayon affiche un sous-total égal à la somme des prix de ses lignes ; la somme des sous-totaux est égale au total (D15)
 - Avant de cocher : « Dans le panier » affiche 0 / N et « Reste à payer » est égal au total
-- Après avoir coché : « Dans le panier » affiche 3 / N et « Reste à payer » = total − coût des 3 ingrédients cochés (à 1 centime près, l'arrondi se faisant une seule fois sur la somme)
+- Après avoir coché : « Dans le panier » affiche 3 / N et « Reste à payer » = total − prix affichés des 3 ingrédients cochés, exactement (D15)
 - Les 3 ingrédients cochés le restent après rafraîchissement, ainsi que les deux compteurs
 - Les autres sont toujours décochés
 - Dans la liste du mois, aucune case n'est cochée (état indépendant par période) et « Reste à payer » y est égal au total
+- Après « Tout décocher » : toutes les cases de la semaine sont décochées, « Dans le panier » affiche 0 / N ; les cases des autres périodes ne changent pas
+- Sur un ordinateur portable, le ticket et « Tout décocher » restent visibles à droite pendant le défilement ; sur téléphone, ils sont sous la liste
 
 ---
 

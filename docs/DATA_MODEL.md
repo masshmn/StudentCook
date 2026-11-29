@@ -175,6 +175,9 @@ CREATE TABLE shopping_check (
 - Les cases sont indépendantes d'une période à l'autre (cocher dans « mois » ne coche pas « semaine »)
 - `period_start` est toujours calculé par le Service (lundi pour une semaine, 1er pour un mois), jamais pris tel quel du client
 - La clé primaire couvre déjà la recherche par période (pas d'index supplémentaire)
+- L'API dit `day` / `week` / `month` ; `ShoppingCheckRepository` les traduit en `jour` / `semaine` / `mois` (valeurs du `CHECK`), le schéma ne change pas
+- Routes (#16) : `PUT /api/shopping/checks/{id}?period=…` coche (`INSERT … ON CONFLICT … DO UPDATE SET is_checked = excluded.is_checked`), `DELETE /api/shopping/checks/{id}?period=…` décoche (même requête avec 0), `DELETE /api/shopping/checks?period=…` décoche toute la période, bouton « Tout décocher » (un seul `DELETE`, sans transaction). Ingrédient inconnu ou période absente / invalide : 422
+- `GET /api/shopping` renvoie `checked` sur chaque ligne, `aisle_totals` (sous-total par rayon, dans l'ordre des rayons ; `[]` si la liste est vide) et `remaining_cents` (« Reste à payer », D10) : somme des `cost_cents` des lignes non cochées (D15)
 
 ---
 
@@ -226,10 +229,10 @@ ORDER BY CASE aisle WHEN 'Fruits & Légumes' THEN 1 … WHEN 'Autres' THEN 6 END
 
 **Note** : la requête renvoie **une ligne par ingrédient et par repas**, sans `SUM` (`ShoppingRepository`). L'agrégation est faite par `ShoppingListService` (#15), car elle suit la règle D7 de la SPEC § 4 :
 - quantité exacte = Σ `quantity × meal_servings / recipe_servings`, gardée en **fraction d'entiers** (un `SUM` en SQL donnerait un réel : 3 × 200/3 g = 199,99… g) ;
-- quantité affichée = arrondi **supérieur** de cette somme ; coût d'une ligne calculé sur la somme exacte (formule de `RecipeCostService`) ; total arrondi **une seule fois**. Le total peut donc différer d'1 centime de la somme des lignes affichées.
+- quantité affichée = arrondi **supérieur** de cette somme ; coût d'une ligne calculé sur la somme exacte (formule de `RecipeCostService`) puis arrondi au centime **une seule fois** ; sous-totaux par rayon, total et reste à payer = **sommes des lignes arrondies**, comme un ticket de caisse (D15) : ce qui est affiché s'additionne toujours.
 - Rayons dans l'ordre de la SPEC (`IngredientRepository::AISLE_ORDER`), pas alphabétique ; noms re-triés en français à l'écran.
 - Le nombre de repas de la période (`meal_count`, D14) est un `SELECT COUNT(*) FROM meal_planning WHERE meal_date BETWEEN :start AND :end`, sur les mêmes bornes.
-- `:start` et `:end` sont calculés par le Service à partir de la date du jour (voir SPEC § 4 « Périodes ») ; `period_type` / `period_start` de `shopping_check` serviront aux cases à cocher (#16).
+- `:start` et `:end` sont calculés par le Service à partir de la date du jour (voir SPEC § 4 « Périodes »).
 
 ---
 
