@@ -147,7 +147,7 @@ CREATE INDEX idx_meal_planning_recipe ON meal_planning(recipe_id);
 **Règles** :
 - `CHECK(meal_date = date(meal_date))` refuse une date mal formée ou inexistante (ex : `2026-02-30`)
 - `UNIQUE` : un seul plat par créneau et par date
-- `servings` (D7) = portions de ce repas ; à l'insertion, le Service y met `recipes.servings` si le client n'envoie rien. Pas de `DEFAULT` SQL possible (il dépendrait d'une autre table). La liste de courses multiplie chaque quantité par `mp.servings / r.servings` (calcul exact, arrondi une seule fois par ingrédient, au supérieur)
+- `servings` (D7) = portions de ce repas ; si le client n'envoie rien, la requête d'écriture y met `recipes.servings` (`INSERT … SELECT … COALESCE(:servings, servings) FROM recipes … ON CONFLICT`, une seule requête : une recette supprimée entre-temps n'insère rien → 422). Pas de `DEFAULT` SQL possible (il dépendrait d'une autre table). La liste de courses multiplie chaque quantité par `mp.servings / r.servings` (calcul exact, arrondi une seule fois par ingrédient, au supérieur)
 - `ON DELETE RESTRICT` : impossible de supprimer une recette tant qu'elle a un repas. D11 : le Repository supprime les repas passés puis la recette, **dans une transaction** ; s'il reste un repas daté d'aujourd'hui ou plus tard, le RESTRICT fait échouer la suppression, traduite en 409
 - Les vues jour/semaine/mois font **la même requête** avec un intervalle `[debut, fin]` calculé par le Service
 - Le format ISO `YYYY-MM-DD` permet de comparer les dates comme des chaînes (`BETWEEN`)

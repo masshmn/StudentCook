@@ -133,12 +133,13 @@ Chaque repas planifié est rattaché à une **date** (AAAA-MM-JJ) et à un **cr�
 
 **Actions** (dans les trois vues) :
 - Assigner une recette à un créneau via la **fenêtre de choix** (D10, drag & drop prévu en V2)
+- Remplacer la recette d'un créneau rempli (« Changer », même fenêtre de choix, portions de la nouvelle recette — D13)
 - Retirer une recette d'un créneau
 - Régler le nombre de portions du repas (− / +, minimum 1) ; par défaut, celui de la recette (D7)
 - Voir le détail d'une recette depuis le planning
 
 **Fenêtre de choix de recette** (D10, partagée par le Planning et l'Accueil) :
-- S'ouvre depuis un créneau vide (« + Ajouter » / « + Choisir une recette ») ; son titre rappelle le créneau (ex : « Mardi 25 novembre · Soir »)
+- S'ouvre depuis un créneau vide (« + Ajouter » / « + Choisir une recette ») ou depuis « Changer » sur un créneau rempli (D13) ; son titre rappelle le créneau (ex : « Mardi 25 novembre · Soir »)
 - Liste toutes les recettes, **du moins cher au plus cher** par portion (même ordre que F2) ; pour chacune : nom, temps, coût par portion, badges régime
 - Choisir une recette l'assigne au créneau avec les portions de la recette (D7) et ferme la fenêtre
 - « Annuler », la croix ou la touche Échap ferment la fenêtre sans rien changer

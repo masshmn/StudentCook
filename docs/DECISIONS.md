@@ -94,3 +94,12 @@
 **Détails** : La date du jour vient de PHP (fuseau de `backend/bootstrap.php`), pas de `date('now')` de SQLite (UTC). Le schéma ne change pas : c'est le `ON DELETE RESTRICT` de `meal_planning` qui bloque (les repas passés sont supprimés juste avant, dans la même transaction), traduit en 409 par le Repository. La fiche reçoit les compteurs (`meals`) pour prévenir avant le clic.
 **Coût assumé** : La liste de courses de la semaine ou du mois courant perd les ingrédients des repas passés de la recette supprimée (courses normalement déjà faites). 1 cas de test de plus (CL5).
 **Écarté** : `ON DELETE SET NULL` (repas passés sans recette à gérer dans planning et courses) ; archivage de la recette (corbeille, hors périmètre) ; `CASCADE` sur tout le planning (viderait des créneaux à venir).
+
+## D13 — Planning : « Changer » une recette planifiée (29/11/2026)
+
+**Contexte** : D10 n'ouvre la fenêtre de choix que depuis un créneau vide, alors que l'issue #13 demande qu'une autre recette **remplace** la précédente (une recette par date × créneau). Sans action dédiée, il faut vider le créneau (×) puis en choisir une autre.
+**Choix** : Un créneau rempli propose « Changer », qui ouvre la même fenêtre de choix. La nouvelle recette remplace l'ancienne, avec **ses** portions (D7). Côté API, `PUT /api/planning/{date}/{slot}` ajoute ou remplace (upsert sur `UNIQUE(meal_date, meal_slot)`).
+**Raison** : Un seul geste au lieu de deux, sans nouvelle route ni nouvelle fenêtre ; le planning est l'endroit où l'on réorganise ses repas.
+**Ce qui ne change pas** : L'ajout depuis la fiche recette (D10, #37) **refuse** toujours un créneau pris (409, rien n'est écrasé) : depuis la fiche, l'utilisateur ne voit pas le planning et ne doit pas écraser un repas par mégarde. Il aura sa propre route.
+**Écarté** : Retirer puis ajouter (deux gestes, pas de remplacement) ; menu déroulant par créneau (remplacé par D10).
+
