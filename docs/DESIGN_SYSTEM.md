@@ -161,6 +161,8 @@ Toute la carte est cliquable : le lien du nom s'étend sur la ligne (`::after`),
 ### Détail d'une recette
 
 ```html
+<div class="recipe-detail">
+<div class="recipe-detail__main">
 <div class="recipe-hero">  <!-- bandeau beurre, l'assiette déborde en bas -->
   <div class="recipe-toolbar">
     <a class="button button--outline button--icon" href="#/recipes" aria-label="Retour aux recettes">←</a>
@@ -196,9 +198,16 @@ Toute la carte est cliquable : le lien du nom s'étend sur la ligne (`::after`),
   <div class="recipe-section__title"><h2>Étapes</h2></div>
   <ol class="steps"><li>…</li></ol>
 </section>
+</div>
+<aside class="box recipe-detail__panel" aria-label="Actions sur la recette">
+  <a class="button button--outline" href="#/recipes/1/edit">Modifier la recette</a>
+  <button type="button" class="button button--danger">Supprimer</button>
+  <p class="field__help">Une recette prévue aujourd'hui ou plus tard ne peut pas être supprimée.</p>
+</aside>
+</div>
 ```
 
-Une seule colonne. Le panneau d'actions de la maquette sera ajouté avec « Supprimer » (#11) et « Ajouter au planning » (#13, D10) : seul, il ne ferait que répéter « Modifier ». Les pièces s'affichent « × 4 » (`formatQuantity()`).
+`.recipe-detail` partage les règles de `.recipe-form` (conteneur et panneau collant, qui passe **sous** le contenu quand celui-ci aurait moins de 36rem). « Ajouter au planning » (#13, D10) viendra dans une 2e boîte au-dessus. « Supprimer » ouvre une fenêtre `.dialog` (`confirmDialog()` : `<dialog>` natif, focus sur « Annuler », Échap annule, focus rendu au bouton) dont le contenu (`body` : paragraphes, `.dialog__list`, `.dialog__warning` en gras, note discrète en `.field__help`) dépend de `meals` (D11) : repas à venir → « Suppression impossible », étapes numérotées et un seul bouton « Fermer » ; sinon liste de ce qui sera supprimé puis « Supprimer ». Espaces insécables avant « ? », « ; » et dans les guillemets. Un 409 tardif (autre onglet) s'affiche dans le panneau (`showErrors()`), une suppression réussie ramène au catalogue avec un `.notification--success` (`setNotice()` puis `showPendingNotice()`). Les pièces s'affichent « × 4 » (`formatQuantity()`).
 
 `.key-figures` : 3 cases sur une ligne, même sur téléphone ; pas de case « Par personne », déjà affiché en grand dans l'en-tête. À l'écran, on dit « personnes » (la donnée reste `servings`). Le coût d'une ligne est arrondi pour l'affichage seulement ; le total et le prix par personne partent de la somme exacte.
 
@@ -342,7 +351,7 @@ La couleur est définie une seule fois : tout élément `[data-aisle]` reçoit `
 </form>
 ```
 
-Les erreurs sont posées par `showFieldErrors()` (`.field-error` + `aria-invalid` + `aria-describedby`) et `showErrors()` (`.notification--error`, `role="alert"`).
+Chaque message a un bouton `×` (`.notification__close`). Un succès disparaît seul après 5 s ; une erreur reste jusqu'au `×` ou à l'action suivante (WCAG 2.2.1). Les erreurs sont posées par `showFieldErrors()` (`.field-error` + `aria-invalid` + `aria-describedby`) et `showErrors()` (`.notification--error`, `role="alert"`).
 
 **Formulaire de recette** (`recipeFormView.js`) :
 - `.screen-header` : bouton retour `←` (`button--icon`, avec `aria-label`) à côté du `h1`.
@@ -358,7 +367,10 @@ Les erreurs sont posées par `showFieldErrors()` (`.field-error` + `aria-invalid
 ### Notifications et état vide
 
 ```html
-<div class="notification notification--success" role="status">Recette enregistrée.</div>
+<div class="notification notification--success" role="status">
+  <p>Recette enregistrée.</p>
+  <button type="button" class="notification__close" aria-label="Fermer le message">×</button>
+</div>
 
 <div class="empty-state">
   <p>Aucun repas planifié sur cette période. Ajoutez des recettes à votre planning pour générer votre liste de courses.</p>

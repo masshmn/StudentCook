@@ -1,5 +1,5 @@
 import { ApiError, get } from '../api.js';
-import { clear, clearErrors, el, formatEuros, showErrors } from '../dom.js';
+import { clear, clearErrors, el, formatEuros, showErrors, showPendingNotice } from '../dom.js';
 import { DIETS, dietDots, plate, recipeSummary } from '../recipe.js';
 
 // Bornes des curseurs : couvrent le seed (1,15 € à 4,13 €, 15 à 60 min). La position après `max` vaut « Tous »,
@@ -188,6 +188,7 @@ export async function render(container) {
         panel,
         results,
     );
+    showPendingNotice(container);
 
     await update();
 }
