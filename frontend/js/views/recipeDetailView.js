@@ -1,8 +1,8 @@
 import { get, ApiError } from '../api.js';
 import { el, formatEuros } from '../dom.js';
-import { dietBadges, formatQuantity, formatServings, backButton } from '../recipe.js';
+import { dietDots, formatQuantity, formatServings, backButton, plate, recipeNotFound } from '../recipe.js';
 
-/** Une case du bandeau « Temps · Portions · Par portion · Total ». */
+/** Une case du bandeau « Temps · Personnes · Total » (le prix par personne est déjà en grand au-dessus). */
 const keyFigure = (label, value) => el('div', {}, el('dt', {}, label), el('dd', {}, value));
 
 function ingredientRow(ingredient) {
@@ -25,34 +25,35 @@ export async function render(container, params) {
     try {
         recipe = await get(`/recipes/${params.id}`);
     } catch (error) {
-        // Id inexistant : un seul message (le titre), avec le moyen de revenir.
         if (error instanceof ApiError && error.status === 404) {
-            container.append(
-                el('h1', {}, 'Recette introuvable'),
-                el('a', { class: 'button', href: '#/recipes' }, 'Retour aux recettes'),
-            );
+            container.append(...recipeNotFound());
             return;
         }
         throw error; // autres erreurs : affichées par le routeur
     }
 
-    const badges = dietBadges(recipe);
     const perServing = formatEuros(recipe.cost_per_serving_cents);
-
-    container.append(
-        backButton(),
+    // Une seule colonne. Le panneau d'actions de la maquette reviendra avec « Supprimer » (#11)
+    // et « Ajouter au planning » (#13) : seul, il ne ferait que répéter « Modifier ».
+    const content = [
+        // Bandeau beurre avec l'assiette (D8 assoupli) ; retour à gauche, « Modifier » à droite.
+        el('div', { class: 'recipe-hero' },
+            el('div', { class: 'recipe-toolbar' },
+                backButton(),
+                el('a', { class: 'button button--outline', href: `#/recipes/${recipe.id}/edit` }, 'Modifier'),
+            ),
+            plate(recipe.name, 'plate--large'),
+        ),
         el('header', { class: 'recipe-header' },
             el('div', {},
-                // Pas de bloc vide (et donc pas d'espace) si la recette n'a aucun régime.
-                badges.length > 0 && el('div', { class: 'badge-list' }, badges),
+                dietDots(recipe),
                 el('h1', {}, recipe.name),
             ),
-            el('p', { class: 'recipe-header__price' }, perServing, el('small', {}, 'la portion')),
+            el('p', { class: 'recipe-header__price' }, perServing, el('small', {}, 'par personne')),
         ),
         el('dl', { class: 'key-figures' },
             keyFigure('Temps', `${recipe.prep_time} min`),
-            keyFigure('Portions', String(recipe.servings)),
-            keyFigure('Par portion', perServing),
+            keyFigure('Personnes', String(recipe.servings)),
             keyFigure('Total', formatEuros(recipe.total_cost_cents)),
         ),
         el('section', { class: 'recipe-section' },
@@ -66,5 +67,7 @@ export async function render(container, params) {
             el('div', { class: 'recipe-section__title' }, el('h2', {}, 'Étapes')),
             el('ol', { class: 'steps' }, recipe.steps.map((step) => el('li', {}, step.description))),
         ),
-    );
+    ];
+
+    container.append(...content);
 }
