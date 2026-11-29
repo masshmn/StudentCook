@@ -58,7 +58,7 @@
 
 **Choix** : Charte « cahier d'étudiant » (papier `#F6F3EC`, encre `#171512`, tomate `#E8452C`, beurre `#FFD45C`, traits 1,5 px, ombre décalée) en CSS natif : `tokens.css` (variables), `components.css`, `style.css`. Documentation : `docs/DESIGN_SYSTEM.md`.
 **Raison** : Identité visuelle cohérente sur les 4 écrans, sans dépendance ni build ; une seule source de vérité pour les couleurs.
-**Polices** : système par défaut ; Bricolage Grotesque et DM Sans (OFL) prévues en fichiers locaux, jamais via Google Fonts (pas d'appel réseau externe).
+**Polices** : Bricolage Grotesque et DM Sans (OFL) en fichiers locaux dans `frontend/fonts/` (ajoutées le 29/11/2026, #26 T7), jamais via Google Fonts (pas d'appel réseau externe).
 **Écarté** : Framework CSS (Tailwind, Bootstrap), préprocesseur (Sass), polices en ligne.
 **Mise à jour (29/11/2026, #10)** : le beurre est aussi autorisé pour le **bandeau de la fiche recette** (assiette avec l'initiale), comme la maquette, alors qu'il était réservé aux prix et au jour courant. Les régimes s'affichent en **points de couleur suivis du libellé** (« • Végé • Sans gluten ») sur la fiche et le catalogue ; les puces pastel restent pour les filtres (F2). Les assiettes gardent l'initiale du nom : la base n'a ni image ni couleur par recette.
 
