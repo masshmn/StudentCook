@@ -404,6 +404,8 @@ La structure `header.site-header > nav > ul.menu` est la même dans les deux cas
 
 **Icônes du menu** : SVG écrits directement dans `index.html` (`.menu__icon`, `aria-hidden="true"`), trait en `currentColor` (elles suivent l'état actif). Le texte (`.menu__label`) est **toujours visible** : à droite de l'icône sur ordinateur, en dessous sur mobile. Aucune bibliothèque d'icônes.
 
+**Favicon** : assiette avec l'initiale « s » (comme l'assiette de la fiche recette) : fond beurre, assiette blanche avec contour et ombre décalée en encre, « s » tomate. SVG intégré dans la balise `<link rel="icon">` de `index.html` (URI `data:`, autorisée par la CSP ; le serveur ne sert pas les `.svg`). **Seule exception à la règle des couleurs** : un favicon est un document à part et ne lit pas les variables, ses couleurs sont donc recopiées de `tokens.css` (`--butter`, `--ink`, `--card`, `--tomato`). Les mettre à jour si ces variables changent.
+
 ## 6. À ne pas faire
 
 - Coder une couleur, une taille ou un espacement en dur hors de `tokens.css`.

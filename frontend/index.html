@@ -4,8 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Student Cook</title>
-    <!-- Icône vide : évite une requête /favicon.ico en 404 dans la console -->
-    <link rel="icon" href="data:,">
+    <!-- Assiette avec l'initiale « s » en SVG intégré : le serveur ne sert pas les .svg et la CSP autorise data:.
+         Couleurs recopiées de tokens.css (beurre, encre, carte, tomate) : un favicon ne lit pas les variables CSS. -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23FFD45C'/><circle cx='17' cy='17' r='12' fill='%23171512'/><circle cx='15.5' cy='15.5' r='12' fill='%23FFFFFF' stroke='%23171512' stroke-width='2'/><circle cx='15.5' cy='15.5' r='8' fill='none' stroke='%23171512' stroke-opacity='.3'/><path d='M19 11.5C17.5 10 12 10 12 13S19.5 15 19.5 18.5 13.5 21.5 11.8 19.8' fill='none' stroke='%23E8452C' stroke-width='2.6' stroke-linecap='round'/></svg>">
     <!-- Ordre imposé : tokens, puis composants, puis mise en page. -->
     <link rel="stylesheet" href="css/tokens.css">
     <link rel="stylesheet" href="css/components.css">
