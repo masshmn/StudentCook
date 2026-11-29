@@ -961,7 +961,7 @@ button.badge[aria-pressed="true"]::before {
 /* ---------- Liste de courses ---------- */
 /*
  * Couleur d'un rayon : posée une seule fois sur tout élément [data-aisle] et héritée
- * (liseré .aisle, pastille .aisle-dot). Valeurs fixées par le CHECK de la table ingredients.
+ * (pastille .aisle-dot). Valeurs fixées par le CHECK de la table ingredients.
  */
 [data-aisle="Fruits & Légumes"] { --aisle-color: var(--aisle-produce); }
 [data-aisle="Épicerie"] { --aisle-color: var(--aisle-grocery); }
@@ -971,12 +971,16 @@ button.badge[aria-pressed="true"]::before {
 
 .aisle {
     margin-bottom: var(--space-5);
-    padding-left: var(--space-3);
-    border-left: 6px solid var(--aisle-color, var(--aisle-other));
 }
 
+/* En-tête de rayon (maquette V1) : pastille de couleur puis nom, sur un trait noir épais. */
 .aisle__title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
     margin: 0 0 var(--space-2);
+    padding-bottom: var(--space-2);
+    border-bottom: 3px solid var(--line);
     font-family: var(--font-heading);
     font-size: var(--text-l);
 }
@@ -995,6 +999,7 @@ button.badge[aria-pressed="true"]::before {
     border-bottom: var(--border-soft);
 }
 
+/* Ligne de la liste de courses : case, nom et quantité dans le label (#16). */
 .item label {
     display: flex;
     flex: 1;
@@ -1011,20 +1016,57 @@ button.badge[aria-pressed="true"]::before {
     cursor: pointer;
 }
 
+/* Poussée à droite, contre le prix : les quantités forment une colonne qui se lit d'un coup d'œil (maquette). */
 .item__quantity {
+    margin-left: auto;
     color: var(--ink-soft);
     font-family: var(--font-numbers);
     font-size: var(--text-s);
 }
 
 .item__cost {
+    /* Largeur fixe, prix calés à droite : la colonne des quantités ne bouge pas quand un prix passe 10 €. */
+    min-width: 4.5rem;
     font-family: var(--font-numbers);
     font-weight: 700;
+    text-align: right;
 }
 
 .item:has(input:checked) .item__name {
     text-decoration: line-through;
     color: var(--ink-soft);
+}
+
+/* Sous-total du rayon (D15), calé à droite comme les prix des lignes. */
+.aisle__total {
+    margin-left: auto;
+    font-family: var(--font-numbers);
+    font-size: var(--text-m);
+}
+
+/* « Tout décocher » dans la carte du ticket (maquette) : pleine largeur, et police du texte
+   plutôt que celle des chiffres, héritée du .ticket par le font: inherit de .button. */
+.shopping-summary__reset {
+    width: 100%;
+    margin-top: var(--space-4);
+    font-family: var(--font-body);
+}
+
+/* Note sous « Tout décocher » : même raison, la police du ticket est celle des chiffres. */
+.shopping-summary__note {
+    margin: var(--space-3) 0 0;
+    font-family: var(--font-body);
+}
+
+/* Les rayons prennent toute la place laissée par la colonne du ticket (.shopping-summary). */
+.shopping-layout__main {
+    flex: 999 1 36rem;
+    min-width: 0;
+}
+
+/* Sélecteur « Aujourd'hui | Semaine | Mois » au-dessus des rayons. */
+.shopping-period {
+    margin-bottom: var(--space-5);
 }
 
 /* ---------- Carte de rayon (référentiel d'ingrédients) ---------- */
@@ -1232,9 +1274,11 @@ textarea:focus-visible {
 }
 
 /* Sans @media : le panneau passe sous le contenu quand il reste moins de 36rem pour celui-ci
-   (téléphone et iPad, jusqu'à ~1150 px) ; à côté sur un portable. Même mise en page pour la fiche. */
+   (téléphone et iPad, jusqu'à ~1150 px) ; à côté sur un portable. Même mise en page pour la fiche
+   et pour la liste de courses (D15). */
 .recipe-form,
-.recipe-detail {
+.recipe-detail,
+.shopping-layout {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
@@ -1287,7 +1331,8 @@ textarea:focus-visible {
 }
 
 .recipe-form__panel,
-.recipe-detail__panel {
+.recipe-detail__panel,
+.shopping-summary {
     flex: 1 1 16rem;
     position: sticky;
     top: var(--space-4);
@@ -1447,7 +1492,8 @@ textarea:focus-visible {
     }
 
     .recipe-form__panel,
-    .recipe-detail__panel {
+    .recipe-detail__panel,
+    .shopping-summary {
         position: static;
     }
 

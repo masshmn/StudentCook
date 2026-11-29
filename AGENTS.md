@@ -264,7 +264,7 @@ Aucun linter ni test automatisé n'est installé (zéro dépendance). Le minimum
   - 422 : validation échouée
   - 404 : ressource introuvable
   - 409 : doublon ou suppression refusée (RESTRICT)
-- Montants en **centimes entiers**, arrondis **une seule fois**, au résultat final.
+- Montants en **centimes entiers**, arrondis **une seule fois**, au résultat final. Exception, la liste de courses (D15) : chaque ligne est arrondie une fois, puis sous-totaux, total et reste à payer sont des sommes de lignes arrondies (ticket de caisse).
 
 ### Sécurité
 - Front : `textContent` uniquement, **jamais `innerHTML`** avec une donnée saisie (XSS).

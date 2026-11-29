@@ -41,4 +41,18 @@ final class PeriodService
 
         return ['start' => $days[0], 'end' => $days[self::DAYS_IN_WEEK - 1], 'days' => $days];
     }
+
+    /**
+     * Mois du 1er au dernier jour contenant $date. « t » donne le nombre de jours du mois
+     * (28, 29, 30 ou 31, années bissextiles comprises) : la borne de fin n'est jamais supposée (CP1).
+     *
+     * @param string $date AAAA-MM-JJ déjà validée
+     * @return array{start: string, end: string} bornes incluses
+     */
+    public function month(string $date): array
+    {
+        $day = DateTimeImmutable::createFromFormat('!' . self::DATE_FORMAT, $date);
+
+        return ['start' => $day->format('Y-m-01'), 'end' => $day->format('Y-m-t')];
+    }
 }
