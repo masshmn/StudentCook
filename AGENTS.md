@@ -7,12 +7,13 @@ Référence fonctionnelle : `docs/SPEC.md`. N'implémente rien qui n'y figure pa
 
 **Objectif** : Aider un étudiant à planifier ses repas à petit prix.
 
-**Version minimale (4 fonctionnalités) :**
+**Version minimale (6 fonctionnalités, F0 à F5) :**
 0. Référentiel d'ingrédients en lecture seule (sélectionnés dans une liste, jamais créés)
 1. Catalogue de recettes (CRUD complet)
 2. Filtres et suggestions (régime : végétarien, végan, sans gluten, halal ; budget par portion ; temps) — règle déterministe
 3. Planning daté (midi/soir) avec vues jour, semaine et mois
-4. Liste de courses du jour, de la semaine ou du mois courant (quantités agrégées, par rayon, coût, cases à cocher)
+4. Liste de courses du jour, de la semaine ou du mois courant (quantités agrégées, par rayon, coût, cases à cocher, reste à payer)
+5. Accueil : repas du jour, semaine (créneaux remplis, total des courses), créneaux libres, recettes les moins chères (D10)
 
 **Hors périmètre** : photo du frigo, Too Good To Go, comptes utilisateurs, prix en temps réel, nutrition, déploiement en ligne, conversion d'unités, création/modification/suppression d'ingrédients.
 
@@ -32,7 +33,7 @@ Référence fonctionnelle : `docs/SPEC.md`. N'implémente rien qui n'y figure pa
 **Alternatives refusées** : FastAPI (Python), Laravel, Symfony → dépendances lourdes, complexité inutile.
 
 ### Frontend : JS natif
-**Pourquoi** : Pas de build, manipulation DOM simple suffit pour 4 écrans.
+**Pourquoi** : Pas de build, manipulation DOM simple suffit pour 5 écrans.
 **Alternatives refusées** : React, Vue, Alpine.js → build + dépendances npm.
 
 ### Base de données : SQLite
@@ -51,7 +52,7 @@ Référence fonctionnelle : `docs/SPEC.md`. N'implémente rien qui n'y figure pa
 - **Ingrédients** : Référentiel fixe fourni par le seed, écran de consultation (F0) ; le formulaire de recette les propose dans une liste déroulante. Aucune route d'écriture.
 - **Liste de courses** : Calculée à la volée depuis le planning sur la période courante (jour, semaine ou mois), pas stockée ; seules les cases à cocher sont persistées, par période.
 - **Montants** : En centimes (INTEGER), conversion en euros uniquement pour l'affichage.
-- **Planning** : Une date par repas (table `meal_planning`) ; vues jour/semaine/mois avec navigation ◀ ▶ et « Aujourd'hui ». Pas de copier/coller (hors périmètre).
+- **Planning** : Une date par repas (table `meal_planning`) ; vues jour/semaine/mois avec navigation ◀ ▶ et « Aujourd'hui ». Recette choisie dans une fenêtre (`<dialog>`, D10, remplace le menu déroulant de D4), aussi depuis l'Accueil ; ajout possible depuis la fiche recette (créneau pris → 409). Pas de copier/coller (hors périmètre).
 - **Halal** : Drapeau déclaratif sur la recette, comme les autres régimes.
 
 **⚠️ NE PROPOSE JAMAIS** : Export PDF, import Open Prices, PWA, multi-utilisateurs, calcul nutritionnel (voir `humain/DEPASSEMENT.md` pour la liste complète, mais **interdit de les implémenter**).

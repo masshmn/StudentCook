@@ -361,6 +361,6 @@ La structure `header.site-header > nav > ul.menu` est la même dans les deux cas
 - Utiliser `innerHTML` pour construire un composant.
 - Ajouter un second point de rupture.
 
-## 7. Point à trancher
+## 7. Point tranché
 
-**Sélecteur de recette du planning.** La décision D4 prévoit un **menu déroulant natif** par créneau ; le prototype montre un sélecteur plus riche (recherche, vignettes). Pour le MVP, on **stylise le `<select>` natif**, conformément à D4. Le sélecteur riche est noté comme amélioration possible, non implémentée.
+**Sélecteur de recette du planning.** Tranché par D10 (29/11/2026) : la **fenêtre de choix** de la maquette remplace le menu déroulant de D4, dans le Planning et sur l'Accueil. `<dialog>` natif (focus dans la fenêtre, Échap, retour du focus) ; chaque recette est un bouton avec nom, temps, coût par portion et badges régime. Recherche et compteur de répétitions : reportés (`humain/DEPASSEMENT.md`, piste 10).

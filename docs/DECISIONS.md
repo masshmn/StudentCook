@@ -22,7 +22,9 @@
 **Raison** : Une seule requête par intervalle `[debut, fin]` sert toutes les vues.
 **Écarté** : Garder `week_start_date + day_of_week` (vue mois impossible sans calculs croisés).
 
-## D4 — Interface du planning : menu déroulant (15/11/2026)
+## D4 — Interface du planning : menu déroulant (15/11/2026) — remplacée par D10
+
+> Remplacée le 29/11/2026 par D10 : fenêtre de choix de recette. Le drag & drop reste reporté en V2.
 
 **Choix** : Un menu déroulant par créneau, dans les trois vues.
 **Raison** : Simple en JS natif, utilisable au clavier et sur mobile, tient dans les cases de la vue Mois.
@@ -65,3 +67,18 @@
 **Raison** : Convention courante en France ; retirer ces drapeaux viderait une grande partie du filtre végétarien du seed (recettes 1, 4, 10, 16, 22) et casserait les pré-requis de CN2.
 **Limite assumée** : Le parmigiano et beaucoup d'emmentals sont faits avec de la présure animale ; un végétarien ou un mangeur halal strict doit vérifier l'étiquette. Vérification automatique ou certification : hors périmètre (SPEC, section 3).
 **Écarté** : Retirer les drapeaux des recettes au fromage ; ajouter des ingrédients « fromage végétarien » (création d'ingrédient hors périmètre, D1).
+
+## D10 — Écarts avec la maquette V1 (29/11/2026)
+
+**Contexte** : La maquette V1 « Cahier » (D8) montre des écrans et des éléments absents de la SPEC v2.1. Chacun est tranché ici avant de coder F3 et F4 (issue #26, lot B).
+
+**Acceptés dans le MVP** (SPEC v2.2, cas de test v2.3) :
+- **Accueil (F5)**, page de démarrage : blocs « Aujourd'hui », « Ma semaine », « Créneaux libres » (d'aujourd'hui à dimanche) et « Les moins chères » (5 recettes). Le montant de « Ma semaine » est **le total de la liste de courses de la semaine** (calcul F4 réutilisé) : un seul chiffre, celui que l'étudiant paiera, sans 2e règle de calcul.
+- **Fenêtre de choix de recette**, partout (Planning et Accueil), **à la place du menu déroulant de D4** : un seul composant pour tous les créneaux. Elle affiche nom, temps, coût par portion et badges régime, du moins cher au plus cher. `<dialog>` natif : focus dans la fenêtre, Échap pour fermer, retour du focus.
+- **Ajouter au planning depuis la fiche recette** : date (par défaut aujourd'hui), créneau, portions (par défaut celles de la recette, D7). Créneau déjà occupé → **refus en 409**, rien n'est écrasé (même logique que D6).
+- **Liste de courses** : « Dans le panier » (cochés / total) et « Reste à payer » (arrondi une seule fois sur la somme exacte des lignes non cochées, comme le total).
+
+**Raison** : L'Accueil et l'ajout depuis la fiche raccourcissent le parcours principal (« qu'est-ce que je mange, combien je paie ») sans nouvelle donnée : ils réutilisent F2, F3 et F4. La fenêtre remplace le menu pour avoir le même geste partout ; les deux compteurs de courses se calculent à partir de données déjà présentes.
+**Coût assumé** : 1 écran, 1 composant de fenêtre et 1 route d'ajout de plus ; 3 cas de test de plus (CN8, CN9, CL4). La fenêtre demande plus de soin d'accessibilité que le `<select>` natif.
+**Écarté (reporté dans `humain/DEPASSEMENT.md`)** : compteur de répétitions et recherche dans la fenêtre (piste 10), colonne « Recettes » des ingrédients (piste 11).
+**Déjà tranché ailleurs** : polices de la maquette chargées par Google Fonts → interdit par D8, fichiers locaux à ajouter (#26, T7).

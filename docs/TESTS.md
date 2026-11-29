@@ -1,6 +1,6 @@
 # Cas de test — Student Cook
 
-> 11 cas à vérifier manuellement avant la soutenance : 7 normaux, 3 limites, 1 piège.
+> 14 cas à vérifier manuellement avant la soutenance : 9 normaux, 4 limites, 1 piège.
 > **Ces cas sont figés avant de coder. Toute modification doit être justifiée et versionnée.**
 >
 > **v2.1 (15/11/2026)** — alignement sur SPEC v2.1 :
@@ -9,10 +9,15 @@
 > - CN1 : ingrédients choisis dans une liste. CN2 : ajout du filtre halal. CN4 : listes jour/semaine/mois. CN6 : vues jour/mois.
 >
 > **v2.2 (26/11/2026)** — ajout de CN7 (portions par repas), justifié par la décision D7.
+>
+> **v2.3 (29/11/2026)** — alignement sur SPEC v2.2, justifié par la décision D10 (écarts avec la maquette V1) :
+> - CN3 : choix dans la fenêtre de choix (plus de menu déroulant) et vérification au clavier.
+> - CN5 : vérification de « Dans le panier » et « Reste à payer ».
+> - Ajout de CN8 (Accueil, F5), CN9 (ajout au planning depuis la fiche) et CL4 (créneau déjà pris).
 
 ---
 
-## Cas normaux (7)
+## Cas normaux (9)
 
 ### CN1 — Créer une recette complète et la voir dans le catalogue
 
@@ -61,12 +66,14 @@
 
 **Actions** :
 1. Aller sur l'écran Planning
-2. Sélectionner « Lundi Midi »
-3. Choisir une recette dans la liste
-4. Valider
+2. Sur « Lundi Midi », cliquer sur « + Ajouter » : la fenêtre de choix s'ouvre
+3. Appuyer sur Échap, puis rouvrir la fenêtre **au clavier** (Tab jusqu'au bouton, Entrée)
+4. Choisir une recette dans la fenêtre
 
 **Résultat attendu** :
-- La recette apparaît dans la case « Lundi Midi »
+- Étape 2 : le titre de la fenêtre rappelle le créneau ; les recettes sont triées du moins cher au plus cher, avec temps, coût par portion et badges régime
+- Étape 3 : Échap ferme la fenêtre sans rien changer et le focus revient sur « + Ajouter » ; une fois rouverte, Tab reste dans la fenêtre
+- La recette apparaît dans la case « Lundi Midi », avec les portions de la recette
 - Un rafraîchissement de page conserve le planning
 - Le nom de la recette est cliquable et ouvre le détail
 
@@ -96,14 +103,16 @@
 **Pré-requis** : Liste de courses générée (CN4).
 
 **Actions** :
-1. Sur « Cette semaine », cocher 3 ingrédients
+1. Sur « Cette semaine », noter le total et le nombre d'ingrédients (N), puis cocher 3 ingrédients
 2. Rafraîchir la page
 3. Basculer sur « Ce mois »
 
 **Résultat attendu** :
-- Les 3 ingrédients cochés le restent après rafraîchissement
+- Avant de cocher : « Dans le panier » affiche 0 / N et « Reste à payer » est égal au total
+- Après avoir coché : « Dans le panier » affiche 3 / N et « Reste à payer » = total − coût des 3 ingrédients cochés (à 1 centime près, l'arrondi se faisant une seule fois sur la somme)
+- Les 3 ingrédients cochés le restent après rafraîchissement, ainsi que les deux compteurs
 - Les autres sont toujours décochés
-- Dans la liste du mois, aucune case n'est cochée (état indépendant par période)
+- Dans la liste du mois, aucune case n'est cochée (état indépendant par période) et « Reste à payer » y est égal au total
 
 ---
 
@@ -145,7 +154,43 @@
 
 ---
 
-## Cas limites (3)
+### CN8 — Accueil : repas du jour, semaine et créneaux libres (F5)
+
+**Pré-requis** : Base réinitialisée (planning vide). Recettes du seed « Pâtes au pesto » et « Salade de pâtes ».
+
+**Actions** :
+1. Ouvrir http://localhost:8000 (adresse vide)
+2. Dans « Aujourd'hui », sur le Midi, cliquer sur « + Choisir une recette » et choisir « Pâtes au pesto »
+3. Dans « Créneaux libres », cliquer sur « + » d'un autre jour de la semaine et choisir « Salade de pâtes »
+4. Ouvrir l'écran Courses (« Cette semaine »), puis revenir à l'Accueil par le logo
+
+**Résultat attendu** :
+- Étape 1 : l'Accueil s'affiche ; « Ma semaine » indique 0 / 14 et un message au lieu d'un total ; « Créneaux libres » liste les créneaux d'aujourd'hui à dimanche, sans les jours passés ; « Les moins chères » montre 5 recettes par coût croissant
+- Étape 2 : « Pâtes au pesto » apparaît au Midi d'aujourd'hui (nom cliquable vers la fiche) et le créneau disparaît des « Créneaux libres »
+- Étape 3 : « Ma semaine » indique 2 / 14
+- Étape 4 : le total de « Ma semaine » est **exactement** celui de l'écran Courses de la semaine
+
+---
+
+### CN9 — Ajouter au planning depuis la fiche recette
+
+**Pré-requis** : Base réinitialisée (planning vide). Recette du seed « Salade de pâtes » (2 portions, 150g pâtes).
+
+**Actions** :
+1. Ouvrir la fiche de « Salade de pâtes »
+2. Dans « Ajouter au planning » : laisser la date du jour, choisir « Soir », passer les portions à 1 avec −
+3. Valider
+4. Aller sur le Planning (vue Jour), puis sur la Liste de courses « Aujourd'hui »
+
+**Résultat attendu** :
+- Étape 2 : la date est pré-remplie avec aujourd'hui et les portions avec 2 (celles de la recette) ; à 1, le bouton − devient inactif
+- Étape 3 : un message confirme la date et le créneau
+- Étape 4 : « Salade de pâtes » est au Soir d'aujourd'hui avec 1 portion ; la liste compte 75g de pâtes (D7)
+- La fiche affiche toujours 2 portions et 150g de pâtes
+
+---
+
+## Cas limites (4)
 
 ### CL1 — Envoyer à l'API un ingrédient hors référentiel
 
@@ -192,6 +237,24 @@
 
 ---
 
+### CL4 — Ajouter depuis la fiche sur un créneau déjà pris
+
+**Pré-requis** : Base réinitialisée. « Pâtes au pesto » planifiée aujourd'hui au Midi (via le Planning).
+
+**Actions** :
+1. Ouvrir la fiche de « Salade de pâtes »
+2. Dans « Ajouter au planning », choisir aujourd'hui et « Midi », puis valider
+3. Via `curl` (avec `-H 'Content-Type: application/json'`), envoyer le même ajout avec une date invalide (`2026-02-30`), puis un créneau `Matin`
+
+**Résultat attendu** :
+- Étape 2 : code HTTP 409, message « Ce créneau est déjà pris par « Pâtes au pesto ». Retirez-la d'abord dans le planning. »
+- Le Midi d'aujourd'hui contient toujours « Pâtes au pesto » (rien n'est écrasé)
+- Étape 3 : code 422 dans les deux cas, message en français, rien n'est écrit en base
+
+**Justification** : la contrainte `UNIQUE (meal_date, meal_slot)` doit se traduire par un message clair, jamais par une 500 ni par un remplacement silencieux.
+
+---
+
 ## Cas piège (1)
 
 ### CP1 — Liste du mois courant et frontière de mois
@@ -214,7 +277,7 @@
 ## Checklist de vérification finale
 
 Avant la soutenance, vérifier que :
-- [ ] Les 11 cas passent sur une base réinitialisée (`php database/init.php --reset`)
+- [ ] Les 14 cas passent sur une base réinitialisée (`php database/init.php --reset`)
 - [ ] Tous les messages d'erreur sont en français
 - [ ] Les montants sont affichés en euros avec 2 décimales
 - [ ] Les codes HTTP sont corrects (422, 404, 409)
