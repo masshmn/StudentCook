@@ -118,3 +118,13 @@
 **Raison** : Un seul geste au lieu de deux, sans nouvelle route ni nouvelle fenêtre ; le planning est l'endroit où l'on réorganise ses repas.
 **Ce qui ne change pas** : L'ajout depuis la fiche recette (D10, #37) **refuse** toujours un créneau pris (409, rien n'est écrasé) : depuis la fiche, l'utilisateur ne voit pas le planning et ne doit pas écraser un repas par mégarde. Il aura sa propre route.
 **Écarté** : Retirer puis ajouter (deux gestes, pas de remplacement) ; menu déroulant par créneau (remplacé par D10).
+
+## D14 — Écran Courses : nombre de repas et libellés courts (29/11/2026)
+
+**Contexte** : La maquette V1 affiche, sous le titre « Courses », la période suivie du nombre de repas (« Du 23 au 29 novembre · 9 repas ») et un sélecteur « Aujourd'hui | Semaine | Mois ». La SPEC v2.2 ne prévoit pas ce compteur et écrit « Cette semaine » / « Ce mois » (relu lors de la revue de #15).
+**Choix** :
+- Le sous-titre affiche le **nombre de repas planifiés sur la période** (« · 9 repas », « repas » invariable). L'API le renvoie (`meal_count` de `GET /api/shopping`), compté par `ShoppingRepository` sur les mêmes bornes que la liste.
+- Le sélecteur devient « Aujourd'hui | Semaine | Mois » ; « Semaine » reste le choix par défaut.
+**Raison** : Le compteur explique d'où vient la liste (« 9 repas → ces quantités ») sans nouvelle donnée ni nouvelle règle : un `COUNT` sur le planning déjà lu. Les libellés courts tiennent sur une ligne sur mobile ; le titre « Courses » et les dates du sous-titre disent déjà qu'il s'agit de la période courante.
+**Coût assumé** : 1 requête et 1 champ d'API de plus ; SPEC (v2.3) et cas de test (v2.5) mis à jour pour les libellés.
+**Écarté** : Sous-total par rayon (chaque sous-total arrondi séparément : leur somme peut différer d'un centime du total, qui est aussi celui de l'Accueil, D10) ; compter les repas côté front (il ne reçoit que les ingrédients agrégés).
