@@ -30,6 +30,9 @@ const API_ROUTES = [
     ['PUT', '/api/planning/{date}/{slot}', PlanningController::class, 'assign'],
     ['DELETE', '/api/planning/{date}/{slot}', PlanningController::class, 'destroy'],
     ['GET', '/api/shopping', ShoppingController::class, 'index'],
+    ['PUT', '/api/shopping/checks/{id}', ShoppingController::class, 'check'],
+    ['DELETE', '/api/shopping/checks/{id}', ShoppingController::class, 'uncheck'],
+    ['DELETE', '/api/shopping/checks', ShoppingController::class, 'reset'],
 ];
 
 const JSON_BODY_METHODS = ['POST', 'PUT', 'PATCH'];

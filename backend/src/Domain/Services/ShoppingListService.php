@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace StudentCook\Domain\Services;
 
+use StudentCook\Domain\Exceptions\ValidationException;
+use StudentCook\Domain\Repositories\IngredientRepository;
+use StudentCook\Domain\Repositories\ShoppingCheckRepository;
 use StudentCook\Domain\Repositories\ShoppingRepository;
 
 /**
@@ -12,16 +15,21 @@ use StudentCook\Domain\Repositories\ShoppingRepository;
  * - quantité d'un repas = quantité recette × portions du repas / portions de la recette (exacte) ;
  * - quantité affichée = arrondi SUPÉRIEUR de la somme exacte, par ingrédient ;
  * - coût d'une ligne calculé sur la somme exacte ; total arrondi une seule fois.
+ * Cases à cocher (#16) : persistées par période ; « Reste à payer » suit la même règle que le total (D10).
  */
 final class ShoppingListService
 {
     private ShoppingRepository $shopping;
+    private ShoppingCheckRepository $checks;
+    private IngredientRepository $ingredients;
     private PeriodService $periods;
     private RecipeCostService $costs;
 
     public function __construct()
     {
         $this->shopping = new ShoppingRepository();
+        $this->checks = new ShoppingCheckRepository();
+        $this->ingredients = new IngredientRepository();
         $this->periods = new PeriodService();
         $this->costs = new RecipeCostService();
     }
@@ -31,27 +39,32 @@ final class ShoppingListService
      * @return array{
      *     period: array{type: string, start: string, end: string, today: string},
      *     meal_count: int,
-     *     items: list<array{ingredient_id: int, name: string, aisle: string, unit: string, quantity: int, cost_cents: int}>,
-     *     total_cents: int
+     *     items: list<array{
+     *         ingredient_id: int, name: string, aisle: string, unit: string, quantity: int, cost_cents: int, checked: bool
+     *     }>,
+     *     total_cents: int,
+     *     remaining_cents: int
      * } items triés par rayon (ordre de la SPEC) ; liste vide si aucun repas sur la période
      */
     public function forCurrentPeriod(string $period): array
     {
-        // Toujours la période courante, calculée côté serveur (fuseau de bootstrap.php) : jamais une date du client.
         $today = $this->periods->today();
-        $bounds = match ($period) {
-            'day' => ['start' => $today, 'end' => $today],
-            'week' => $this->periods->week($today),
-            'month' => $this->periods->month($today),
-        };
+        $bounds = $this->currentBounds($period, $today);
+        // Clés = ids cochés : isset() dans la boucle au lieu d'un in_array() par ligne.
+        $checkedIds = array_flip($this->checks->findCheckedIds($period, $bounds['start']));
 
         $items = [];
         $totalThousandthsOfCent = 0.0;
+        $remainingThousandthsOfCent = 0.0;
         foreach ($this->aggregate($this->shopping->findIngredientLinesBetween($bounds['start'], $bounds['end'])) as $line) {
             // Coût exact de la somme exacte (fraction numérateur / dénominateur) : aucun arrondi intermédiaire.
             $exactCost = $this->costs->lineCostThousandthsOfCent($line['numerator'], $line['price_per_unit'], $line['unit'])
                 / $line['denominator'];
             $totalThousandthsOfCent += $exactCost;
+            $checked = isset($checkedIds[$line['ingredient_id']]);
+            if (!$checked) {
+                $remainingThousandthsOfCent += $exactCost;
+            }
 
             $items[] = [
                 'ingredient_id' => $line['ingredient_id'],
@@ -62,6 +75,7 @@ final class ShoppingListService
                 'quantity' => intdiv($line['numerator'] + $line['denominator'] - 1, $line['denominator']),
                 // Arrondi pour l'affichage de la ligne seulement ; le total part des coûts exacts.
                 'cost_cents' => (int) round($exactCost / 1000),
+                'checked' => $checked,
             ];
         }
 
@@ -70,7 +84,53 @@ final class ShoppingListService
             'meal_count' => $this->shopping->countMealsBetween($bounds['start'], $bounds['end']),
             'items' => $items,
             'total_cents' => (int) round($totalThousandthsOfCent / 1000),
+            // Somme exacte des lignes non cochées, arrondie une seule fois comme le total.
+            'remaining_cents' => (int) round($remainingThousandthsOfCent / 1000),
         ];
+    }
+
+    /**
+     * PUT (true) ou DELETE (false) d'une case : seule la valeur enregistrée change.
+     *
+     * @param string $period day, week ou month, déjà validée
+     * @throws ValidationException ingrédient absent du référentiel (422)
+     */
+    public function setChecked(string $period, int $ingredientId, bool $checked): void
+    {
+        if ($this->ingredients->countExisting([$ingredientId]) !== 1) {
+            throw new ValidationException(['ingredient_id' => 'Ingrédient inconnu.']);
+        }
+        $this->checks->setChecked($period, $this->currentStart($period), $ingredientId, $checked);
+    }
+
+    // Seulement la période affichée : les cases des autres périodes ne bougent pas.
+    public function resetChecks(string $period): void
+    {
+        $this->checks->resetPeriod($period, $this->currentStart($period));
+    }
+
+    /**
+     * Toujours la période courante, calculée côté serveur (fuseau de bootstrap.php) : jamais une date du client.
+     *
+     * @return array{start: string, end: string}
+     */
+    private function currentBounds(string $period, string $today): array
+    {
+        return match ($period) {
+            'day' => ['start' => $today, 'end' => $today],
+            'week' => $this->periods->week($today),
+            'month' => $this->periods->month($today),
+        };
+    }
+
+    /*
+     * Clé de la période dans shopping_check : le jour, le lundi ou le 1er du mois (DATA_MODEL.md).
+     * Recalculée à chaque clic : une page ouverte avant minuit enregistre sur la nouvelle période
+     * (revue de #16, conséquence voulue de « jamais une date du client »).
+     */
+    private function currentStart(string $period): string
+    {
+        return $this->currentBounds($period, $this->periods->today())['start'];
     }
 
     /**

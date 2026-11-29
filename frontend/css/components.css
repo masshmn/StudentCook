@@ -692,13 +692,6 @@ button.badge[aria-pressed="true"]::before {
     font-weight: 700;
 }
 
-/* Total seul (liste de courses, #15) : pas de pointillé de séparation au-dessus de rien. */
-.ticket__total:first-child {
-    margin-top: 0;
-    padding-top: 0;
-    border-top: none;
-}
-
 /* ---------- Navigation de période (◀ titre ▶ Aujourd'hui) ---------- */
 .period-nav {
     display: flex;
@@ -1006,16 +999,12 @@ button.badge[aria-pressed="true"]::before {
     border-bottom: var(--border-soft);
 }
 
-/* .item__main : même mise en page sans case à cocher (#15) ; le label la remplace avec #16. */
-.item label,
-.item__main {
+/* Ligne de la liste de courses : case, nom et quantité dans le label (#16). */
+.item label {
     display: flex;
     flex: 1;
     align-items: center;
     gap: var(--space-3);
-}
-
-.item label {
     cursor: pointer;
 }
 
@@ -1046,6 +1035,11 @@ button.badge[aria-pressed="true"]::before {
 .item:has(input:checked) .item__name {
     text-decoration: line-through;
     color: var(--ink-soft);
+}
+
+/* « Réinitialiser les cases » (#16) : sous le ticket, détaché du total. */
+.shopping-reset {
+    margin-top: var(--space-4);
 }
 
 /* Sélecteur « Aujourd'hui | Semaine | Mois » au-dessus des rayons. */
