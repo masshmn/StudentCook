@@ -1,7 +1,8 @@
 # Spécification fonctionnelle — Student Cook
 
-> Version 2.6 — 1er décembre 2026
-> Changements v2.6 (D17, dépassement #41) : recherche de recettes par nom (F2, catalogue et fenêtre de choix), compteur « déjà n× cette semaine » dans la fenêtre de choix (F3).
+> Version 2.7 — 2 décembre 2026
+> Changements v2.7 (D17, dépassement #41) : recherche de recettes par nom (F2, catalogue et fenêtre de choix), compteur « déjà n× cette semaine » dans la fenêtre de choix (F3).
+> Changements v2.6 (D12, dépassement #44) : image de chaque ingrédient (F0, fiche recette, liste de courses) et de chaque plat du seed (catalogue, fiche, planning, fenêtre de choix) ; une recette créée garde l'assiette avec l'initiale.
 > Changements v2.5 (D16) : planning (F3), vue Mois en lecture (un jour ouvre sa vue Jour), date de départ au changement de vue, vue et période gardées dans l'adresse, titre de semaine avec l'année si besoin.
 > Changements v2.4 (D15) : liste de courses (F4), sous-total par rayon, ticket dans une colonne de droite, bouton « Tout décocher », montants arrondis par ligne puis additionnés (comme un ticket de caisse).
 > Changements v2.3 (D14) : liste de courses (F4), nombre de repas de la période sous le titre, sélecteur « Aujourd'hui | Semaine | Mois ».
@@ -32,6 +33,7 @@
 Les ingrédients forment un **référentiel fixe** fourni par `database/seed.sql`. L'utilisateur ne crée, ne modifie et ne supprime **aucun** ingrédient : il les **sélectionne dans une liste** lorsqu'il compose une recette.
 
 **Écran** : Liste des ingrédients (consultation) avec :
+- Image de l'ingrédient, à côté du nom (D12)
 - Nom
 - Rayon (Fruits & Légumes, Épicerie, Frais, Surgelés, Viandes & Poissons, Autres)
 - Prix au kilo/litre (en centimes)
@@ -45,8 +47,9 @@ Les ingrédients forment un **référentiel fixe** fourni par `database/seed.sql
 - [ ] La liste affiche tous les ingrédients triés par rayon puis par nom
 - [ ] Les prix sont affichés en euros avec 2 décimales
 - [ ] Aucune action de création, modification ou suppression n'est proposée (ni à l'écran, ni dans l'API)
+- [ ] Chaque ingrédient affiche son image (40 px minimum) à côté de son nom ; une image qui ne charge pas disparaît, le nom reste (D12)
 
-**Hors périmètre** : Création, modification ou suppression d'ingrédient (depuis n'importe quel écran).
+**Hors périmètre** : Création, modification ou suppression d'ingrédient (depuis n'importe quel écran) ; image dans la liste déroulante du formulaire de recette.
 
 ---
 
@@ -57,6 +60,7 @@ Les ingrédients forment un **référentiel fixe** fourni par `database/seed.sql
 **afin de** choisir mes plats de la semaine
 
 **Écran principal** : Liste des recettes avec :
+- Image du plat pour les 25 recettes du seed ; sinon, assiette avec l'initiale du nom (D8, D12)
 - Nom de la recette
 - Temps de préparation (en minutes)
 - Nombre de portions
@@ -65,7 +69,7 @@ Les ingrédients forment un **référentiel fixe** fourni par `database/seed.sql
 
 **Écran détail** :
 - Tous les champs ci-dessus
-- Liste des ingrédients avec quantités
+- Liste des ingrédients avec leur image et leurs quantités (D12)
 - Étapes de préparation (texte libre, **sans quantités** : elles restent dans la liste d'ingrédients — D7)
 
 **Actions** :
@@ -84,6 +88,7 @@ Les ingrédients forment un **référentiel fixe** fourni par `database/seed.sql
 - [ ] Je peux modifier tous les champs d'une recette existante
 - [ ] La suppression d'une recette planifiée dans un repas à venir affiche un message d'erreur (409) ; une recette planifiée seulement dans le passé se supprime
 - [ ] Les drapeaux régime sont clairement visibles (icônes ou badges)
+- [ ] Une recette du seed affiche l'image de son plat (catalogue, fiche, planning, fenêtre de choix) ; une recette créée garde l'initiale, et la modifier ne change pas l'image (D12)
 
 ---
 
@@ -205,7 +210,7 @@ Chaque repas planifié est rattaché à une **date** (AAAA-MM-JJ) et à un **cr�
 **Affichage** :
 - Période affichée et nombre de repas planifiés sur la période (ex : « Du 16 au 22 novembre · 9 repas », « Mardi 24 novembre 2026 · 2 repas », « Novembre 2026 · 32 repas ») — D14
 - Rayon (titre de section) et son sous-total — D15
-- Liste des ingrédients avec quantité totale et coût
+- Liste des ingrédients avec leur image, quantité totale et coût (D12)
 - Case à cocher pour chaque ingrédient
 - Total général dans le ticket, en colonne de droite qui reste visible au défilement (sous la liste sur téléphone) — D15
 - **Dans le panier** : nombre d'ingrédients cochés sur le nombre total (ex : « 3 / 12 ») — D10
@@ -228,6 +233,7 @@ Chaque repas planifié est rattaché à une **date** (AAAA-MM-JJ) et à un **cr�
 - [ ] L'état des cases est persisté, séparément pour chaque période
 - [ ] Si aucun repas n'est planifié sur la période, afficher un message explicatif
 - [ ] « Dans le panier » et « Reste à payer » suivent les cases cochées ; sans case cochée, le reste à payer est égal au total, toutes cochées il vaut 0,00 €
+- [ ] Chaque ligne affiche l'image de l'ingrédient à côté de son nom (D12)
 
 **Hors périmètre** : Liste de courses d'une période passée ou future (seule la période courante est proposée), période personnalisée, conversion d'unités, export PDF, partage.
 

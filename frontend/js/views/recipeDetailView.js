@@ -1,6 +1,10 @@
-import { get, remove, ApiError } from '../api.js';
+import { get, post, remove, ApiError } from '../api.js';
 import { el, formatEuros, clearErrors, confirmDialog, setNotice, showErrors } from '../dom.js';
-import { dietDots, formatQuantity, formatServings, backButton, plate, recipeNotFound } from '../recipe.js';
+import { formatLongDay, formatShortDay } from '../dates.js';
+import {
+    SLOTS, dietDots, formatPortions, formatQuantity, formatServings, backButton, plate, recipeNotFound,
+} from '../recipe.js';
+import { thumbnail } from '../ingredientCatalog.js';
 
 // Espaces insécables (typographie française) : « ? » et « » » ne passent jamais seuls à la ligne.
 const NBSP = ' ';
@@ -69,9 +73,113 @@ async function deleteRecipe(recipe, panel) {
     location.hash = '#/recipes';
 }
 
+/** « Planifiée sur 8 créneaux, dont 2 à venir. » (maquette), à partir de `meals` (D11). */
+function plannedText({ past, upcoming }) {
+    const total = past + upcoming;
+    if (total === 0) {
+        return 'Pas encore planifiée.';
+    }
+    const coming = upcoming === 0 ? 'aucun' : String(upcoming);
+    return `Planifiée sur ${total} créneau${total > 1 ? 'x' : ''}, dont ${coming} à venir.`;
+}
+
+/**
+ * D10 : un créneau déjà pris est refusé (409), jamais remplacé. Les portions ne changent que ce repas (D7) :
+ * la fiche garde celles de la recette.
+ * Jours proposés (`plannable_days`) et coûts (`meal_costs_cents`) viennent du serveur : fuseau Europe/Paris
+ * et arrondi unique (D16).
+ * @param {{ id: number, servings: number, meal_costs_cents: number[], plannable_days: string[],
+ *   meals: { past: number, upcoming: number } }} recipe
+ */
+function addToPlanningForm(recipe) {
+    // Un coût par nombre de portions possible : leur nombre fixe le maximum.
+    const maxServings = recipe.meal_costs_cents.length;
+    let servings = recipe.servings;
+    const servingsOutput = el('output', { 'aria-live': 'polite' });
+    const step = (delta) => {
+        servings += delta;
+        showServings();
+    };
+    const minus = el('button', { type: 'button', 'aria-label': 'Retirer une portion', onClick: () => step(-1) }, '−');
+    const plus = el('button', { type: 'button', 'aria-label': 'Ajouter une portion', onClick: () => step(1) }, '+');
+    function showServings() {
+        servingsOutput.textContent = `${formatPortions(servings)} · ${formatEuros(recipe.meal_costs_cents[servings - 1])}`;
+        minus.disabled = servings <= 1;
+        plus.disabled = servings >= maxServings;
+    }
+    showServings();
+
+    // Région live présente dès l'affichage : remplie après coup, elle est lue par les lecteurs d'écran.
+    const status = el('div', { role: 'status', class: 'add-to-planning__message' });
+    // Sous le bouton plutôt qu'en tête du formulaire : le 409 s'affiche là où l'on vient de cliquer.
+    const errorZone = el('div', { class: 'add-to-planning__message' });
+    const planned = el('p', { class: 'field__help' }, plannedText(recipe.meals));
+
+    const form = el('form', { class: 'box add-to-planning', 'aria-labelledby': 'add-to-planning-title' },
+        el('h2', { id: 'add-to-planning-title' }, 'Ajouter au planning'),
+        el('div', { class: 'add-to-planning__when' },
+            el('div', { class: 'field' },
+                el('label', { for: 'add-to-planning-date' }, 'Jour'),
+                el('select', { id: 'add-to-planning-date', name: 'date' }, recipe.plannable_days.map(
+                    (day) => el('option', { value: day }, formatShortDay(day)),
+                )),
+            ),
+            el('div', { class: 'field' },
+                el('label', { for: 'add-to-planning-slot' }, 'Créneau'),
+                el('select', { id: 'add-to-planning-slot', name: 'slot' },
+                    SLOTS.map((slot) => el('option', { value: slot }, slot))),
+            ),
+        ),
+        el('div', { class: 'field' },
+            el('span', { id: 'add-to-planning-servings' }, `Pour combien${NBSP}?`),
+            el('div', { class: 'counter', role: 'group', 'aria-labelledby': 'add-to-planning-servings' },
+                minus, servingsOutput, plus),
+            el('p', { class: 'field__help' },
+                `Les courses seront ajustées à ce nombre de portions (recette prévue pour ${recipe.servings}).`),
+        ),
+        el('button', { type: 'submit', class: 'button' }, 'Ajouter au planning →'),
+        errorZone,
+        status,
+        planned,
+    );
+
+    let busy = false;
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (busy) {
+            return;
+        }
+        busy = true;
+        clearErrors(form);
+        status.replaceChildren();
+        try {
+            const meal = await post('/planning', {
+                date: form.elements.namedItem('date').value,
+                slot: form.elements.namedItem('slot').value,
+                recipe_id: recipe.id,
+                servings,
+            });
+            status.append(el('div', { class: 'notification notification--success' }, el('p', {},
+                `Ajouté au planning${NBSP}: ${formatLongDay(meal.date).toLowerCase()}, ${meal.slot}. `,
+                el('a', { href: `#/planning?view=day&date=${meal.date}` }, 'Voir ce jour dans le planning'),
+            )));
+            planned.textContent = plannedText(meal.meals);
+        } catch (error) {
+            if (!(error instanceof ApiError)) {
+                throw error;
+            }
+            // Listes déroulantes : pas de saisie libre à signaler champ par champ, tout va sous le bouton.
+            showErrors(errorZone, error.errors);
+        } finally {
+            busy = false;
+        }
+    });
+    return form;
+}
+
 function actionsPanel(recipe) {
     const deleteButton = el('button', { type: 'button', class: 'button button--danger' }, 'Supprimer');
-    const panel = el('aside', { class: 'box recipe-detail__panel', 'aria-label': 'Actions sur la recette' },
+    const panel = el('aside', { class: 'box', 'aria-label': 'Actions sur la recette' },
         el('a', { class: 'button button--outline', href: `#/recipes/${recipe.id}/edit` }, 'Modifier la recette'),
         deleteButton,
         el('p', { class: 'field__help' },
@@ -98,6 +206,7 @@ const keyFigure = (label, value) => el('div', {}, el('dt', {}, label), el('dd', 
 
 function ingredientRow(ingredient) {
     return el('li', { class: 'ingredient-row' },
+        thumbnail(ingredient),
         el('div', {},
             el('span', { class: 'ingredient-row__name' }, ingredient.name),
             el('span', { class: 'ingredient-row__aisle' }, ingredient.aisle),
@@ -129,7 +238,7 @@ export async function render(container, params) {
         // le panneau d'actions, avec « Supprimer » (un seul lien de modification sur la fiche).
         el('div', { class: 'recipe-hero' },
             el('div', { class: 'recipe-toolbar' }, backButton()),
-            plate(recipe.name, 'plate--large'),
+            plate(recipe, 'plate--large'),
         ),
         el('header', { class: 'recipe-header' },
             el('div', {},
@@ -158,6 +267,6 @@ export async function render(container, params) {
 
     container.append(el('div', { class: 'recipe-detail' },
         el('div', { class: 'recipe-detail__main' }, content),
-        actionsPanel(recipe),
+        el('div', { class: 'recipe-detail__panel' }, addToPlanningForm(recipe), actionsPanel(recipe)),
     ));
 }

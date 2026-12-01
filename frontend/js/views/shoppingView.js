@@ -3,7 +3,7 @@
 import { ApiError, get, put, remove } from '../api.js';
 import { clearErrors, el, formatEuros, showErrors } from '../dom.js';
 import { formatPeriod } from '../dates.js';
-import { groupByAisle } from '../ingredientCatalog.js';
+import { groupByAisle, thumbnail } from '../ingredientCatalog.js';
 import { formatQuantity } from '../recipe.js';
 
 // Valeurs de l'API (?period=) et libellés du sélecteur (SPEC, D14) ; « Semaine » par défaut.
@@ -16,13 +16,14 @@ const DEFAULT_PERIOD = 'week';
 const EMPTY_MESSAGE = 'Aucun repas planifié sur cette période. '
     + 'Ajoutez des recettes à votre planning pour générer votre liste de courses.';
 
-/** Une ligne : case, nom, quantité, coût (balisage de DESIGN_SYSTEM.md). */
+/** Une ligne : case, miniature, nom, quantité, coût (balisage de DESIGN_SYSTEM.md). */
 function itemRow(item, onToggle) {
     const checkbox = el('input', { type: 'checkbox', checked: item.checked });
     checkbox.addEventListener('change', () => onToggle(item, checkbox));
     return el('li', { class: 'item' },
         el('label', {},
             checkbox,
+            thumbnail(item),
             el('span', { class: 'item__name' }, item.name),
             el('span', { class: 'item__quantity' }, formatQuantity(item)),
         ),

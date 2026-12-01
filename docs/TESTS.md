@@ -1,6 +1,6 @@
 # Cas de test — Student Cook
 
-> 17 cas à vérifier manuellement avant la soutenance : 10 normaux, 6 limites, 1 piège.
+> 18 cas à vérifier manuellement avant la soutenance : 11 normaux, 6 limites, 1 piège.
 > **Ces cas sont figés avant de coder. Toute modification doit être justifiée et versionnée.**
 >
 > **v2.1 (15/11/2026)** — alignement sur SPEC v2.1 :
@@ -30,12 +30,15 @@
 > - CN6 : clic sur un jour du mois → vue Jour, adresse gardée après un rafraîchissement.
 > - Ajout de CL6 (mois de 28 / 29 jours, semaine à cheval sur deux années, date invalide).
 >
-> **v2.8 (01/12/2026)** — justifié par la décision D17 (recherche par nom, dépassement #41) :
-> - Ajout de CN10 (recherche sans accent combinée à un régime, réinitialisation, fenêtre de choix et compteur de répétitions).
+> **v2.8 (01/12/2026)** — justifié par la décision D12 (images des ingrédients et des plats, dépassement #44) :
+> - Ajout de CN10 (images à côté du nom, initiale pour une recette créée, aucun appel externe, `verify.sh`).
+>
+> **v2.9 (01/12/2026)** — justifié par la décision D17 (recherche par nom, dépassement #41) :
+> - Ajout de CN11 (recherche sans accent combinée à un régime, réinitialisation, fenêtre de choix et compteur de répétitions).
 
 ---
 
-## Cas normaux (10)
+## Cas normaux (11)
 
 ### CN1 — Créer une recette complète et la voir dans le catalogue
 
@@ -215,7 +218,27 @@
 
 ---
 
-### CN10 — Rechercher une recette par nom (dépassement, D17)
+### CN10 — Images des ingrédients et des plats (D12)
+
+**Pré-requis** : Base réinitialisée. Un repas « Shakshuka » planifié aujourd'hui (pour la liste de courses).
+
+**Actions** :
+1. Ouvrir l'écran Ingrédients, déplier tous les rayons
+2. Ouvrir le catalogue, puis la fiche de « Shakshuka »
+3. Ouvrir la liste de courses « Aujourd'hui »
+4. Créer une recette (comme en CN1), la voir dans le catalogue et sur sa fiche
+5. Dans les outils du navigateur, onglet Réseau, recharger chaque écran
+6. Renommer un fichier de `frontend/img/ingredients/`, lancer `sh scripts/verify.sh`, puis remettre le nom
+
+**Résultat attendu** :
+- Étape 1 : les 44 ingrédients ont chacun leur image à côté du nom (40 px au moins) ; le nom reste écrit
+- Étape 2 : chaque recette du seed montre l'image de son plat dans l'assiette ; la fiche montre la grande assiette avec l'image et, dans la liste des ingrédients, l'image de chacun (ex. œufs, poivrons, tomates concassées)
+- Étape 3 : chaque ligne de la liste montre l'image de l'ingrédient à côté de son nom
+- Étape 4 : la recette créée garde l'assiette avec son initiale (pas d'image cassée)
+- Étape 5 : toutes les images viennent de `localhost` (aucun appel externe), sans erreur 404
+- Étape 6 : `verify.sh` échoue et nomme l'image manquante ; une fois le nom remis, il passe
+
+### CN11 — Rechercher une recette par nom (dépassement, D17)
 
 **Pré-requis** : Base réinitialisée (seed : 5 recettes dont le nom contient « pâtes », une seule contient « crème », 2 de ces 5 pâtes sont végétariennes).
 
@@ -369,7 +392,7 @@
 ## Checklist de vérification finale
 
 Avant la soutenance, vérifier que :
-- [ ] Les 17 cas passent sur une base réinitialisée (`php database/init.php --reset`)
+- [ ] Les 18 cas passent sur une base réinitialisée (`php database/init.php --reset`)
 - [ ] Tous les messages d'erreur sont en français
 - [ ] Les montants sont affichés en euros avec 2 décimales
 - [ ] Les codes HTTP sont corrects (422, 404, 409)

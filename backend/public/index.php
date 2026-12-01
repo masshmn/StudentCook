@@ -28,6 +28,7 @@ const API_ROUTES = [
     ['DELETE', '/api/recipes/{id}', RecipeController::class, 'destroy'],
     ['GET', '/api/planning', PlanningController::class, 'index'],
     ['GET', '/api/planning/counts', PlanningController::class, 'counts'],
+    ['POST', '/api/planning', PlanningController::class, 'store'],
     ['PUT', '/api/planning/{date}/{slot}', PlanningController::class, 'assign'],
     ['DELETE', '/api/planning/{date}/{slot}', PlanningController::class, 'destroy'],
     ['GET', '/api/shopping', ShoppingController::class, 'index'],
@@ -43,6 +44,7 @@ const STATIC_MIME_TYPES = [
     'css'  => 'text/css; charset=utf-8',
     'js'   => 'text/javascript; charset=utf-8',
     'woff2' => 'font/woff2', // polices locales prévues par D8
+    'webp' => 'image/webp', // images des plats et des ingrédients (D12)
 ];
 
 // Paramètres entiers de route ; tout autre {nom} accepte un segment quelconque, transmis en texte.
@@ -173,6 +175,16 @@ function serveFrontend(string $requestPath): void
         http_response_code(404);
         header('Content-Type: text/plain; charset=utf-8');
         echo 'Fichier introuvable.';
+        return;
+    }
+
+    // Revalidation à chaque visite (no-cache) : un fichier modifié s'affiche tout de suite, un fichier
+    // inchangé (les 69 images D12 surtout) n'est pas renvoyé, le serveur répond 304.
+    $lastModified = gmdate('D, d M Y H:i:s', filemtime($requestedFile)) . ' GMT';
+    header('Cache-Control: no-cache');
+    header('Last-Modified: ' . $lastModified);
+    if (($_SERVER['HTTP_IF_MODIFIED_SINCE'] ?? '') === $lastModified) {
+        http_response_code(304);
         return;
     }
 

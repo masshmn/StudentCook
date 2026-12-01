@@ -14,10 +14,11 @@ use Throwable;
 // Pas d'ORDER BY sur les noms : COLLATE NOCASE ignore les accents, le tri est fait par NameSorter.
 final class RecipeRepository extends AbstractRepository
 {
+    // image est lue mais jamais écrite par create() / update() : seul le seed la renseigne (D12).
     private const RECIPE_COLUMNS = 'id, name, prep_time, servings,
-        is_vegetarian, is_vegan, is_gluten_free, is_halal';
+        is_vegetarian, is_vegan, is_gluten_free, is_halal, image';
 
-    /** @return list<array<string, int|string>> toutes les recettes, sans ordre garanti */
+    /** @return list<array<string, int|string|null>> toutes les recettes, sans ordre garanti */
     public function findAll(): array
     {
         $statement = $this->pdo->prepare('SELECT ' . self::RECIPE_COLUMNS . ' FROM recipes');
@@ -64,7 +65,7 @@ final class RecipeRepository extends AbstractRepository
         }
 
         $statement = $this->pdo->prepare(
-            'SELECT i.id, i.name, i.aisle, i.unit, i.price_per_unit, ri.quantity
+            'SELECT i.id, i.name, i.aisle, i.unit, i.price_per_unit, i.image, ri.quantity
              FROM recipe_ingredients ri
              JOIN ingredients i ON i.id = ri.ingredient_id
              WHERE ri.recipe_id = :id'

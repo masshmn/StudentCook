@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace StudentCook\Http\Controllers;
 
 use StudentCook\Domain\Services\PlanningService;
+use StudentCook\Domain\Services\RecipeService;
 use StudentCook\Http\AbstractController;
 use StudentCook\Http\Validation\PlanningValidator;
 
@@ -32,6 +33,21 @@ final class PlanningController extends AbstractController
         $date = (new PlanningValidator())->validateWeekCounts($_GET);
 
         $this->json((object) (new PlanningService())->weekCounts($date));
+    }
+
+    // POST /api/planning — ajout depuis la fiche recette.
+    /** @param array<string, mixed> $body corps JSON décodé par le routeur */
+    public function store(array $body): void
+    {
+        $meal = (new PlanningValidator())->validateCreation($body);
+        (new PlanningService())->create($meal['date'], $meal['slot'], $meal['recipe_id'], $meal['servings']);
+
+        // Compteurs de la fiche recalculés par le serveur : « à venir » suit D11 et le fuseau du serveur.
+        $this->json([
+            'date' => $meal['date'],
+            'slot' => $meal['slot'],
+            'meals' => (new RecipeService())->mealCounts($meal['recipe_id']),
+        ], 201);
     }
 
     // PUT /api/planning/{date}/{slot} — ajoute ou remplace le repas du créneau.

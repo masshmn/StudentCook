@@ -1,5 +1,5 @@
 // Affichage d'une recette, partagé par la liste, le détail (et plus tard la liste de courses).
-import { el, formatEuros } from './dom.js';
+import { el, formatEuros, localImage } from './dom.js';
 
 /**
  * Bouton « ← » : vers la liste des recettes par défaut, vers la fiche depuis le formulaire de modification.
@@ -24,15 +24,29 @@ export const recipeNotFound = () => [
 ];
 
 /**
- * Assiette décorative avec l'initiale du nom (catalogue et bandeau de la fiche).
- * @param {string} name
+ * Assiette décorative : image du plat si le seed en fournit une (D12), sinon l'initiale du nom
+ * (recette créée par l'utilisateur, ou plat sans image). Décorative : le nom est déjà écrit à côté.
+ * @param {{ name: string, image: string|null }} recipe
  * @param {string} [modifier] classe en plus (ex. 'plate--large')
  * @returns {HTMLSpanElement}
  */
-export function plate(name, modifier) {
+export function plate({ name, image }, modifier) {
     // [...name][0] : premier caractère entier (charAt couperait un emoji en deux) ; '' si le nom est vide.
     const initial = ([...name][0] ?? '').toUpperCase();
-    return el('span', { class: modifier === undefined ? 'plate' : `plate ${modifier}`, 'aria-hidden': 'true' }, initial);
+    const span = el('span', { class: modifier === undefined ? 'plate' : `plate ${modifier}`, 'aria-hidden': 'true' });
+    if (typeof image !== 'string') {
+        span.append(initial);
+        return span;
+    }
+    span.classList.add('plate--image');
+    span.append(localImage('recipes', image, {
+        class: 'plate__image',
+        onError: () => {
+            span.classList.remove('plate--image');
+            span.replaceChildren(initial);
+        },
+    }));
+    return span;
 }
 
 /**
@@ -87,12 +101,48 @@ export function formatServings(count) {
 }
 
 /**
+ * « 1 portion », « 2 portions » (compteur « Pour combien ? » de la fiche, maquette)
+ * @param {number} count
+ * @returns {string}
+ */
+export function formatPortions(count) {
+    return `${count} ${count > 1 ? 'portions' : 'portion'}`;
+}
+
+/** Créneaux d'un jour, valeurs du CHECK de meal_planning (planning et fiche). */
+export const SLOTS = ['Midi', 'Soir'];
+
+/**
  * « 15 min · 2 pers. » (forme courte de la maquette pour les cartes du catalogue)
  * @param {{ prep_time: number, servings: number }} recipe
  * @returns {string}
  */
 export function recipeSummary(recipe) {
     return `${recipe.prep_time} min · ${recipe.servings} pers.`;
+}
+
+/**
+ * Ligne du catalogue, reprise par « Les moins chères » de l'Accueil. Toute la carte est cliquable :
+ * le lien du nom s'étend sur la ligne (voir .recipe-row dans components.css).
+ * @param {Record<string, unknown>} recipe
+ * @param {'h2' | 'h3'} headingTag niveau sous le titre de la liste (h2 au catalogue, h3 sous un bloc de l'Accueil)
+ * @returns {HTMLLIElement}
+ */
+export function recipeRow(recipe, headingTag) {
+    return el('li', { class: 'recipe-row' },
+        plate(recipe),
+        el('div', { class: 'recipe-row__body' },
+            el(headingTag, { class: 'recipe-row__name' },
+                el('a', { href: `#/recipes/${recipe.id}` }, recipe.name),
+            ),
+            el('div', { class: 'recipe-row__meta' },
+                el('span', {}, recipeSummary(recipe)),
+                dietDots(recipe),
+            ),
+        ),
+        // Coût par personne (maquette : étiquette seule).
+        el('span', { class: 'price recipe-row__price' }, formatEuros(recipe.cost_per_serving_cents)),
+    );
 }
 
 /**

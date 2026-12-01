@@ -60,14 +60,36 @@ final class PlanningRepository extends AbstractRepository
      */
     public function assign(string $date, string $slot, int $recipeId, ?int $servings): bool
     {
+        return $this->insertMeal(
+            $date,
+            $slot,
+            $recipeId,
+            $servings,
+            'DO UPDATE SET recipe_id = excluded.recipe_id, servings = excluded.servings',
+        );
+    }
+
+    /**
+     * Comme assign(), mais un créneau déjà pris reste intact (D10) : DO NOTHING plutôt qu'une
+     * violation de UNIQUE, donc pas d'erreur SQL même si un autre onglet écrit au même instant.
+     *
+     * @return bool false si rien n'est écrit : créneau pris ou recette inexistante
+     */
+    public function insertIfSlotFree(string $date, string $slot, int $recipeId, ?int $servings): bool
+    {
+        return $this->insertMeal($date, $slot, $recipeId, $servings, 'DO NOTHING');
+    }
+
+    /** @param string $onConflict clause fixe écrite dans cette classe, jamais une donnée reçue */
+    private function insertMeal(string $date, string $slot, int $recipeId, ?int $servings, string $onConflict): bool
+    {
         // Le WHERE est obligatoire avant ON CONFLICT dans un INSERT … SELECT (ambiguïté de syntaxe SQLite).
         $statement = $this->pdo->prepare(
-            'INSERT INTO meal_planning (meal_date, meal_slot, recipe_id, servings)
+            "INSERT INTO meal_planning (meal_date, meal_slot, recipe_id, servings)
              SELECT :meal_date, :meal_slot, id, COALESCE(:servings, servings)
              FROM recipes
              WHERE id = :recipe_id
-             ON CONFLICT (meal_date, meal_slot)
-             DO UPDATE SET recipe_id = excluded.recipe_id, servings = excluded.servings'
+             ON CONFLICT (meal_date, meal_slot) {$onConflict}"
         );
         $statement->execute([
             ':meal_date' => $date,
@@ -76,6 +98,20 @@ final class PlanningRepository extends AbstractRepository
             ':servings' => $servings,
         ]);
         return $statement->rowCount() === 1;
+    }
+
+    // null si le créneau est libre.
+    public function findRecipeNameAt(string $date, string $slot): ?string
+    {
+        $statement = $this->pdo->prepare(
+            'SELECT recipes.name
+             FROM meal_planning
+             JOIN recipes ON recipes.id = meal_planning.recipe_id
+             WHERE meal_date = :meal_date AND meal_slot = :meal_slot'
+        );
+        $statement->execute([':meal_date' => $date, ':meal_slot' => $slot]);
+        $name = $statement->fetchColumn();
+        return $name === false ? null : $name;
     }
 
     // Retirer un créneau déjà vide n'est pas une erreur : le résultat voulu est atteint.

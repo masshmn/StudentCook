@@ -11,7 +11,7 @@ function option(recipe, repeatCount, onChoose) {
     const detailsId = `picker-recipe-${recipe.id}`;
     const priceId = `picker-price-${recipe.id}`;
     return el('li', { class: 'picker__option' },
-        plate(recipe.name),
+        plate(recipe),
         el('div', { class: 'picker__info' },
             el('button', {
                 type: 'button',

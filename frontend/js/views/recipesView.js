@@ -1,30 +1,12 @@
 import { ApiError, get } from '../api.js';
 import { clear, clearErrors, el, formatEuros, showErrors, showPendingNotice } from '../dom.js';
-import { DIETS, countLabel, dietDots, plate, recipeSummary } from '../recipe.js';
+import { DIETS, countLabel, recipeRow } from '../recipe.js';
 import { recipeSearchField } from '../recipeSearch.js';
 
 // Bornes des curseurs : couvrent le seed (1,15 € à 4,13 €, 15 à 60 min). La position après `max` vaut « Tous »,
 // donc l'écran ne peut pas envoyer de valeur invalide ; la validation reste côté serveur (422, critère 7 de #12).
 const BUDGET_RANGE = { min: 100, max: 450, step: 10 };
 const PREP_TIME_RANGE = { min: 10, max: 60, step: 5 };
-
-// Toute la carte est cliquable : le lien du nom s'étend sur la ligne (voir .recipe-row dans components.css).
-function recipeRow(recipe) {
-    return el('li', { class: 'recipe-row' },
-        plate(recipe.name),
-        el('div', { class: 'recipe-row__body' },
-            el('h2', { class: 'recipe-row__name' },
-                el('a', { href: `#/recipes/${recipe.id}` }, recipe.name),
-            ),
-            el('div', { class: 'recipe-row__meta' },
-                el('span', {}, recipeSummary(recipe)),
-                dietDots(recipe),
-            ),
-        ),
-        // Coût par personne (maquette : étiquette seule).
-        el('span', { class: 'price recipe-row__price' }, formatEuros(recipe.cost_per_serving_cents)),
-    );
-}
 
 /**
  * Curseur « Budget max  ≤ 1,50 € » : la valeur s'affiche pendant qu'on glisse, la liste se met à jour
@@ -127,7 +109,7 @@ export async function render(container) {
     function showResults(recipes, filtered) {
         resultCount.textContent = countLabel(recipes.length);
         if (recipes.length > 0) {
-            results.replaceChildren(el('ul', { class: 'recipe-list' }, recipes.map(recipeRow)));
+            results.replaceChildren(el('ul', { class: 'recipe-list' }, recipes.map((recipe) => recipeRow(recipe, 'h2'))));
             return;
         }
         results.replaceChildren(el('div', { class: 'empty-state' }, filtered
