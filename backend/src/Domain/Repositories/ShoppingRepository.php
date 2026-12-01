@@ -17,14 +17,14 @@ final class ShoppingRepository extends AbstractRepository
      * @param string $start AAAA-MM-JJ, inclus
      * @param string $end AAAA-MM-JJ, inclus
      * @return list<array{
-     *     ingredient_id: int, name: string, aisle: string, unit: string, price_per_unit: int,
+     *     ingredient_id: int, name: string, aisle: string, image: string, unit: string, price_per_unit: int,
      *     quantity: int, meal_servings: int, recipe_servings: int
      * }> triées par rayon (ordre de la SPEC) puis nom
      */
     public function findIngredientLinesBetween(string $start, string $end): array
     {
         $statement = $this->pdo->prepare(
-            'SELECT i.id AS ingredient_id, i.name, i.aisle, i.unit, i.price_per_unit,
+            'SELECT i.id AS ingredient_id, i.name, i.aisle, i.image, i.unit, i.price_per_unit,
                     ri.quantity, mp.servings AS meal_servings, r.servings AS recipe_servings
              FROM meal_planning mp
              JOIN recipes r ON r.id = mp.recipe_id

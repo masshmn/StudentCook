@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace StudentCook\Http\Controllers;
 
 use StudentCook\Domain\Exceptions\RecipeNotFoundException;
+use StudentCook\Domain\Services\PlanningService;
 use StudentCook\Domain\Services\RecipeCatalogService;
 use StudentCook\Domain\Services\RecipeService;
 use StudentCook\Http\AbstractController;
@@ -20,7 +21,7 @@ final class RecipeController extends AbstractController
         $this->catalog = new RecipeCatalogService();
     }
 
-    // GET /api/recipes?is_vegetarian=1&is_halal=1&max_cost_cents=250&max_prep_time=20 (F2)
+    // GET /api/recipes?is_vegetarian=1&is_halal=1&max_cost_cents=250&max_prep_time=20&q=creme (F2, q = recherche par nom, D17)
     // Paramètres invalides : ValidationException, convertie en 422 par index.php.
     public function index(): void
     {
@@ -32,21 +33,25 @@ final class RecipeController extends AbstractController
     // GET /api/recipes/{id} — id inexistant : RecipeNotFoundException, convertie en 404 par index.php.
     public function show(int $id): void
     {
-        $recipe = $this->catalog->detailWithCost($id) ?? throw new RecipeNotFoundException();
+        $recipe = $this->catalog->detailWithCost($id, RecipeValidator::SERVINGS_MAX)
+            ?? throw new RecipeNotFoundException();
 
         $detail = self::formatSummary($recipe);
         $detail['total_cost_cents'] = $recipe['total_cost_cents'];
+        $detail['meal_costs_cents'] = $recipe['meal_costs_cents'];
         // price_per_unit n'est pas exposé : l'écran affiche le coût de la ligne, déjà calculé.
         $detail['ingredients'] = array_map(fn (array $ingredient): array => [
             'id' => $ingredient['id'],
             'name' => $ingredient['name'],
             'aisle' => $ingredient['aisle'],
+            'image' => $ingredient['image'],
             'unit' => $ingredient['unit'],
             'quantity' => $ingredient['quantity'],
             'cost_cents' => $ingredient['cost_cents'],
         ], $recipe['ingredients']);
         $detail['steps'] = $recipe['steps'];
         $detail['meals'] = (new RecipeService())->mealCounts($id);
+        $detail['plannable_days'] = PlanningService::plannableDays();
 
         $this->json($detail);
     }
@@ -82,14 +87,15 @@ final class RecipeController extends AbstractController
     /**
      * Champs communs à la liste, au détail et au planning ; les drapeaux SQLite (0/1) deviennent des booléens JSON.
      *
-     * @param array<string, int|string|list<array<string, int|string>>> $recipe
-     * @return array<string, int|string|bool>
+     * @param array<string, int|string|null|list<array<string, int|string>>> $recipe
+     * @return array<string, int|string|bool|null>
      */
     public static function formatSummary(array $recipe): array
     {
         return [
             'id' => $recipe['id'],
             'name' => $recipe['name'],
+            'image' => $recipe['image'], // nom de fichier (D12) ou null : l'assiette affiche alors l'initiale
             'prep_time' => $recipe['prep_time'],
             'servings' => $recipe['servings'],
             'cost_per_serving_cents' => $recipe['cost_per_serving_cents'],

@@ -1,6 +1,6 @@
 # Cas de test — Student Cook
 
-> 15 cas à vérifier manuellement avant la soutenance : 9 normaux, 5 limites, 1 piège.
+> 18 cas à vérifier manuellement avant la soutenance : 11 normaux, 6 limites, 1 piège.
 > **Ces cas sont figés avant de coder. Toute modification doit être justifiée et versionnée.**
 >
 > **v2.1 (15/11/2026)** — alignement sur SPEC v2.1 :
@@ -25,10 +25,20 @@
 >
 > **v2.6 (29/11/2026)** — justifié par la décision D15 (ticket de caisse, sous-total par rayon, « Tout décocher ») :
 > - CN5 : sous-totaux vérifiés, « Reste à payer » exact (plus « à 1 centime près »), étape « Tout décocher » ajoutée.
+>
+> **v2.7 (30/11/2026)** — justifié par la décision D16 (vue Mois en lecture, état dans l'adresse) :
+> - CN6 : clic sur un jour du mois → vue Jour, adresse gardée après un rafraîchissement.
+> - Ajout de CL6 (mois de 28 / 29 jours, semaine à cheval sur deux années, date invalide).
+>
+> **v2.8 (01/12/2026)** — justifié par la décision D12 (images des ingrédients et des plats, dépassement #44) :
+> - Ajout de CN10 (images à côté du nom, initiale pour une recette créée, aucun appel externe, `verify.sh`).
+>
+> **v2.9 (01/12/2026)** — justifié par la décision D17 (recherche par nom, dépassement #41) :
+> - Ajout de CN11 (recherche sans accent combinée à un régime, réinitialisation, fenêtre de choix et compteur de répétitions).
 
 ---
 
-## Cas normaux (9)
+## Cas normaux (11)
 
 ### CN1 — Créer une recette complète et la voir dans le catalogue
 
@@ -140,13 +150,16 @@
 2. Cliquer sur ▶ (semaine suivante), vérifier que le planning est vide
 3. Cliquer sur ◀ (semaine précédente)
 4. Passer en vue **Jour**, puis en vue **Mois**
-5. En vue Mois, cliquer sur ▶ puis « Aujourd'hui »
+5. En vue Mois, cliquer sur ▶, rafraîchir la page, puis cliquer sur « Aujourd'hui »
+6. Cliquer sur la case d'aujourd'hui, puis « Retirer du créneau » ; enfin, retour arrière du navigateur
 
 **Résultat attendu** :
-- L'indicateur de période change correctement à chaque action
+- L'indicateur de période change correctement à chaque action (ex. le 30/11/2026 : « Lundi 30 novembre 2026 », « Semaine du 30 novembre au 6 décembre », « Novembre 2026 »)
 - Le planning de la semaine +1 est vide ; le retour affiche à nouveau la recette
-- La recette apparaît dans le créneau Midi d'aujourd'hui dans les vues Jour, Semaine et Mois
-- « Aujourd'hui » ramène au mois courant
+- La recette apparaît dans le créneau Midi d'aujourd'hui dans les vues Jour, Semaine et Mois (en Mois : son nom seulement)
+- Le sous-titre indique « 1 repas sur 2 » (Jour), « sur 14 » (Semaine), « sur 2 × jours du mois » (Mois)
+- Après le rafraîchissement, le mois suivant est toujours affiché (vue et date dans l'adresse) ; « Aujourd'hui » ramène au mois courant
+- Étape 6 : la vue Jour d'aujourd'hui s'ouvre ; après « Retirer du créneau », le Midi affiche « Rien de prévu » et le focus est sur « + Choisir une recette » ; le retour arrière ramène au mois, dont la case n'affiche plus de plat
 
 ---
 
@@ -205,7 +218,53 @@
 
 ---
 
-## Cas limites (5)
+### CN10 — Images des ingrédients et des plats (D12)
+
+**Pré-requis** : Base réinitialisée. Un repas « Shakshuka » planifié aujourd'hui (pour la liste de courses).
+
+**Actions** :
+1. Ouvrir l'écran Ingrédients, déplier tous les rayons
+2. Ouvrir le catalogue, puis la fiche de « Shakshuka »
+3. Ouvrir la liste de courses « Aujourd'hui »
+4. Créer une recette (comme en CN1), la voir dans le catalogue et sur sa fiche
+5. Dans les outils du navigateur, onglet Réseau, recharger chaque écran
+6. Renommer un fichier de `frontend/img/ingredients/`, lancer `sh scripts/verify.sh`, puis remettre le nom
+
+**Résultat attendu** :
+- Étape 1 : les 44 ingrédients ont chacun leur image à côté du nom (40 px au moins) ; le nom reste écrit
+- Étape 2 : chaque recette du seed montre l'image de son plat dans l'assiette ; la fiche montre la grande assiette avec l'image et, dans la liste des ingrédients, l'image de chacun (ex. œufs, poivrons, tomates concassées)
+- Étape 3 : chaque ligne de la liste montre l'image de l'ingrédient à côté de son nom
+- Étape 4 : la recette créée garde l'assiette avec son initiale (pas d'image cassée)
+- Étape 5 : toutes les images viennent de `localhost` (aucun appel externe), sans erreur 404
+- Étape 6 : `verify.sh` échoue et nomme l'image manquante ; une fois le nom remis, il passe
+
+### CN11 — Rechercher une recette par nom (dépassement, D17)
+
+**Pré-requis** : Base réinitialisée (seed : 5 recettes dont le nom contient « pâtes », une seule contient « crème », 2 de ces 5 pâtes sont végétariennes).
+
+**Actions** :
+1. Aller sur l'écran Catalogue, saisir « PATES » dans « Rechercher une recette »
+2. Activer en plus le filtre « Végétarien »
+3. Cliquer sur « Réinitialiser les filtres »
+4. Saisir « creme », puis remplacer par trois espaces, puis par « zzz »
+5. Planifier « Pâtes au pesto » à deux créneaux de la **même semaine**, puis ouvrir la fenêtre de choix sur un troisième créneau de cette semaine et saisir « pates »
+6. Ouvrir la fenêtre de choix sur un créneau de la **semaine suivante**
+7. Via `curl`, `GET /api/recipes?q=creme&is_vegetarian=1`, puis `?q=` suivi de 101 lettres
+
+**Résultat attendu** :
+- Étape 1 : les 5 recettes « Pâtes… » (sans tenir compte des accents ni de la casse), « 5 recettes », triées du moins cher au plus cher
+- Étape 2 : seules « Pâtes au pesto » et « Pâtes aux légumes du soleil » restent, « 2 recettes »
+- Étape 3 : le champ est vide, les filtres sont retirés, les 25 recettes sont réaffichées ; le bouton disparaît
+- Étape 4 : « creme » → 1 recette (« Pâtes crème, lardons et champignons ») ; trois espaces → les 25 recettes (filtre inactif) ; « zzz » → « Aucune recette ne correspond » et « 0 recette », bouton « Réinitialiser » visible
+- Étape 5 : la fenêtre de choix ne liste que les recettes « Pâtes… » et affiche « déjà 2× cette semaine » à côté de « Pâtes au pesto », rien à côté des autres
+- Étape 6 : aucun compteur (« Pâtes au pesto » n'est pas planifiée cette semaine-là)
+- Étape 7 : `[]` pour le premier appel (la seule recette « creme » n'est pas végétarienne) ; code 422 et `{"errors": {"q": "Recherche trop longue : 100 caractères au plus."}}` pour le second
+
+**Justification** : la recherche doit ignorer les accents (`COLLATE NOCASE` ne les gère pas), se combiner aux autres filtres et se réinitialiser avec eux ; le compteur doit suivre la semaine du créneau choisi, pas la semaine courante.
+
+---
+
+## Cas limites (6)
 
 ### CL1 — Envoyer à l'API un ingrédient hors référentiel
 
@@ -291,6 +350,26 @@
 
 ---
 
+### CL6 — Bornes du calendrier (mois de 28 / 29 jours, changement d'année)
+
+**Pré-requis** : Base réinitialisée.
+
+**Actions** :
+1. Ouvrir `#/planning?view=month&date=2028-02-10`, puis `#/planning?view=month&date=2027-02-10`
+2. Ouvrir `#/planning?view=week&date=2026-12-31`, puis passer en vue **Mois**
+3. Ouvrir `#/planning?view=month&date=2027-01-31` et cliquer sur ◀
+4. Via `curl`, `GET /api/planning?view=month&date=2026-02-30`, puis `?view=year`
+
+**Résultat attendu** :
+- Étape 1 : « Février 2028 », 29 jours non grisés (du mardi 1er au mardi 29), grille de 5 lignes, sous-titre « sur 58 » ; « Février 2027 », 28 jours, grille de 4 lignes sans aucun jour grisé, « sur 56 »
+- Étape 2 : « Semaine du 28 décembre 2026 au 3 janvier 2027 » ; la vue Mois affiche « Décembre 2026 » (premier jour de la semaine)
+- Étape 3 : « Décembre 2026 » (pas de saut de mois depuis un 31)
+- Étape 4 : code 422, `{"errors": {"date": "Date invalide : format AAAA-MM-JJ attendu."}}`, puis `{"errors": {"view": "Vue inconnue."}}` ; dans l'application, la même adresse affiche le message d'erreur
+
+**Justification** : les bornes de mois (28 / 29 / 30 / 31 jours, années bissextiles) et le passage d'une année à l'autre sont calculés par le serveur ; ils ne se voient pas avec le mois courant seul.
+
+---
+
 ## Cas piège (1)
 
 ### CP1 — Liste du mois courant et frontière de mois
@@ -313,7 +392,7 @@
 ## Checklist de vérification finale
 
 Avant la soutenance, vérifier que :
-- [ ] Les 15 cas passent sur une base réinitialisée (`php database/init.php --reset`)
+- [ ] Les 18 cas passent sur une base réinitialisée (`php database/init.php --reset`)
 - [ ] Tous les messages d'erreur sont en français
 - [ ] Les montants sont affichés en euros avec 2 décimales
 - [ ] Les codes HTTP sont corrects (422, 404, 409)

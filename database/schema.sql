@@ -12,6 +12,10 @@ CREATE TABLE ingredients (
     aisle TEXT NOT NULL CHECK(aisle IN ('Fruits & Légumes', 'Épicerie', 'Frais', 'Surgelés', 'Viandes & Poissons', 'Autres')),
     price_per_unit INTEGER NOT NULL CHECK(price_per_unit >= 0), -- centimes par kg, par L ou par pièce
     unit TEXT NOT NULL CHECK(unit IN ('kg', 'L', 'unité')),
+    -- D12 : image dans frontend/img/ingredients/, écrite à la main dans le seed (référentiel fixe : jamais NULL).
+    -- Nom de fichier simple (minuscules, chiffres, tirets) : aucun « / » ni « .. » ne peut sortir du dossier.
+    image TEXT NOT NULL UNIQUE CHECK(image GLOB '[a-z0-9]*.webp'
+        AND substr(image, 1, length(image) - 5) NOT GLOB '*[^a-z0-9-]*'),
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -29,6 +33,10 @@ CREATE TABLE recipes (
     is_vegan INTEGER NOT NULL DEFAULT 0 CHECK(is_vegan IN (0, 1)),
     is_gluten_free INTEGER NOT NULL DEFAULT 0 CHECK(is_gluten_free IN (0, 1)),
     is_halal INTEGER NOT NULL DEFAULT 0 CHECK(is_halal IN (0, 1)),
+    -- D12 : image du plat dans frontend/img/recipes/, renseignée par le seed seulement (NULL = initiale).
+    -- Nom de fichier simple (minuscules, chiffres, tirets) : aucun « / » ni « .. » ne peut sortir du dossier.
+    image TEXT CHECK(image IS NULL OR (image GLOB '[a-z0-9]*.webp'
+        AND substr(image, 1, length(image) - 5) NOT GLOB '*[^a-z0-9-]*')),
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CHECK(is_vegan = 0 OR is_vegetarian = 1) -- végan ⇒ végétarien
 );

@@ -1,6 +1,9 @@
 # Spécification fonctionnelle — Student Cook
 
-> Version 2.4 — 29 novembre 2026
+> Version 2.7 — 2 décembre 2026
+> Changements v2.7 (D17, dépassement #41) : recherche de recettes par nom (F2, catalogue et fenêtre de choix), compteur « déjà n× cette semaine » dans la fenêtre de choix (F3).
+> Changements v2.6 (D12, dépassement #44) : image de chaque ingrédient (F0, fiche recette, liste de courses) et de chaque plat du seed (catalogue, fiche, planning, fenêtre de choix) ; une recette créée garde l'assiette avec l'initiale.
+> Changements v2.5 (D16) : planning (F3), vue Mois en lecture (un jour ouvre sa vue Jour), date de départ au changement de vue, vue et période gardées dans l'adresse, titre de semaine avec l'année si besoin.
 > Changements v2.4 (D15) : liste de courses (F4), sous-total par rayon, ticket dans une colonne de droite, bouton « Tout décocher », montants arrondis par ligne puis additionnés (comme un ticket de caisse).
 > Changements v2.3 (D14) : liste de courses (F4), nombre de repas de la période sous le titre, sélecteur « Aujourd'hui | Semaine | Mois ».
 > Changements v2.2 (D10, écarts avec la maquette V1) : écran Accueil (F5, page de démarrage), fenêtre de choix de recette à la place du menu déroulant (F3), ajout au planning depuis la fiche recette (F3), « Dans le panier » et « Reste à payer » dans la liste de courses (F4).
@@ -30,6 +33,7 @@
 Les ingrédients forment un **référentiel fixe** fourni par `database/seed.sql`. L'utilisateur ne crée, ne modifie et ne supprime **aucun** ingrédient : il les **sélectionne dans une liste** lorsqu'il compose une recette.
 
 **Écran** : Liste des ingrédients (consultation) avec :
+- Image de l'ingrédient, à côté du nom (D12)
 - Nom
 - Rayon (Fruits & Légumes, Épicerie, Frais, Surgelés, Viandes & Poissons, Autres)
 - Prix au kilo/litre (en centimes)
@@ -43,8 +47,9 @@ Les ingrédients forment un **référentiel fixe** fourni par `database/seed.sql
 - [ ] La liste affiche tous les ingrédients triés par rayon puis par nom
 - [ ] Les prix sont affichés en euros avec 2 décimales
 - [ ] Aucune action de création, modification ou suppression n'est proposée (ni à l'écran, ni dans l'API)
+- [ ] Chaque ingrédient affiche son image (40 px minimum) à côté de son nom ; une image qui ne charge pas disparaît, le nom reste (D12)
 
-**Hors périmètre** : Création, modification ou suppression d'ingrédient (depuis n'importe quel écran).
+**Hors périmètre** : Création, modification ou suppression d'ingrédient (depuis n'importe quel écran) ; image dans la liste déroulante du formulaire de recette.
 
 ---
 
@@ -55,6 +60,7 @@ Les ingrédients forment un **référentiel fixe** fourni par `database/seed.sql
 **afin de** choisir mes plats de la semaine
 
 **Écran principal** : Liste des recettes avec :
+- Image du plat pour les 25 recettes du seed ; sinon, assiette avec l'initiale du nom (D8, D12)
 - Nom de la recette
 - Temps de préparation (en minutes)
 - Nombre de portions
@@ -63,7 +69,7 @@ Les ingrédients forment un **référentiel fixe** fourni par `database/seed.sql
 
 **Écran détail** :
 - Tous les champs ci-dessus
-- Liste des ingrédients avec quantités
+- Liste des ingrédients avec leur image et leurs quantités (D12)
 - Étapes de préparation (texte libre, **sans quantités** : elles restent dans la liste d'ingrédients — D7)
 
 **Actions** :
@@ -82,6 +88,7 @@ Les ingrédients forment un **référentiel fixe** fourni par `database/seed.sql
 - [ ] Je peux modifier tous les champs d'une recette existante
 - [ ] La suppression d'une recette planifiée dans un repas à venir affiche un message d'erreur (409) ; une recette planifiée seulement dans le passé se supprime
 - [ ] Les drapeaux régime sont clairement visibles (icônes ou badges)
+- [ ] Une recette du seed affiche l'image de son plat (catalogue, fiche, planning, fenêtre de choix) ; une recette créée garde l'initiale, et la modifier ne change pas l'image (D12)
 
 ---
 
@@ -95,6 +102,7 @@ Les ingrédients forment un **référentiel fixe** fourni par `database/seed.sql
 - Régime alimentaire : végétarien, végan, sans gluten, halal (choix multiples)
 - Budget maximum par portion (curseur ou saisie)
 - Temps de préparation maximum (curseur ou saisie)
+- Recherche par nom (dépassement, D17) : champ « Rechercher une recette », dans le catalogue et dans la fenêtre de choix du planning
 
 **Logique de suggestion** : règle déterministe simple
 - Afficher les recettes qui respectent **tous** les filtres actifs
@@ -107,7 +115,15 @@ Les ingrédients forment un **référentiel fixe** fourni par `database/seed.sql
 - [ ] Je peux réinitialiser les filtres
 - [ ] Chaque filtre écarte au moins une recette (validé dans les données de départ)
 
-**Hors périmètre** : Algorithme de recommandation intelligent, historique des préférences, recherche par nom (`humain/DEPASSEMENT.md`, piste 10).
+**Recherche par nom** (dépassement, D17) :
+- [ ] Le champ ne garde que les recettes dont le **nom contient** le texte saisi ; majuscules et accents ignorés (« creme » trouve « Crème… », « PATES » trouve « Pâtes… »)
+- [ ] Combinée aux régimes, au budget et au temps (ET logique) ; le tri reste celui de F2 (coût puis nom)
+- [ ] Texte vide ou fait seulement d'espaces : le filtre est inactif
+- [ ] Le nombre de résultats et le message « Aucune recette ne correspond » tiennent compte de la recherche ; « Réinitialiser les filtres » vide aussi le champ et apparaît dès qu'un texte est saisi
+- [ ] Texte de plus de 100 caractères : message sur le champ (422)
+- [ ] La fenêtre de choix du planning utilise le même champ et la même règle (même paramètre de l'API)
+
+**Hors périmètre** : Algorithme de recommandation intelligent, historique des préférences, recherche dans les ingrédients ou les étapes, recherche approchée (fautes de frappe), suggestions automatiques (`humain/DEPASSEMENT.md`, piste 10).
 
 ---
 
@@ -122,23 +138,26 @@ Chaque repas planifié est rattaché à une **date** (AAAA-MM-JJ) et à un **cr�
 **Vues** (sélecteur « Jour | Semaine | Mois ») :
 - **Jour** : 1 jour × 2 créneaux (midi, soir)
 - **Semaine** : tableau 7 jours (lundi → dimanche) × 2 créneaux — **vue par défaut**
-- **Mois** : calendrier du mois (semaines en lignes, lundi → dimanche en colonnes), chaque case affiche le midi et le soir du jour ; les jours hors du mois sont grisés
+- **Mois** : calendrier du mois (semaines en lignes, lundi → dimanche en colonnes), chaque case affiche le nom des plats du midi et du soir ; un clic sur un jour ouvre sa vue **Jour** (D16) ; les jours hors du mois sont grisés, sans repas ni clic
 
 **Navigation** :
 - Affichage par défaut : vue Semaine, semaine courante
 - Boutons ◀ précédent / suivant ▶ : avancent d'un jour, d'une semaine ou d'un mois selon la vue
 - Bouton « Aujourd'hui » : revient à la période courante
+- Changer de vue part d'aujourd'hui s'il est dans la période affichée, sinon de son premier jour (D16)
+- La vue et la période sont gardées dans l'adresse : retour arrière et rafraîchissement les retrouvent (D16)
 - Indicateur de la période affichée :
   - Jour : « Dimanche 15 novembre 2026 »
-  - Semaine : « Semaine du 16 au 22 novembre »
+  - Semaine : « Semaine du 16 au 22 novembre » ; l'année est ajoutée si la semaine change d'année ou n'est pas dans l'année en cours (D16)
   - Mois : « Novembre 2026 »
 
-**Actions** (dans les trois vues) :
+**Actions** (vues Jour et Semaine ; en vue Mois, depuis la vue Jour du jour cliqué — D16) :
 - Assigner une recette à un créneau via la **fenêtre de choix** (D10, drag & drop prévu en V2)
 - Remplacer la recette d'un créneau rempli (« Changer », même fenêtre de choix, portions de la nouvelle recette — D13)
 - Retirer une recette d'un créneau
 - Régler le nombre de portions du repas (− / +, minimum 1) ; par défaut, celui de la recette (D7)
 - Voir le détail d'une recette depuis le planning
+- Dans la fenêtre de choix, voir « déjà 2× cette semaine » à côté d'une recette déjà planifiée dans la **semaine du créneau choisi** (lundi → dimanche), rien si elle n'y est pas (dépassement, D17)
 
 **Fenêtre de choix de recette** (D10, partagée par le Planning et l'Accueil) :
 - S'ouvre depuis un créneau vide (« + Ajouter » / « + Choisir une recette ») ou depuis « Changer » sur un créneau rempli (D13) ; son titre rappelle le créneau (ex : « Mardi 25 novembre · Soir »)
@@ -157,6 +176,7 @@ Chaque repas planifié est rattaché à une **date** (AAAA-MM-JJ) et à un **cr�
 - [ ] Je peux basculer entre les vues Jour, Semaine et Mois
 - [ ] Je peux naviguer avec les flèches dans chaque vue, et revenir à aujourd'hui
 - [ ] Un repas planifié apparaît à la même date dans les trois vues
+- [ ] Les mois de 28, 29, 30 et 31 jours et les semaines à cheval sur deux mois ou deux années s'affichent correctement
 - [ ] Je peux assigner n'importe quelle recette à n'importe quel créneau
 - [ ] Je peux retirer une recette d'un créneau
 - [ ] Les modifications sont persistées en base
@@ -190,7 +210,7 @@ Chaque repas planifié est rattaché à une **date** (AAAA-MM-JJ) et à un **cr�
 **Affichage** :
 - Période affichée et nombre de repas planifiés sur la période (ex : « Du 16 au 22 novembre · 9 repas », « Mardi 24 novembre 2026 · 2 repas », « Novembre 2026 · 32 repas ») — D14
 - Rayon (titre de section) et son sous-total — D15
-- Liste des ingrédients avec quantité totale et coût
+- Liste des ingrédients avec leur image, quantité totale et coût (D12)
 - Case à cocher pour chaque ingrédient
 - Total général dans le ticket, en colonne de droite qui reste visible au défilement (sous la liste sur téléphone) — D15
 - **Dans le panier** : nombre d'ingrédients cochés sur le nombre total (ex : « 3 / 12 ») — D10
@@ -213,6 +233,7 @@ Chaque repas planifié est rattaché à une **date** (AAAA-MM-JJ) et à un **cr�
 - [ ] L'état des cases est persisté, séparément pour chaque période
 - [ ] Si aucun repas n'est planifié sur la période, afficher un message explicatif
 - [ ] « Dans le panier » et « Reste à payer » suivent les cases cochées ; sans case cochée, le reste à payer est égal au total, toutes cochées il vaut 0,00 €
+- [ ] Chaque ligne affiche l'image de l'ingrédient à côté de son nom (D12)
 
 **Hors périmètre** : Liste de courses d'une période passée ou future (seule la période courante est proposée), période personnalisée, conversion d'unités, export PDF, partage.
 
