@@ -1,4 +1,5 @@
 import { startRouter } from './router.js';
+import * as homeView from './views/homeView.js';
 import * as recipesView from './views/recipesView.js';
 import * as recipeDetailView from './views/recipeDetailView.js';
 import * as recipeFormView from './views/recipeFormView.js';
@@ -8,6 +9,7 @@ import * as ingredientsView from './views/ingredientsView.js';
 import * as notFoundView from './views/notFoundView.js';
 
 const routes = [
+    { pattern: 'home', view: homeView },
     { pattern: 'recipes', view: recipesView },
     { pattern: 'recipes/new', view: recipeFormView },
     { pattern: 'recipes/:id', view: recipeDetailView },
@@ -21,5 +23,5 @@ startRouter({
     container: document.getElementById('app'),
     routes,
     notFoundView,
-    defaultRoute: 'recipes',
+    defaultRoute: 'home',
 });

@@ -1,5 +1,5 @@
 import { ApiError, get, put, remove } from '../api.js';
-import { capitalize, formatLongDay, formatPlanningPeriod, toDate } from '../dates.js';
+import { formatLongDay, formatPlanningPeriod, formatShortWeekday, slotLabel, toDate } from '../dates.js';
 import { clearErrors, el, formatEuros, showErrors } from '../dom.js';
 import { SLOTS, plate, pricePerServing } from '../recipe.js';
 import { pickRecipe } from '../recipePicker.js';
@@ -12,11 +12,8 @@ const VIEWS = [
     { value: 'month', label: 'Mois' },
 ];
 
-const SHORT_WEEKDAY = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', timeZone: 'UTC' });
 /** « LUN » (en majuscules par le CSS) */
-const shortWeekday = (isoDate) => SHORT_WEEKDAY.format(toDate(isoDate)).replace('.', '');
-/** « Lun. » : en-têtes du calendrier du mois (maquette) */
-const monthHeader = (isoDate) => capitalize(SHORT_WEEKDAY.format(toDate(isoDate)));
+const shortWeekday = (isoDate) => formatShortWeekday(isoDate).replace('.', '');
 
 /** En-tête de ligne « LUN 30 » (maquette) ; le nom complet du jour est lu par les lecteurs d'écran. */
 function dayHeading(isoDate) {
@@ -26,8 +23,6 @@ function dayHeading(isoDate) {
     ];
 }
 
-/** « Lundi 30 novembre · Midi » : titre de la fenêtre de choix (SPEC F3) et libellés accessibles */
-const slotLabel = (isoDate, slot) => `${formatLongDay(isoDate)} · ${slot}`;
 
 const slotKey = (date, slot) => `${date}-${slot}`;
 
@@ -401,7 +396,7 @@ export async function render(container, params) {
             class: 'calendar__header',
             // Chaque bouton de jour porte déjà le nom complet du jour.
             'aria-hidden': 'true',
-        }, monthHeader(date)));
+        }, formatShortWeekday(date)));
 
         const days = period.grid.map((date) => {
             const number = el('span', { class: 'calendar__number' }, String(toDate(date).getUTCDate()));

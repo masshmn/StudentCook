@@ -14,6 +14,15 @@ const dayMonth = (date) => `${dayNumber(date)} ${DAY_MONTH.formatToParts(date).f
 /** @param {string} text @returns {string} */
 export const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
+const SHORT_WEEKDAY = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', timeZone: 'UTC' });
+
+/**
+ * « Mer. » : calendrier du mois et créneaux libres de l'Accueil (maquette).
+ * @param {string} isoDate AAAA-MM-JJ
+ * @returns {string}
+ */
+export const formatShortWeekday = (isoDate) => capitalize(SHORT_WEEKDAY.format(toDate(isoDate)));
+
 /**
  * « Mardi 1er décembre » : en-têtes et libellés accessibles du planning.
  * @param {string} isoDate AAAA-MM-JJ
@@ -24,7 +33,6 @@ export function formatLongDay(isoDate) {
     return `${capitalize(WEEKDAY.format(date))} ${dayMonth(date)}`;
 }
 
-const SHORT_WEEKDAY = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', timeZone: 'UTC' });
 const SHORT_MONTH = new Intl.DateTimeFormat('fr-FR', { month: 'short', timeZone: 'UTC' });
 
 /**
@@ -34,8 +42,17 @@ const SHORT_MONTH = new Intl.DateTimeFormat('fr-FR', { month: 'short', timeZone:
  */
 export function formatShortDay(isoDate) {
     const date = toDate(isoDate);
-    return `${capitalize(SHORT_WEEKDAY.format(date))} ${dayNumber(date)} ${SHORT_MONTH.format(date)}`;
+    return `${formatShortWeekday(isoDate)} ${dayNumber(date)} ${SHORT_MONTH.format(date)}`;
 }
+
+/**
+ * « Lundi 30 novembre · Midi » : titre de la fenêtre de choix (SPEC F3) et libellés accessibles
+ * des créneaux (Planning et Accueil).
+ * @param {string} isoDate AAAA-MM-JJ
+ * @param {string} slot Midi ou Soir
+ * @returns {string}
+ */
+export const slotLabel = (isoDate, slot) => `${formatLongDay(isoDate)} · ${slot}`;
 
 /**
  * Intervalle de dates, bornes incluses : « 29 novembre », « 23 au 29 novembre »,
