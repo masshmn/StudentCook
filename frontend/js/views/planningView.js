@@ -1,10 +1,9 @@
 import { ApiError, get, put, remove } from '../api.js';
 import { capitalize, formatLongDay, formatPlanningPeriod, toDate } from '../dates.js';
 import { clearErrors, el, formatEuros, showErrors } from '../dom.js';
-import { plate, pricePerServing } from '../recipe.js';
+import { SLOTS, plate, pricePerServing } from '../recipe.js';
 import { pickRecipe } from '../recipePicker.js';
 
-const SLOTS = ['Midi', 'Soir'];
 const PERIOD_TITLE_ID = 'planning-period';
 // Valeurs de l'API (?view=) et libellés du sélecteur (SPEC F3) ; la vue par défaut est choisie par le serveur.
 const VIEWS = [

@@ -20,6 +20,13 @@ final class PeriodService
         return (new DateTimeImmutable('today'))->format(self::DATE_FORMAT);
     }
 
+    /** @return list<string> aujourd'hui et les $count - 1 jours suivants, AAAA-MM-JJ */
+    public function daysFromToday(int $count): array
+    {
+        $today = new DateTimeImmutable('today');
+        return $this->daysBetween($today, $today->modify('+' . ($count - 1) . ' days'));
+    }
+
     /**
      * Semaine du lundi au dimanche contenant $date.
      *
