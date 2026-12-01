@@ -101,7 +101,7 @@ export async function render(container) {
             'aria-labelledby': headingId,
             dataset: { slotKey: slotKey(date, slot) },
         },
-        meal === undefined ? false : plate(meal.recipe.name),
+        meal === undefined ? false : plate(meal.recipe),
         el('div', { class: 'home-meal__body' }, el('h3', { class: 'home-meal__label', id: headingId }, slot), ...body),
         // F5 : coût par portion (la maquette montrait le coût du repas).
         meal === undefined ? false : pricePerServing(meal.recipe, { class: 'price home-meal__price' }));

@@ -2,7 +2,7 @@
 
 Outil utilisé : Gemini (à noter pour la décision Dx et dans le journal).
 
-Les sujets reprennent les noms de `database/seed.sql`. Chaque image est enregistrée dans `originals/` (ignoré par git), sous le nom indiqué, avec son extension d'origine (`.png`, `.jpg`, `.jpeg` ou `.webp`), par exemple `originals/tofu.jpeg`. Lance ensuite `sh convert.sh` : il crée `tofu.webp` (256 px, ~3 Ko), le seul fichier qu'on commite (D12).
+Les sujets reprennent les noms de `database/seed.sql`. Chaque image est enregistrée dans `originals/ingredients/` ou `originals/recipes/` (ignoré par git), sous le nom indiqué, avec son extension d'origine (`.png`, `.jpg`, `.jpeg` ou `.webp`), par exemple `originals/ingredients/tofu.jpeg`. Lance ensuite `sh convert.sh` : il crée le WebP dans `frontend/img/`, le seul fichier qu'on commite (D12, voir `README.md`).
 
 ## Modèles communs
 

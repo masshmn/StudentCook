@@ -1,6 +1,6 @@
 // F0 : consultation seule du référentiel, aucun bouton créer / modifier / supprimer.
 import { get, ApiError } from '../api.js';
-import { groupByAisle, formatUnitPrice } from '../ingredientCatalog.js';
+import { groupByAisle, formatUnitPrice, thumbnail } from '../ingredientCatalog.js';
 import { el, showErrors } from '../dom.js';
 
 // Même point de rupture que le CSS (760 px, voir tokens.css) : cartes repliées sur mobile.
@@ -13,7 +13,7 @@ function countIngredients(count) {
 
 function createRow(ingredient) {
     return el('tr', {},
-        el('th', { scope: 'row' }, ingredient.name),
+        el('th', { scope: 'row' }, el('span', { class: 'table__item' }, thumbnail(ingredient), ingredient.name)),
         el('td', { class: 'table__number' }, formatUnitPrice(ingredient)),
     );
 }

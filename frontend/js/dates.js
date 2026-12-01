@@ -33,6 +33,18 @@ export function formatLongDay(isoDate) {
     return `${capitalize(WEEKDAY.format(date))} ${dayMonth(date)}`;
 }
 
+const SHORT_MONTH = new Intl.DateTimeFormat('fr-FR', { month: 'short', timeZone: 'UTC' });
+
+/**
+ * « Mer. 25 nov. » : liste des jours de « Ajouter au planning » (maquette de la fiche).
+ * @param {string} isoDate AAAA-MM-JJ
+ * @returns {string}
+ */
+export function formatShortDay(isoDate) {
+    const date = toDate(isoDate);
+    return `${formatShortWeekday(isoDate)} ${dayNumber(date)} ${SHORT_MONTH.format(date)}`;
+}
+
 /**
  * « Lundi 30 novembre · Midi » : titre de la fenêtre de choix (SPEC F3) et libellés accessibles
  * des créneaux (Planning et Accueil).

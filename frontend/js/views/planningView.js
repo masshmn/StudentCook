@@ -1,10 +1,9 @@
 import { ApiError, get, put, remove } from '../api.js';
 import { formatLongDay, formatPlanningPeriod, formatShortWeekday, slotLabel, toDate } from '../dates.js';
 import { clearErrors, el, formatEuros, showErrors } from '../dom.js';
-import { plate, pricePerServing } from '../recipe.js';
+import { SLOTS, plate, pricePerServing } from '../recipe.js';
 import { pickRecipe } from '../recipePicker.js';
 
-const SLOTS = ['Midi', 'Soir'];
 const PERIOD_TITLE_ID = 'planning-period';
 // Valeurs de l'API (?view=) et libellés du sélecteur (SPEC F3) ; la vue par défaut est choisie par le serveur.
 const VIEWS = [
@@ -269,7 +268,7 @@ export async function render(container, params) {
     function filledSlot(date, slot, meal) {
         const label = slotLabel(date, slot);
         return el('div', { class: 'slot', dataset: { slotKey: slotKey(date, slot) } },
-            plate(meal.recipe.name),
+            plate(meal.recipe),
             el('div', { class: 'slot__body' },
                 el('a', {
                     class: 'slot__recipe',
@@ -330,7 +329,7 @@ export async function render(container, params) {
     function filledDayCard(date, slot, meal) {
         const label = slotLabel(date, slot);
         return [
-            plate(meal.recipe.name, 'plate--day'),
+            plate(meal.recipe, 'plate--day'),
             el('a', {
                 class: 'day-slot__recipe',
                 href: `#/recipes/${meal.recipe.id}`,

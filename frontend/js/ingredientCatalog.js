@@ -1,5 +1,5 @@
-// Référentiel d'ingrédients (F0), partagé par l'écran Ingrédients et le formulaire de recette.
-import { formatEuros } from './dom.js';
+// Affichage du référentiel d'ingrédients (F0) : groupement par rayon, prix unitaire, miniature.
+import { formatEuros, localImage } from './dom.js';
 
 const COMPARE_NAMES = new Intl.Collator('fr').compare;
 
@@ -32,3 +32,13 @@ export function groupByAisle(ingredients) {
 export function formatUnitPrice(ingredient) {
     return `${formatEuros(ingredient.price_per_unit)} / ${ingredient.unit}`;
 }
+
+/**
+ * Miniature de l'ingrédient, toujours à côté de son nom (D12). Image qui ne charge pas : retirée, le nom suffit.
+ * @param {{ image: string }} ingredient
+ * @returns {HTMLImageElement}
+ */
+export const thumbnail = ({ image }) => localImage('ingredients', image, {
+    class: 'thumbnail',
+    onError: (event) => event.currentTarget.remove(),
+});
