@@ -33,6 +33,10 @@
     --butter: #FFD45C;           /* prix, surlignage */
     --butter-light: #FFF1C2;
 
+    /* Créneaux du calendrier du mois (étiquettes de repas, texte encre dessus) */
+    --slot-noon: var(--butter);
+    --slot-evening: #EEC6BC;
+
     --success: #2E6B3F;
     --success-bg: #E3F1E6;
     --error: #A8261A;

@@ -695,15 +695,44 @@ button.badge[aria-pressed="true"]::before {
 /* ---------- Navigation de période (◀ titre ▶ Aujourd'hui) ---------- */
 .period-nav {
     display: flex;
-    flex-wrap: wrap;
+    flex: 0 1 auto;
     align-items: center;
-    gap: var(--space-2) var(--space-3);
-    margin-bottom: var(--space-4);
+    gap: var(--space-3);
+    min-width: 0;
+}
+
+/* Chevrons ‹ › de la maquette, dessinés en CSS (le glyphe « ‹ » est minuscule dans nos polices) ;
+   le nom du bouton est dans son aria-label. */
+.period-nav > .button--icon {
+    flex-shrink: 0;
+}
+
+.period-nav > .button--icon::before {
+    content: "";
+    width: 0.6rem;
+    height: 0.6rem;
+    border-bottom: 2px solid currentColor;
+    border-left: 2px solid currentColor;
+}
+
+.period-nav__previous::before {
+    margin-left: 0.2rem; /* centre optique : la pointe est à gauche */
+    transform: rotate(45deg);
+}
+
+.period-nav__next::before {
+    margin-right: 0.2rem;
+    transform: rotate(-135deg);
 }
 
 .period-nav__title {
+    /* Largeur fixe, texte centré : les flèches ne bougent pas d'une vue ou d'une période à l'autre.
+       27rem tient « Semaine du 30 septembre au 6 octobre » ; une semaine sur deux années passe sur 2 lignes. */
+    flex: 0 1 27rem; /* rétrécit seulement si la place manque (tablette) */
+    min-width: 0;
     margin: 0;
-    min-width: 12rem;
+    text-align: center;
+    text-wrap: balance;
     font-family: var(--font-heading);
     font-size: var(--text-l);
     font-weight: 700;
@@ -853,22 +882,121 @@ button.badge[aria-pressed="true"]::before {
     background: var(--butter-light);
 }
 
-/* Compteur en cases (maquette) plutôt qu'en pastille. */
-.slot .counter {
+/* Compteur en cases (maquette) plutôt qu'en pastille, dans les vues Semaine et Jour. */
+.slot .counter,
+.day-slot .counter {
     flex: none;
     border-radius: var(--radius-s);
     overflow: hidden;
 }
 
-.slot .counter button {
+.slot .counter button,
+.day-slot .counter button {
     border-radius: 0;
 }
 
-.slot .counter output {
+.slot .counter output,
+.day-slot .counter output {
     align-self: stretch;
     display: grid;
     place-items: center;
     border-inline: var(--border);
+}
+
+/* ---------- Planning : vue Jour (une carte par créneau, maquette) ---------- */
+.day-slots {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: var(--space-5);
+}
+
+.day-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-6) var(--space-5);
+    border: var(--border);
+    border-radius: var(--radius-l);
+    background: var(--card);
+    text-align: center;
+}
+
+.day-slot__label {
+    margin: 0;
+    color: var(--ink-soft);
+    font-family: var(--font-body);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.plate--day {
+    width: 9rem;
+    height: 9rem;
+    font-size: var(--text-xxl);
+}
+
+.day-slot__recipe {
+    color: var(--ink);
+    font-family: var(--font-heading);
+    font-size: var(--text-xl);
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+}
+
+.day-slot__recipe:hover {
+    text-decoration: underline;
+}
+
+.day-slot__details,
+.day-slot__empty {
+    margin: 0;
+    color: var(--ink-soft);
+}
+
+.day-slot__servings {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+}
+
+/* Compteur large de la maquette : « − | 2 pers. | + ». */
+.day-slot .counter button {
+    width: 2.75rem;
+    height: 2.75rem;
+    font-size: var(--text-l);
+}
+
+.day-slot .counter output {
+    min-width: 7rem;
+}
+
+/* Maquette : « 2 pers. » et le coût en police de titre, pas en chasse fixe. */
+.day-slot .counter output,
+.day-slot__cost {
+    font-family: var(--font-heading);
+    font-size: var(--text-l);
+}
+
+.day-slot__cost {
+    padding: var(--space-1) var(--space-2);
+}
+
+.day-slot__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2);
+}
+
+.day-slot__add {
+    flex: none;
+    padding: 0 var(--space-5);
 }
 
 /* ---------- Planning : calendrier du mois ---------- */
@@ -882,43 +1010,109 @@ button.badge[aria-pressed="true"]::before {
 }
 
 .calendar__header {
-    padding: var(--space-2);
-    background: var(--paper-dark);
-    font-size: var(--text-xs);
+    padding: var(--space-3) var(--space-2);
+    border-bottom: var(--border); /* maquette : trait épais sous les jours de la semaine */
+    color: var(--ink-soft);
+    font-size: var(--text-s);
     font-weight: 700;
+    letter-spacing: 0.04em;
     text-align: center;
-    text-transform: uppercase;
 }
 
 .calendar__day {
-    min-height: 6rem;
-    padding: var(--space-1);
+    display: flex;
+    min-width: 0;
+    min-height: 7.5rem;
+    padding: var(--space-2);
     border-top: var(--border-soft);
     border-right: var(--border-soft);
-    font-size: var(--text-xs);
 }
+
+/* Première semaine (cases 8 à 14, après les 7 en-têtes) : le trait épais des en-têtes suffit. */
+.calendar__day:nth-child(-n + 14) { border-top: none; }
 
 .calendar__day:nth-child(7n) { border-right: none; }
 
 .calendar__number {
-    font-family: var(--font-numbers);
+    display: grid;
+    place-items: center;
+    align-self: flex-start; /* le rond du jour courant ne s'étire pas sur toute la case */
+    min-width: 2rem;
+    height: 2rem;
+    font-family: var(--font-heading);
+    font-size: var(--text-l);
     font-weight: 700;
+    line-height: 1;
 }
 
 .calendar__day--outside-month {
-    background: var(--paper-dark);
-    color: var(--ink-soft);
+    background: var(--paper);
 }
 
+/* Jours hors du mois : numéro pâle (décoratif, masqué aux lecteurs d'écran). */
+.calendar__day--outside-month .calendar__number {
+    color: var(--line-soft);
+}
+
+/* Maquette : numéro du jour courant dans un rond encre. */
 .calendar__day[aria-current="date"] .calendar__number {
-    padding: 0 var(--space-1);
-    border-radius: var(--radius-s);
-    background: var(--butter);
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--paper);
 }
 
-.calendar__day select {
-    width: 100%;
-    font-size: var(--text-xs);
+/* Un jour du mois est un bouton qui ouvre sa vue Jour (D16) : toute la case est cliquable. */
+.calendar__open {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-1);
+    min-width: 0;
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-s);
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.calendar__open:hover {
+    background: var(--paper);
+}
+
+/* Étiquette de repas : beurre le midi, rose le soir ; nom sur une ligne, coupé par « … », nom complet dans title. */
+.calendar__meal {
+    overflow: hidden;
+    padding: 0.125rem var(--space-2);
+    border-radius: var(--radius-s);
+    background: var(--slot-noon);
+    font-size: var(--text-s);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.calendar__meal[data-slot="Soir"],
+.calendar-legend__swatch[data-slot="Soir"] {
+    background: var(--slot-evening);
+}
+
+/* Légende sous le calendrier : « ▬ Midi ▬ Soir  Touche un jour… » */
+.calendar-legend__item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin-right: var(--space-4);
+}
+
+.calendar-legend__swatch {
+    width: 1rem;
+    height: 0.625rem;
+    border-radius: 2px;
+    background: var(--slot-noon);
 }
 
 /* ---------- Compteur de portions − / + ---------- */
@@ -1067,6 +1261,52 @@ button.badge[aria-pressed="true"]::before {
 /* Sélecteur « Aujourd'hui | Semaine | Mois » au-dessus des rayons. */
 .shopping-period {
     margin-bottom: var(--space-5);
+}
+
+/* ---------- Planning : disposition de l'écran (maquette, #14) ----------
+   Flex qui passe à la ligne plutôt qu'une grille : sur tablette, les boutons descendent sous le titre
+   quand la place manque au lieu de l'écraser. Ordinateur : titre | Aujourd'hui | liste de courses ;
+   mobile (@media en fin de fichier) : la liste de courses passe en bas, pleine largeur (order). */
+.planning-screen {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0 var(--space-3);
+}
+
+.planning-screen__title {
+    flex: 1 1 auto;
+    margin-bottom: var(--space-5);
+}
+
+.planning-screen__title h1 { margin: 0; }
+
+.planning-screen__today,
+.planning-screen__shopping {
+    margin-bottom: var(--space-5);
+}
+
+.planning-screen > .planning-toolbar,
+.planning-screen > .planning-scroll,
+.planning-screen > .planning__help {
+    flex-basis: 100%;
+    min-width: 0;
+}
+
+/* Maquette : « Jour | Semaine | Mois » puis ‹ période › sur une ligne, à la hauteur des boutons (#14). */
+.planning-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-4);
+    margin-bottom: var(--space-5);
+}
+
+.planning-views > button {
+    min-width: 6.5rem; /* trois segments de même largeur, comme sur la maquette */
+    min-height: 2.5rem;
+    font-size: var(--text-m);
+    font-weight: 600;
 }
 
 /* ---------- Carte de rayon (référentiel d'ingrédients) ---------- */
@@ -1776,18 +2016,188 @@ textarea:focus-visible {
         text-align: left;
     }
 
-    /* Tableau de la semaine : défilement horizontal plutôt qu'écrasement */
-    .planning-scroll {
-        overflow-x: auto;
+    /* ---------- Planning (maquette mobile, #14) ---------- */
+    /* Planning compact sur téléphone : tailles et marges réduites pour voir la période avec peu de défilement. */
+    .planning-screen__title,
+    .planning-screen__today {
+        margin-bottom: var(--space-3);
     }
 
-    .planning {
-        min-width: 40rem;
+    .planning-screen__today {
+        min-height: 2.25rem;
+        padding: var(--space-1) var(--space-3);
+        font-size: var(--text-s);
+    }
+
+    .planning-screen .page-header__subtitle {
+        margin-top: 0;
+        font-size: var(--text-s);
+    }
+
+    .planning-screen__shopping {
+        order: 1; /* après le planning et l'aide */
+        flex-basis: 100%;
+        margin-top: var(--space-3);
+    }
+
+    .planning-screen > .planning-toolbar {
+        margin-bottom: var(--space-3);
+    }
+
+    .planning-screen > .planning__help {
+        margin-top: var(--space-2);
+        font-size: var(--text-xs);
+    }
+
+    /* Vue et ‹ période › l'une sous l'autre, en pleine largeur. */
+    .planning-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: var(--space-2);
+    }
+
+    .planning-views > button {
+        flex: 1;
+        min-width: 0;
+        min-height: 2.25rem;
+        font-size: var(--text-s);
+    }
+
+    .period-nav__title {
+        flex: 1;
+        font-size: var(--text-m);
+    }
+
+    .period-nav > .button--icon {
+        width: 2.25rem;
+        min-height: 2.25rem;
+    }
+
+    /* Semaine : tableau à la largeur de l'écran (plus de défilement horizontal). Sans assiette ni « Changer »
+       (maquette) : nom et prix, puis le compteur et × ; « Changer » reste dans la vue Jour. */
+    .planning thead th:first-child {
+        width: 3.5rem;
+    }
+
+    .planning th,
+    .planning td {
+        padding: var(--space-1) var(--space-2);
+    }
+
+    .planning thead th {
+        padding-block: var(--space-2);
+    }
+
+    .planning__day-number {
+        font-size: var(--text-l);
+    }
+
+    /* Semaine : nom, prix et compteur serrés ; le compteur garde des cases de 1,75 rem (cible tactile). */
+    .slot {
+        gap: var(--space-1) var(--space-2);
+        min-height: 0;
+        font-size: var(--text-s);
+    }
+
+    .slot .counter button {
+        width: 1.75rem;
+        height: 1.75rem;
+    }
+
+    .slot .counter output {
+        min-width: 1.5rem;
+    }
+
+    .slot__add {
+        min-width: 0;
+        min-height: 2rem;
+        padding-inline: var(--space-2);
+        font-size: var(--text-s);
+    }
+
+    /* Jour : cartes plus basses (assiette, nom, compteur et boutons réduits). */
+    .day-slots {
+        gap: var(--space-3);
+    }
+
+    .day-slot {
+        gap: var(--space-2);
+        padding: var(--space-4) var(--space-3);
+    }
+
+    .plate--day {
+        width: 5rem;
+        height: 5rem;
+        font-size: var(--text-xl);
+    }
+
+    .day-slot__recipe {
+        font-size: var(--text-l);
+    }
+
+    .day-slot__details {
+        font-size: var(--text-s);
+    }
+
+    .day-slot .counter button {
+        width: 2.25rem;
+        height: 2.25rem;
+        font-size: var(--text-m);
+    }
+
+    .day-slot .counter output {
+        min-width: 5rem;
+    }
+
+    .day-slot .counter output,
+    .day-slot__cost {
+        font-size: var(--text-m);
+    }
+
+    .day-slot__actions .button {
+        min-height: 2.25rem;
+        padding: var(--space-1) var(--space-3);
+        font-size: var(--text-s);
+    }
+
+    .slot .plate,
+    .slot__change {
+        display: none;
+    }
+
+    .slot__body {
+        flex-basis: 100%;
+    }
+
+    .planning__help-change {
+        display: none;
+    }
+
+    /* Mois : chaque repas devient une barre de couleur (le nom reste dans title et l'aria-label du jour). */
+    .calendar__header {
+        padding: var(--space-2) 0;
+        font-size: var(--text-xs);
+        letter-spacing: 0;
     }
 
     .calendar__day {
-        min-height: 4rem;
+        min-height: 3.5rem;
+        padding: var(--space-1);
     }
+
+    .calendar__number {
+        min-width: 1.5rem;
+        height: 1.5rem;
+        font-size: var(--text-s);
+    }
+
+    .calendar__meal {
+        height: 0.375rem;
+        padding: 0;
+        border-radius: var(--radius-round);
+        font-size: 0;
+    }
+
 
     .aisle-grid {
         grid-template-columns: minmax(0, 1fr);

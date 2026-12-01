@@ -1,6 +1,7 @@
 # Spécification fonctionnelle — Student Cook
 
-> Version 2.4 — 29 novembre 2026
+> Version 2.5 — 30 novembre 2026
+> Changements v2.5 (D16) : planning (F3), vue Mois en lecture (un jour ouvre sa vue Jour), date de départ au changement de vue, vue et période gardées dans l'adresse, titre de semaine avec l'année si besoin.
 > Changements v2.4 (D15) : liste de courses (F4), sous-total par rayon, ticket dans une colonne de droite, bouton « Tout décocher », montants arrondis par ligne puis additionnés (comme un ticket de caisse).
 > Changements v2.3 (D14) : liste de courses (F4), nombre de repas de la période sous le titre, sélecteur « Aujourd'hui | Semaine | Mois ».
 > Changements v2.2 (D10, écarts avec la maquette V1) : écran Accueil (F5, page de démarrage), fenêtre de choix de recette à la place du menu déroulant (F3), ajout au planning depuis la fiche recette (F3), « Dans le panier » et « Reste à payer » dans la liste de courses (F4).
@@ -122,18 +123,20 @@ Chaque repas planifié est rattaché à une **date** (AAAA-MM-JJ) et à un **cr�
 **Vues** (sélecteur « Jour | Semaine | Mois ») :
 - **Jour** : 1 jour × 2 créneaux (midi, soir)
 - **Semaine** : tableau 7 jours (lundi → dimanche) × 2 créneaux — **vue par défaut**
-- **Mois** : calendrier du mois (semaines en lignes, lundi → dimanche en colonnes), chaque case affiche le midi et le soir du jour ; les jours hors du mois sont grisés
+- **Mois** : calendrier du mois (semaines en lignes, lundi → dimanche en colonnes), chaque case affiche le nom des plats du midi et du soir ; un clic sur un jour ouvre sa vue **Jour** (D16) ; les jours hors du mois sont grisés, sans repas ni clic
 
 **Navigation** :
 - Affichage par défaut : vue Semaine, semaine courante
 - Boutons ◀ précédent / suivant ▶ : avancent d'un jour, d'une semaine ou d'un mois selon la vue
 - Bouton « Aujourd'hui » : revient à la période courante
+- Changer de vue part d'aujourd'hui s'il est dans la période affichée, sinon de son premier jour (D16)
+- La vue et la période sont gardées dans l'adresse : retour arrière et rafraîchissement les retrouvent (D16)
 - Indicateur de la période affichée :
   - Jour : « Dimanche 15 novembre 2026 »
-  - Semaine : « Semaine du 16 au 22 novembre »
+  - Semaine : « Semaine du 16 au 22 novembre » ; l'année est ajoutée si la semaine change d'année ou n'est pas dans l'année en cours (D16)
   - Mois : « Novembre 2026 »
 
-**Actions** (dans les trois vues) :
+**Actions** (vues Jour et Semaine ; en vue Mois, depuis la vue Jour du jour cliqué — D16) :
 - Assigner une recette à un créneau via la **fenêtre de choix** (D10, drag & drop prévu en V2)
 - Remplacer la recette d'un créneau rempli (« Changer », même fenêtre de choix, portions de la nouvelle recette — D13)
 - Retirer une recette d'un créneau
@@ -157,6 +160,7 @@ Chaque repas planifié est rattaché à une **date** (AAAA-MM-JJ) et à un **cr�
 - [ ] Je peux basculer entre les vues Jour, Semaine et Mois
 - [ ] Je peux naviguer avec les flèches dans chaque vue, et revenir à aujourd'hui
 - [ ] Un repas planifié apparaît à la même date dans les trois vues
+- [ ] Les mois de 28, 29, 30 et 31 jours et les semaines à cheval sur deux mois ou deux années s'affichent correctement
 - [ ] Je peux assigner n'importe quelle recette à n'importe quel créneau
 - [ ] Je peux retirer une recette d'un créneau
 - [ ] Les modifications sont persistées en base

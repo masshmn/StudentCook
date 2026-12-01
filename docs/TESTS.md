@@ -1,6 +1,6 @@
 # Cas de test — Student Cook
 
-> 15 cas à vérifier manuellement avant la soutenance : 9 normaux, 5 limites, 1 piège.
+> 16 cas à vérifier manuellement avant la soutenance : 9 normaux, 6 limites, 1 piège.
 > **Ces cas sont figés avant de coder. Toute modification doit être justifiée et versionnée.**
 >
 > **v2.1 (15/11/2026)** — alignement sur SPEC v2.1 :
@@ -25,6 +25,10 @@
 >
 > **v2.6 (29/11/2026)** — justifié par la décision D15 (ticket de caisse, sous-total par rayon, « Tout décocher ») :
 > - CN5 : sous-totaux vérifiés, « Reste à payer » exact (plus « à 1 centime près »), étape « Tout décocher » ajoutée.
+>
+> **v2.7 (30/11/2026)** — justifié par la décision D16 (vue Mois en lecture, état dans l'adresse) :
+> - CN6 : clic sur un jour du mois → vue Jour, adresse gardée après un rafraîchissement.
+> - Ajout de CL6 (mois de 28 / 29 jours, semaine à cheval sur deux années, date invalide).
 
 ---
 
@@ -140,13 +144,16 @@
 2. Cliquer sur ▶ (semaine suivante), vérifier que le planning est vide
 3. Cliquer sur ◀ (semaine précédente)
 4. Passer en vue **Jour**, puis en vue **Mois**
-5. En vue Mois, cliquer sur ▶ puis « Aujourd'hui »
+5. En vue Mois, cliquer sur ▶, rafraîchir la page, puis cliquer sur « Aujourd'hui »
+6. Cliquer sur la case d'aujourd'hui, puis « Retirer du créneau » ; enfin, retour arrière du navigateur
 
 **Résultat attendu** :
-- L'indicateur de période change correctement à chaque action
+- L'indicateur de période change correctement à chaque action (ex. le 30/11/2026 : « Lundi 30 novembre 2026 », « Semaine du 30 novembre au 6 décembre », « Novembre 2026 »)
 - Le planning de la semaine +1 est vide ; le retour affiche à nouveau la recette
-- La recette apparaît dans le créneau Midi d'aujourd'hui dans les vues Jour, Semaine et Mois
-- « Aujourd'hui » ramène au mois courant
+- La recette apparaît dans le créneau Midi d'aujourd'hui dans les vues Jour, Semaine et Mois (en Mois : son nom seulement)
+- Le sous-titre indique « 1 repas sur 2 » (Jour), « sur 14 » (Semaine), « sur 2 × jours du mois » (Mois)
+- Après le rafraîchissement, le mois suivant est toujours affiché (vue et date dans l'adresse) ; « Aujourd'hui » ramène au mois courant
+- Étape 6 : la vue Jour d'aujourd'hui s'ouvre ; après « Retirer du créneau », le Midi affiche « Rien de prévu » et le focus est sur « + Choisir une recette » ; le retour arrière ramène au mois, dont la case n'affiche plus de plat
 
 ---
 
@@ -205,7 +212,7 @@
 
 ---
 
-## Cas limites (5)
+## Cas limites (6)
 
 ### CL1 — Envoyer à l'API un ingrédient hors référentiel
 
@@ -291,6 +298,26 @@
 
 ---
 
+### CL6 — Bornes du calendrier (mois de 28 / 29 jours, changement d'année)
+
+**Pré-requis** : Base réinitialisée.
+
+**Actions** :
+1. Ouvrir `#/planning?view=month&date=2028-02-10`, puis `#/planning?view=month&date=2027-02-10`
+2. Ouvrir `#/planning?view=week&date=2026-12-31`, puis passer en vue **Mois**
+3. Ouvrir `#/planning?view=month&date=2027-01-31` et cliquer sur ◀
+4. Via `curl`, `GET /api/planning?view=month&date=2026-02-30`, puis `?view=year`
+
+**Résultat attendu** :
+- Étape 1 : « Février 2028 », 29 jours non grisés (du mardi 1er au mardi 29), grille de 5 lignes, sous-titre « sur 58 » ; « Février 2027 », 28 jours, grille de 4 lignes sans aucun jour grisé, « sur 56 »
+- Étape 2 : « Semaine du 28 décembre 2026 au 3 janvier 2027 » ; la vue Mois affiche « Décembre 2026 » (premier jour de la semaine)
+- Étape 3 : « Décembre 2026 » (pas de saut de mois depuis un 31)
+- Étape 4 : code 422, `{"errors": {"date": "Date invalide : format AAAA-MM-JJ attendu."}}`, puis `{"errors": {"view": "Vue inconnue."}}` ; dans l'application, la même adresse affiche le message d'erreur
+
+**Justification** : les bornes de mois (28 / 29 / 30 / 31 jours, années bissextiles) et le passage d'une année à l'autre sont calculés par le serveur ; ils ne se voient pas avec le mois courant seul.
+
+---
+
 ## Cas piège (1)
 
 ### CP1 — Liste du mois courant et frontière de mois
@@ -313,7 +340,7 @@
 ## Checklist de vérification finale
 
 Avant la soutenance, vérifier que :
-- [ ] Les 15 cas passent sur une base réinitialisée (`php database/init.php --reset`)
+- [ ] Les 16 cas passent sur une base réinitialisée (`php database/init.php --reset`)
 - [ ] Tous les messages d'erreur sont en français
 - [ ] Les montants sont affichés en euros avec 2 décimales
 - [ ] Les codes HTTP sont corrects (422, 404, 409)

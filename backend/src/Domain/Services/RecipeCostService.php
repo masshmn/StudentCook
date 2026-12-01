@@ -15,8 +15,20 @@ final class RecipeCostService
      */
     public function costPerServingCents(array $lines, int $servings): int
     {
-        // Un seul arrondi, au résultat final (règle de la SPEC).
-        return (int) round($this->totalThousandthsOfCent($lines) / (1000 * $servings));
+        return $this->costForServingsCents($lines, $servings, 1);
+    }
+
+    /**
+     * Coût d'un repas du planning pour $servings portions (vue Jour, #14) : même proportion que la
+     * liste de courses (D7), quantités × portions du repas ÷ portions de la recette.
+     *
+     * @param list<array<string, int|string>> $lines lignes avec 'quantity', 'price_per_unit' (centimes) et 'unit'
+     * @return int coût en centimes
+     */
+    public function costForServingsCents(array $lines, int $recipeServings, int $servings): int
+    {
+        // Un seul arrondi, au résultat final (règle de la SPEC) : pas « coût par portion arrondi × portions ».
+        return (int) round($this->totalThousandthsOfCent($lines) * $servings / (1000 * $recipeServings));
     }
 
     /**

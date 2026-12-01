@@ -14,18 +14,19 @@ final class PlanningValidator
 {
     // Valeurs de la base (CHECK de meal_planning), gardées telles quelles dans l'URL.
     private const SLOTS = ['Midi', 'Soir'];
-    // Seule vue de #13 ; jour et mois arrivent avec #14.
-    private const VIEWS = ['week'];
+    private const VIEWS = ['day', 'week', 'month'];
+    // SPEC F3 : vue par défaut.
+    private const DEFAULT_VIEW = 'week';
     private const DATE_MESSAGE = 'Date invalide : format AAAA-MM-JJ attendu.';
 
     /**
-     * GET /api/planning?view=week&date=AAAA-MM-JJ ; paramètre absent ou vide = semaine / aujourd'hui.
+     * GET /api/planning?view=day|week|month&date=AAAA-MM-JJ ; paramètre absent ou vide = semaine / aujourd'hui.
      *
      * @param array<string, mixed> $query paramètres de l'URL ($_GET)
-     * @return string|null date demandée, null pour aujourd'hui
+     * @return array{view: string, date: string|null} date null pour aujourd'hui
      * @throws ValidationException
      */
-    public function validatePeriod(array $query): ?string
+    public function validatePeriod(array $query): array
     {
         $errors = [];
 
@@ -40,7 +41,7 @@ final class PlanningValidator
         }
 
         $this->throwIfAny($errors);
-        return $date === '' ? null : $date;
+        return ['view' => $view === '' ? self::DEFAULT_VIEW : $view, 'date' => $date === '' ? null : $date];
     }
 
     /**

@@ -1,4 +1,4 @@
-// Routeur par hash : #/recipes, #/recipes/12… Affiche la vue sans rechargement.
+// Routeur par hash : #/recipes, #/recipes/12, #/planning?view=month… Affiche la vue sans rechargement.
 import { showErrors } from './dom.js';
 import { ApiError } from './api.js';
 
@@ -82,13 +82,18 @@ function setupSkipLink(container) {
 
 /**
  * routes : [{ pattern: 'recipes/:id', view: { render(container, params) } }]
+ * params.query : paramètres après « ? » (URLSearchParams), lus par la vue qui en a besoin (Planning, #14).
  * defaultRoute : cible quand le hash est vide (« / » ou « #/ »)
  */
 export function startRouter({ container, routes, notFoundView, defaultRoute }) {
     let isFirstScreen = true;
 
     async function navigate() {
-        const segments = readSegments(location.hash);
+        // « ? » ne fait pas partie du chemin : #/planning?view=month cherche la route « planning ».
+        const queryStart = location.hash.indexOf('?');
+        const path = queryStart === -1 ? location.hash : location.hash.slice(0, queryStart);
+        const query = new URLSearchParams(queryStart === -1 ? '' : location.hash.slice(queryStart + 1));
+        const segments = readSegments(path);
 
         if (segments !== null && segments.length === 0) {
             // replace : pas d'entrée parasite dans l'historique ; déclenche hashchange.
@@ -103,7 +108,7 @@ export function startRouter({ container, routes, notFoundView, defaultRoute }) {
                 const found = match(route.pattern, segments);
                 if (found !== null) {
                     view = route.view;
-                    params = found;
+                    params = { ...found, query };
                     break;
                 }
             }

@@ -33,10 +33,14 @@ final class RecipeCatalogService
         return $this->filter->apply($this->listWithCost(), $filters);
     }
 
-    /** @return list<array<string, int|string>> recettes triées par nom, avec 'cost_per_serving_cents' */
-    public function listWithCost(): array
+    /**
+     * @param array<int, list<array<string, int|string>>>|null $linesByRecipe lignes déjà lues par l'appelant
+     *     (le planning s'en sert aussi pour le coût des repas : une seule lecture) ; null = lues ici
+     * @return list<array<string, int|string>> recettes triées par nom, avec 'cost_per_serving_cents'
+     */
+    public function listWithCost(?array $linesByRecipe = null): array
     {
-        $linesByRecipe = $this->recipes->findAllIngredientLinesByRecipe();
+        $linesByRecipe ??= $this->recipes->findAllIngredientLinesByRecipe();
 
         $catalogue = array_map(
             function (array $recipe) use ($linesByRecipe): array {
