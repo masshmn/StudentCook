@@ -671,11 +671,6 @@ button.badge[aria-pressed="true"]::before {
     counter-increment: step;
 }
 
-/* Rond centré sur la 1re ligne (ligne de 1,5rem, rond de 2rem), y compris pour une étape longue. */
-.steps li::before {
-    margin-top: -0.25rem;
-}
-
 /* ---------- Ticket récapitulatif (coût, total des courses) ---------- */
 .ticket {
     padding: var(--space-4);
@@ -1719,6 +1714,13 @@ textarea:focus-visible {
     color: var(--paper);
     font-size: var(--text-s);
     font-weight: 700;
+}
+
+/* Fiche recette : rond centré sur la 1re ligne (ligne de 1,5rem, rond de 2rem), y compris pour une étape longue.
+   Après la règle commune ci-dessus : à spécificité égale, la dernière gagne (la marge de 0,25rem du formulaire
+   l'emportait et le rond tombait 8 px trop bas). */
+.steps li::before {
+    margin-top: -0.25rem;
 }
 
 .remove-button {
