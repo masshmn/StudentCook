@@ -80,6 +80,18 @@ export function formatServings(count) {
 }
 
 /**
+ * « 1 portion », « 2 portions » (compteur « Pour combien ? » de la fiche, maquette)
+ * @param {number} count
+ * @returns {string}
+ */
+export function formatPortions(count) {
+    return `${count} ${count > 1 ? 'portions' : 'portion'}`;
+}
+
+/** Créneaux d'un jour, valeurs du CHECK de meal_planning (planning et fiche). */
+export const SLOTS = ['Midi', 'Soir'];
+
+/**
  * « 15 min · 2 pers. » (forme courte de la maquette pour les cartes du catalogue)
  * @param {{ prep_time: number, servings: number }} recipe
  * @returns {string}

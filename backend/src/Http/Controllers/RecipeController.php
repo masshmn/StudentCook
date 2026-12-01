@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace StudentCook\Http\Controllers;
 
 use StudentCook\Domain\Exceptions\RecipeNotFoundException;
+use StudentCook\Domain\Services\PlanningService;
 use StudentCook\Domain\Services\RecipeCatalogService;
 use StudentCook\Domain\Services\RecipeService;
 use StudentCook\Http\AbstractController;
@@ -32,10 +33,12 @@ final class RecipeController extends AbstractController
     // GET /api/recipes/{id} — id inexistant : RecipeNotFoundException, convertie en 404 par index.php.
     public function show(int $id): void
     {
-        $recipe = $this->catalog->detailWithCost($id) ?? throw new RecipeNotFoundException();
+        $recipe = $this->catalog->detailWithCost($id, RecipeValidator::SERVINGS_MAX)
+            ?? throw new RecipeNotFoundException();
 
         $detail = self::formatSummary($recipe);
         $detail['total_cost_cents'] = $recipe['total_cost_cents'];
+        $detail['meal_costs_cents'] = $recipe['meal_costs_cents'];
         // price_per_unit n'est pas exposé : l'écran affiche le coût de la ligne, déjà calculé.
         $detail['ingredients'] = array_map(fn (array $ingredient): array => [
             'id' => $ingredient['id'],
@@ -47,6 +50,7 @@ final class RecipeController extends AbstractController
         ], $recipe['ingredients']);
         $detail['steps'] = $recipe['steps'];
         $detail['meals'] = (new RecipeService())->mealCounts($id);
+        $detail['plannable_days'] = PlanningService::plannableDays();
 
         $this->json($detail);
     }

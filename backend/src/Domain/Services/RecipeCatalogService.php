@@ -56,10 +56,12 @@ final class RecipeCatalogService
 
     /**
      * Détail avec coût par portion, coût total, et ingrédients triés par nom avec leur coût ('cost_cents').
+     * 'meal_costs_cents' : coût d'un repas de 1 à $maxServings portions (« 2 portions · 2,24 € » de la fiche, #37),
+     * calculé comme dans le planning pour que les deux écrans affichent le même centime (D16).
      *
-     * @return array<string, int|string|list<array<string, int|string>>>|null null si l'id n'existe pas
+     * @return array<string, int|string|list<int>|list<array<string, int|string>>>|null null si l'id n'existe pas
      */
-    public function detailWithCost(int $id): ?array
+    public function detailWithCost(int $id, int $maxServings): ?array
     {
         $recipe = $this->recipes->findById($id);
         if ($recipe === null) {
@@ -69,6 +71,7 @@ final class RecipeCatalogService
         $lines = $recipe['ingredients'];
         $recipe['cost_per_serving_cents'] = $this->costs->costPerServingCents($lines, $recipe['servings']);
         $recipe['total_cost_cents'] = $this->costs->totalCents($lines);
+        $recipe['meal_costs_cents'] = $this->costs->mealCostsCents($lines, $recipe['servings'], $maxServings);
         $recipe['ingredients'] = NameSorter::sortByName(array_map(
             function (array $line): array {
                 $line['cost_cents'] = $this->costs->lineCostCents($line['quantity'], $line['price_per_unit'], $line['unit']);

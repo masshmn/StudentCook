@@ -24,6 +24,19 @@ export function formatLongDay(isoDate) {
     return `${capitalize(WEEKDAY.format(date))} ${dayMonth(date)}`;
 }
 
+const SHORT_WEEKDAY = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', timeZone: 'UTC' });
+const SHORT_MONTH = new Intl.DateTimeFormat('fr-FR', { month: 'short', timeZone: 'UTC' });
+
+/**
+ * « Mer. 25 nov. » : liste des jours de « Ajouter au planning » (maquette de la fiche).
+ * @param {string} isoDate AAAA-MM-JJ
+ * @returns {string}
+ */
+export function formatShortDay(isoDate) {
+    const date = toDate(isoDate);
+    return `${capitalize(SHORT_WEEKDAY.format(date))} ${dayNumber(date)} ${SHORT_MONTH.format(date)}`;
+}
+
 /**
  * Intervalle de dates, bornes incluses : « 29 novembre », « 23 au 29 novembre »,
  * « 1er au 30 novembre », « 30 novembre au 6 décembre » (le mois n'est répété que s'il change).
