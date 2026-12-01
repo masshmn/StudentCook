@@ -26,6 +26,31 @@ final class PlanningRepository extends AbstractRepository
     }
 
     /**
+     * Nombre de repas par recette sur la période (D17). Une seule requête : les recettes absentes de la
+     * période n'ont pas de ligne (compteur à 0 pour l'appelant). Les portions ne comptent pas, un repas = 1.
+     *
+     * @param string $start AAAA-MM-JJ, inclus
+     * @param string $end AAAA-MM-JJ, inclus
+     * @return array<int, int> nombre de repas, indexé par identifiant de recette
+     */
+    public function countByRecipeBetween(string $start, string $end): array
+    {
+        $statement = $this->pdo->prepare(
+            'SELECT recipe_id, COUNT(*) AS meal_count
+             FROM meal_planning
+             WHERE meal_date BETWEEN :start AND :end
+             GROUP BY recipe_id'
+        );
+        $statement->execute([':start' => $start, ':end' => $end]);
+
+        $counts = [];
+        foreach ($statement->fetchAll() as $row) {
+            $counts[(int) $row['recipe_id']] = (int) $row['meal_count'];
+        }
+        return $counts;
+    }
+
+    /**
      * Ajoute le repas ou remplace celui du créneau (UNIQUE(meal_date, meal_slot)).
      * Une seule requête : la recette est lue au moment de l'écriture, donc une recette supprimée
      * entre-temps (autre onglet) n'insère rien au lieu de lever une erreur de clé étrangère.

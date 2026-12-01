@@ -35,6 +35,13 @@ export function plate(name, modifier) {
     return el('span', { class: modifier === undefined ? 'plate' : `plate ${modifier}`, 'aria-hidden': 'true' }, initial);
 }
 
+/**
+ * « 1 recette » / « 8 recettes » : nombre de résultats du catalogue et de la fenêtre de choix.
+ * @param {number} count
+ * @returns {string}
+ */
+export const countLabel = (count) => (count > 1 ? `${count} recettes` : `${count} recette`);
+
 // data-diet correspond aux couleurs de components.css. Partagée avec le formulaire de recette.
 // shortLabel : libellé des points de régime (maquette : « Végé »).
 export const DIETS = [

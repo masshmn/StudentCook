@@ -20,7 +20,7 @@ final class RecipeController extends AbstractController
         $this->catalog = new RecipeCatalogService();
     }
 
-    // GET /api/recipes?is_vegetarian=1&is_halal=1&max_cost_cents=250&max_prep_time=20 (F2)
+    // GET /api/recipes?is_vegetarian=1&is_halal=1&max_cost_cents=250&max_prep_time=20&q=creme (F2, q = recherche par nom, D17)
     // Paramètres invalides : ValidationException, convertie en 422 par index.php.
     public function index(): void
     {

@@ -1,6 +1,7 @@
 # Spécification fonctionnelle — Student Cook
 
-> Version 2.5 — 30 novembre 2026
+> Version 2.6 — 1er décembre 2026
+> Changements v2.6 (D17, dépassement #41) : recherche de recettes par nom (F2, catalogue et fenêtre de choix), compteur « déjà n× cette semaine » dans la fenêtre de choix (F3).
 > Changements v2.5 (D16) : planning (F3), vue Mois en lecture (un jour ouvre sa vue Jour), date de départ au changement de vue, vue et période gardées dans l'adresse, titre de semaine avec l'année si besoin.
 > Changements v2.4 (D15) : liste de courses (F4), sous-total par rayon, ticket dans une colonne de droite, bouton « Tout décocher », montants arrondis par ligne puis additionnés (comme un ticket de caisse).
 > Changements v2.3 (D14) : liste de courses (F4), nombre de repas de la période sous le titre, sélecteur « Aujourd'hui | Semaine | Mois ».
@@ -96,6 +97,7 @@ Les ingrédients forment un **référentiel fixe** fourni par `database/seed.sql
 - Régime alimentaire : végétarien, végan, sans gluten, halal (choix multiples)
 - Budget maximum par portion (curseur ou saisie)
 - Temps de préparation maximum (curseur ou saisie)
+- Recherche par nom (dépassement, D17) : champ « Rechercher une recette », dans le catalogue et dans la fenêtre de choix du planning
 
 **Logique de suggestion** : règle déterministe simple
 - Afficher les recettes qui respectent **tous** les filtres actifs
@@ -108,7 +110,15 @@ Les ingrédients forment un **référentiel fixe** fourni par `database/seed.sql
 - [ ] Je peux réinitialiser les filtres
 - [ ] Chaque filtre écarte au moins une recette (validé dans les données de départ)
 
-**Hors périmètre** : Algorithme de recommandation intelligent, historique des préférences, recherche par nom (`humain/DEPASSEMENT.md`, piste 10).
+**Recherche par nom** (dépassement, D17) :
+- [ ] Le champ ne garde que les recettes dont le **nom contient** le texte saisi ; majuscules et accents ignorés (« creme » trouve « Crème… », « PATES » trouve « Pâtes… »)
+- [ ] Combinée aux régimes, au budget et au temps (ET logique) ; le tri reste celui de F2 (coût puis nom)
+- [ ] Texte vide ou fait seulement d'espaces : le filtre est inactif
+- [ ] Le nombre de résultats et le message « Aucune recette ne correspond » tiennent compte de la recherche ; « Réinitialiser les filtres » vide aussi le champ et apparaît dès qu'un texte est saisi
+- [ ] Texte de plus de 100 caractères : message sur le champ (422)
+- [ ] La fenêtre de choix du planning utilise le même champ et la même règle (même paramètre de l'API)
+
+**Hors périmètre** : Algorithme de recommandation intelligent, historique des préférences, recherche dans les ingrédients ou les étapes, recherche approchée (fautes de frappe), suggestions automatiques (`humain/DEPASSEMENT.md`, piste 10).
 
 ---
 
@@ -142,6 +152,7 @@ Chaque repas planifié est rattaché à une **date** (AAAA-MM-JJ) et à un **cr�
 - Retirer une recette d'un créneau
 - Régler le nombre de portions du repas (− / +, minimum 1) ; par défaut, celui de la recette (D7)
 - Voir le détail d'une recette depuis le planning
+- Dans la fenêtre de choix, voir « déjà 2× cette semaine » à côté d'une recette déjà planifiée dans la **semaine du créneau choisi** (lundi → dimanche), rien si elle n'y est pas (dépassement, D17)
 
 **Fenêtre de choix de recette** (D10, partagée par le Planning et l'Accueil) :
 - S'ouvre depuis un créneau vide (« + Ajouter » / « + Choisir une recette ») ou depuis « Changer » sur un créneau rempli (D13) ; son titre rappelle le créneau (ex : « Mardi 25 novembre · Soir »)

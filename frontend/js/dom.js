@@ -229,14 +229,23 @@ export function showFieldErrors(form, errors) {
             continue;
         }
 
-        const messageId = `${ERROR_ID_PREFIX}${name}`;
-        const existingHelp = field.getAttribute('aria-describedby');
-        field.setAttribute('aria-invalid', 'true');
-        field.setAttribute('aria-describedby', existingHelp ? `${existingHelp} ${messageId}` : messageId);
-        field.after(el('p', { class: 'field-error', id: messageId }, String(message)));
+        showFieldError(field, name, message);
     }
 
     showErrors(form, withoutField);
+}
+
+/**
+ * Marque un champ invalide et pose son message juste dessous (aria-invalid, aria-describedby).
+ * Pour un champ hors <form> (recherche de recettes, D17) ; `name` sert à l'id du message.
+ * Le message est retiré par clearErrors() du conteneur.
+ */
+export function showFieldError(field, name, message) {
+    const messageId = `${ERROR_ID_PREFIX}${name}`;
+    const existingHelp = field.getAttribute('aria-describedby');
+    field.setAttribute('aria-invalid', 'true');
+    field.setAttribute('aria-describedby', existingHelp ? `${existingHelp} ${messageId}` : messageId);
+    field.after(el('p', { class: 'field-error', id: messageId }, String(message)));
 }
 
 const EURO_FORMAT = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });

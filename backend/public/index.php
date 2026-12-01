@@ -27,6 +27,7 @@ const API_ROUTES = [
     ['PUT', '/api/recipes/{id}', RecipeController::class, 'update'],
     ['DELETE', '/api/recipes/{id}', RecipeController::class, 'destroy'],
     ['GET', '/api/planning', PlanningController::class, 'index'],
+    ['GET', '/api/planning/counts', PlanningController::class, 'counts'],
     ['PUT', '/api/planning/{date}/{slot}', PlanningController::class, 'assign'],
     ['DELETE', '/api/planning/{date}/{slot}', PlanningController::class, 'destroy'],
     ['GET', '/api/shopping', ShoppingController::class, 'index'],

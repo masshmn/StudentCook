@@ -286,6 +286,17 @@ button.badge[aria-pressed="true"]::before {
     font-weight: 800;
 }
 
+/* Recherche par nom (D17) : en tête de l'encadré des filtres, et au-dessus de la liste de la fenêtre de choix. */
+.search-field {
+    max-width: 28rem;
+}
+
+.search-field label {
+    color: var(--ink-soft);
+    font-size: var(--text-s);
+    font-weight: 700;
+}
+
 /* ---------- Boîte, prix, assiette ---------- */
 .box {
     padding: var(--space-4);
@@ -1929,6 +1940,23 @@ textarea:focus-visible {
 
 .picker__cancel {
     width: 100%;
+}
+
+.picker .search-field {
+    max-width: none;
+    margin-top: var(--space-3);
+    padding-bottom: var(--space-3);
+}
+
+/* Compteur de répétitions (D17) : en encre, pas en gris, pour ressortir du temps et des régimes. */
+.picker__repeat {
+    color: var(--ink);
+    font-weight: 700;
+}
+
+.picker__empty {
+    margin: 0 0 var(--space-4);
+    color: var(--ink-soft);
 }
 
 /* ---------- Messages ---------- */

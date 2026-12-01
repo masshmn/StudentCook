@@ -17,12 +17,15 @@ final class RecipeFilterValidator
     private const ACTIVE_DIET_VALUE = '1';
     // 9 chiffres tiennent dans un int PHP sans débordement (soit 9 999 999,99 € au plus).
     private const MAX_DIGITS = 9;
+    // Recherche par nom (D17) : aucun nom de recette n'approche cette taille, la limite évite
+    // seulement de comparer un texte démesuré à chaque recette.
+    private const MAX_SEARCH_LENGTH = 100;
 
     /**
      * Toutes les erreurs sont renvoyées d'un coup (un message par champ).
      *
      * @param array<string, mixed> $query paramètres de l'URL ($_GET)
-     * @return array{diets: list<string>, max_cost_cents: int|null, max_prep_time: int|null}
+     * @return array{diets: list<string>, max_cost_cents: int|null, max_prep_time: int|null, search: string|null}
      *     forme reprise telle quelle par RecipeFilterService::apply()
      * @throws ValidationException
      */
@@ -55,6 +58,18 @@ final class RecipeFilterValidator
             $errors['max_prep_time'] = 'Temps invalide : indique un nombre entier de minutes positif.';
         }
 
+        $search = null;
+        $rawSearch = $query['q'] ?? '';
+        if (!is_string($rawSearch)) {
+            // « q[]=a » : un tableau n'est pas un texte à chercher.
+            $errors['q'] = 'Recherche invalide : indique un texte.';
+        } else {
+            $search = $this->optionalSearch($rawSearch);
+            if ($search === false) {
+                $errors['q'] = 'Recherche trop longue : ' . self::MAX_SEARCH_LENGTH . ' caractères au plus.';
+            }
+        }
+
         if ($errors !== []) {
             throw new ValidationException($errors);
         }
@@ -63,7 +78,23 @@ final class RecipeFilterValidator
             'diets' => $diets,
             'max_cost_cents' => $maxCostCents,
             'max_prep_time' => $maxPrepTime,
+            'search' => $search,
         ];
+    }
+
+    /**
+     * Texte cherché dans le nom des recettes (D17). Un texte vide ou fait seulement d'espaces désactive
+     * le filtre ; la longueur est comptée après avoir retiré les espaces de début et de fin.
+     *
+     * @return string|null|false null si absent (filtre inactif), false si trop long
+     */
+    private function optionalSearch(string $value): string|null|false
+    {
+        $text = trim($value);
+        if ($text === '') {
+            return null;
+        }
+        return mb_strlen($text, 'UTF-8') > self::MAX_SEARCH_LENGTH ? false : $text;
     }
 
     /**
