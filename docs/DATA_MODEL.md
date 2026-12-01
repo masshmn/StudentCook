@@ -178,6 +178,9 @@ CREATE TABLE shopping_check (
 - Les cases sont indépendantes d'une période à l'autre (cocher dans « mois » ne coche pas « semaine »)
 - `period_start` est toujours calculé par le Service (lundi pour une semaine, 1er pour un mois), jamais pris tel quel du client
 - La clé primaire couvre déjà la recherche par période (pas d'index supplémentaire)
+- L'API dit `day` / `week` / `month` ; `ShoppingCheckRepository` les traduit en `jour` / `semaine` / `mois` (valeurs du `CHECK`), le schéma ne change pas
+- Routes (#16) : `PUT /api/shopping/checks/{id}?period=…` coche (`INSERT … ON CONFLICT … DO UPDATE SET is_checked = excluded.is_checked`), `DELETE /api/shopping/checks/{id}?period=…` décoche (même requête avec 0), `DELETE /api/shopping/checks?period=…` décoche toute la période, bouton « Tout décocher » (un seul `DELETE`, sans transaction). Ingrédient inconnu ou période absente / invalide : 422
+- `GET /api/shopping` renvoie `checked` sur chaque ligne, `aisle_totals` (sous-total par rayon, dans l'ordre des rayons ; `[]` si la liste est vide) et `remaining_cents` (« Reste à payer », D10) : somme des `cost_cents` des lignes non cochées (D15)
 
 ---
 
@@ -217,28 +220,22 @@ ORDER BY mp.meal_date, mp.meal_slot;
 ### Liste de courses pour une période
 
 ```sql
-SELECT
-    i.id,
-    i.aisle,
-    i.name,
-    i.unit,
-    SUM(ri.quantity) AS total_quantity,
-    ROUND(SUM(ri.quantity * i.price_per_unit
-              / CASE WHEN i.unit = 'unité' THEN 1.0 ELSE 1000.0 END)) AS total_cost_cents,
-    COALESCE(sc.is_checked, 0) AS is_checked
+SELECT i.id AS ingredient_id, i.name, i.aisle, i.unit, i.price_per_unit,
+       ri.quantity, mp.servings AS meal_servings, r.servings AS recipe_servings
 FROM meal_planning mp
-JOIN recipe_ingredients ri ON mp.recipe_id = ri.recipe_id
-JOIN ingredients i ON ri.ingredient_id = i.id
-LEFT JOIN shopping_check sc
-       ON sc.period_type = :type
-      AND sc.period_start = :debut
-      AND sc.ingredient_id = i.id
-WHERE mp.meal_date BETWEEN :debut AND :fin
-GROUP BY i.id, i.aisle, i.name, i.unit
-ORDER BY i.aisle, i.name;
+JOIN recipes r ON r.id = mp.recipe_id
+JOIN recipe_ingredients ri ON ri.recipe_id = mp.recipe_id
+JOIN ingredients i ON i.id = ri.ingredient_id
+WHERE mp.meal_date BETWEEN :start AND :end
+ORDER BY CASE aisle WHEN 'Fruits & Légumes' THEN 1 … WHEN 'Autres' THEN 6 END, i.name;
 ```
 
-**Note** : `:type`, `:debut` et `:fin` sont calculés par le Service à partir de la date du jour (voir SPEC §4 « Périodes »).
+**Note** : la requête renvoie **une ligne par ingrédient et par repas**, sans `SUM` (`ShoppingRepository`). L'agrégation est faite par `ShoppingListService` (#15), car elle suit la règle D7 de la SPEC § 4 :
+- quantité exacte = Σ `quantity × meal_servings / recipe_servings`, gardée en **fraction d'entiers** (un `SUM` en SQL donnerait un réel : 3 × 200/3 g = 199,99… g) ;
+- quantité affichée = arrondi **supérieur** de cette somme ; coût d'une ligne calculé sur la somme exacte (formule de `RecipeCostService`) puis arrondi au centime **une seule fois** ; sous-totaux par rayon, total et reste à payer = **sommes des lignes arrondies**, comme un ticket de caisse (D15) : ce qui est affiché s'additionne toujours.
+- Rayons dans l'ordre de la SPEC (`IngredientRepository::AISLE_ORDER`), pas alphabétique ; noms re-triés en français à l'écran.
+- Le nombre de repas de la période (`meal_count`, D14) est un `SELECT COUNT(*) FROM meal_planning WHERE meal_date BETWEEN :start AND :end`, sur les mêmes bornes.
+- `:start` et `:end` sont calculés par le Service à partir de la date du jour (voir SPEC § 4 « Périodes »).
 
 ---
 

@@ -10,6 +10,19 @@ use StudentCook\Domain\AbstractRepository;
 final class IngredientRepository extends AbstractRepository
 {
     /**
+     * Ordre des rayons de la SPEC (§ 4 « Rayons »), écrit une seule fois : référentiel (F0)
+     * et liste de courses (F4). « aisle » sans préfixe : seule la table ingredients a cette colonne.
+     */
+    public const AISLE_ORDER = "CASE aisle
+                                    WHEN 'Fruits & Légumes' THEN 1
+                                    WHEN 'Épicerie' THEN 2
+                                    WHEN 'Frais' THEN 3
+                                    WHEN 'Surgelés' THEN 4
+                                    WHEN 'Viandes & Poissons' THEN 5
+                                    WHEN 'Autres' THEN 6
+                                END";
+
+    /**
      * Rayons dans l'ordre de la SPEC (pas alphabétique), puis nom.
      * Le nom est comparé octet par octet : un nom accentué en tête (« Œufs ») passe
      * en fin de rayon (intl absent de l'image Docker) ; l'écran re-trie en français.
@@ -19,17 +32,9 @@ final class IngredientRepository extends AbstractRepository
     public function findAll(): array
     {
         $statement = $this->pdo->prepare(
-            "SELECT id, name, aisle, price_per_unit, unit
+            'SELECT id, name, aisle, price_per_unit, unit
              FROM ingredients
-             ORDER BY CASE aisle
-                          WHEN 'Fruits & Légumes' THEN 1
-                          WHEN 'Épicerie' THEN 2
-                          WHEN 'Frais' THEN 3
-                          WHEN 'Surgelés' THEN 4
-                          WHEN 'Viandes & Poissons' THEN 5
-                          WHEN 'Autres' THEN 6
-                      END,
-                      name"
+             ORDER BY ' . self::AISLE_ORDER . ', name'
         );
         $statement->execute();
 

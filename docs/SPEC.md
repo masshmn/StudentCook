@@ -1,6 +1,9 @@
 # Spécification fonctionnelle — Student Cook
 
-> Version 2.2 — 29 novembre 2026
+> Version 2.5 — 30 novembre 2026
+> Changements v2.5 (D16) : planning (F3), vue Mois en lecture (un jour ouvre sa vue Jour), date de départ au changement de vue, vue et période gardées dans l'adresse, titre de semaine avec l'année si besoin.
+> Changements v2.4 (D15) : liste de courses (F4), sous-total par rayon, ticket dans une colonne de droite, bouton « Tout décocher », montants arrondis par ligne puis additionnés (comme un ticket de caisse).
+> Changements v2.3 (D14) : liste de courses (F4), nombre de repas de la période sous le titre, sélecteur « Aujourd'hui | Semaine | Mois ».
 > Changements v2.2 (D10, écarts avec la maquette V1) : écran Accueil (F5, page de démarrage), fenêtre de choix de recette à la place du menu déroulant (F3), ajout au planning depuis la fiche recette (F3), « Dans le panier » et « Reste à payer » dans la liste de courses (F4).
 > Changements v2.1 : ingrédients en référentiel fixe (plus de création), filtre halal, planning en vues jour/semaine/mois, liste de courses par jour/semaine/mois courant.
 > Auteurs : [vos noms]
@@ -120,18 +123,20 @@ Chaque repas planifié est rattaché à une **date** (AAAA-MM-JJ) et à un **cr�
 **Vues** (sélecteur « Jour | Semaine | Mois ») :
 - **Jour** : 1 jour × 2 créneaux (midi, soir)
 - **Semaine** : tableau 7 jours (lundi → dimanche) × 2 créneaux — **vue par défaut**
-- **Mois** : calendrier du mois (semaines en lignes, lundi → dimanche en colonnes), chaque case affiche le midi et le soir du jour ; les jours hors du mois sont grisés
+- **Mois** : calendrier du mois (semaines en lignes, lundi → dimanche en colonnes), chaque case affiche le nom des plats du midi et du soir ; un clic sur un jour ouvre sa vue **Jour** (D16) ; les jours hors du mois sont grisés, sans repas ni clic
 
 **Navigation** :
 - Affichage par défaut : vue Semaine, semaine courante
 - Boutons ◀ précédent / suivant ▶ : avancent d'un jour, d'une semaine ou d'un mois selon la vue
 - Bouton « Aujourd'hui » : revient à la période courante
+- Changer de vue part d'aujourd'hui s'il est dans la période affichée, sinon de son premier jour (D16)
+- La vue et la période sont gardées dans l'adresse : retour arrière et rafraîchissement les retrouvent (D16)
 - Indicateur de la période affichée :
   - Jour : « Dimanche 15 novembre 2026 »
-  - Semaine : « Semaine du 16 au 22 novembre »
+  - Semaine : « Semaine du 16 au 22 novembre » ; l'année est ajoutée si la semaine change d'année ou n'est pas dans l'année en cours (D16)
   - Mois : « Novembre 2026 »
 
-**Actions** (dans les trois vues) :
+**Actions** (vues Jour et Semaine ; en vue Mois, depuis la vue Jour du jour cliqué — D16) :
 - Assigner une recette à un créneau via la **fenêtre de choix** (D10, drag & drop prévu en V2)
 - Remplacer la recette d'un créneau rempli (« Changer », même fenêtre de choix, portions de la nouvelle recette — D13)
 - Retirer une recette d'un créneau
@@ -155,6 +160,7 @@ Chaque repas planifié est rattaché à une **date** (AAAA-MM-JJ) et à un **cr�
 - [ ] Je peux basculer entre les vues Jour, Semaine et Mois
 - [ ] Je peux naviguer avec les flèches dans chaque vue, et revenir à aujourd'hui
 - [ ] Un repas planifié apparaît à la même date dans les trois vues
+- [ ] Les mois de 28, 29, 30 et 31 jours et les semaines à cheval sur deux mois ou deux années s'affichent correctement
 - [ ] Je peux assigner n'importe quelle recette à n'importe quel créneau
 - [ ] Je peux retirer une recette d'un créneau
 - [ ] Les modifications sont persistées en base
@@ -176,7 +182,7 @@ Chaque repas planifié est rattaché à une **date** (AAAA-MM-JJ) et à un **cr�
 **afin de** faire mes achats en une seule fois
 
 **Génération** :
-- Basée sur le planning d'une **période courante** au choix (sélecteur « Aujourd'hui | Cette semaine | Ce mois ») :
+- Basée sur le planning d'une **période courante** au choix (sélecteur « Aujourd'hui | Semaine | Mois », D14) :
   - **Jour courant** : repas planifiés aujourd'hui
   - **Semaine courante** : du lundi au dimanche de la semaine en cours — **choix par défaut**
   - **Mois courant** : du 1er au dernier jour du mois en cours
@@ -186,11 +192,11 @@ Chaque repas planifié est rattaché à une **date** (AAAA-MM-JJ) et à un **cr�
 - Calcul du coût total
 
 **Affichage** :
-- Période affichée (ex : « Courses du 16 au 22 novembre »)
-- Rayon (titre de section)
+- Période affichée et nombre de repas planifiés sur la période (ex : « Du 16 au 22 novembre · 9 repas », « Mardi 24 novembre 2026 · 2 repas », « Novembre 2026 · 32 repas ») — D14
+- Rayon (titre de section) et son sous-total — D15
 - Liste des ingrédients avec quantité totale et coût
 - Case à cocher pour chaque ingrédient
-- Total général en bas de page
+- Total général dans le ticket, en colonne de droite qui reste visible au défilement (sous la liste sur téléphone) — D15
 - **Dans le panier** : nombre d'ingrédients cochés sur le nombre total (ex : « 3 / 12 ») — D10
 - **Reste à payer** : coût des ingrédients non cochés, mis à jour à chaque case — D10
 
@@ -198,7 +204,7 @@ Chaque repas planifié est rattaché à une **date** (AAAA-MM-JJ) et à un **cr�
 - Générer la liste (bouton depuis le planning)
 - Choisir la période : jour, semaine ou mois courant
 - Cocher/décocher un ingrédient (persisté, **par période** : cocher dans la liste du mois ne coche pas la liste de la semaine)
-- Réinitialiser toutes les cases de la période affichée
+- « Tout décocher » : décoche toutes les cases de la période affichée (et seulement celles-là) — D15
 
 **Critères d'acceptation** :
 - [ ] La liste agrège correctement les quantités (ex : 2× 200g tomates = 400g)
@@ -207,6 +213,7 @@ Chaque repas planifié est rattaché à une **date** (AAAA-MM-JJ) et à un **cr�
 - [ ] Seuls les repas dont la date est dans la période choisie sont comptés (bornes incluses)
 - [ ] Les ingrédients sont groupés par rayon
 - [ ] Le coût total est affiché en euros
+- [ ] Chaque rayon affiche son sous-total ; la somme des lignes d'un rayon est égale à son sous-total, et la somme des sous-totaux au total (D15)
 - [ ] L'état des cases est persisté, séparément pour chaque période
 - [ ] Si aucun repas n'est planifié sur la période, afficher un message explicatif
 - [ ] « Dans le panier » et « Reste à payer » suivent les cases cochées ; sans case cochée, le reste à payer est égal au total, toutes cochées il vaut 0,00 €
@@ -225,7 +232,7 @@ L'Accueil est la **page de démarrage** : l'adresse vide, le logo et l'entrée �
 
 **Blocs** :
 - **Aujourd'hui** : date du jour, puis le Midi et le Soir. Un créneau rempli affiche la recette (nom, temps, coût par portion) avec un lien vers sa fiche ; un créneau vide affiche « Rien de prévu » et « + Choisir une recette » (fenêtre de choix, F3)
-- **Ma semaine** (semaine courante, lundi → dimanche) : nombre de créneaux remplis sur 14, **total de la liste de courses de la semaine** (le même montant que l'écran Courses, « Cette semaine »), liens « Voir le planning » et « Ouvrir la liste de courses »
+- **Ma semaine** (semaine courante, lundi → dimanche) : nombre de créneaux remplis sur 14, **total de la liste de courses de la semaine** (le même montant que l'écran Courses, « Semaine »), liens « Voir le planning » et « Ouvrir la liste de courses »
 - **Créneaux libres** : les créneaux vides de la semaine courante, **d'aujourd'hui à dimanche** (les jours passés sont ignorés), chacun avec « + » qui ouvre la fenêtre de choix ; s'il n'y en a aucun : « Ta semaine est complète. »
 - **Les moins chères** : les **5 recettes** au plus faible coût par portion (à égalité, par nom), avec un lien vers leur fiche, et un lien « Toutes les recettes »
 
@@ -272,9 +279,10 @@ Affichage (euros) = arrondi(Coût par portion / 100, 2 décimales)
 ```
 Quantité d'un repas (exacte) = quantité recette × portions du repas / portions de la recette
 Quantité affichée (par ingrédient) = arrondi SUPÉRIEUR( Σ quantités exactes des repas de la période )
-Coût d'une ligne = calculé sur la Σ exacte (même formule que ci-dessus)
-Coût total (centimes) = arrondi( Σ coûts des lignes ) — une seule fois, au résultat final
-Reste à payer (centimes) = arrondi( Σ coûts des lignes NON cochées ) — même règle, sur les coûts exacts (D10)
+Coût d'une ligne (centimes) = arrondi( coût de la Σ exacte ) — un seul arrondi par ligne (D15)
+Sous-total d'un rayon = Σ coûts arrondis des lignes du rayon — comme un ticket de caisse (D15)
+Coût total (centimes) = Σ sous-totaux = Σ coûts arrondis des lignes (D15)
+Reste à payer (centimes) = Σ coûts arrondis des lignes NON cochées (D10, D15)
 ```
 Exemple : recette pour 4 avec 200 g de pâtes, planifiée pour 1 → 50 g ; deux repas de 1 portion → 100 g.
 
@@ -346,5 +354,6 @@ Toutes tranchées, détail dans `docs/DECISIONS.md` :
 
 - [x] Interface du planning : **fenêtre de choix** (drag & drop reporté en V2) — D4 (15/11), remplacée par D10 (29/11)
 - [x] Écarts avec la maquette V1 : Accueil (F5), ajout depuis la fiche, « Dans le panier » / « Reste à payer » acceptés ; compteur de répétitions, recherche dans la fenêtre et colonne « Recettes » des ingrédients reportés — D10 (29/11)
+- [x] Arrondi de la liste de courses : **par ligne, puis sommes** (ticket de caisse), sous-total par rayon, « Tout décocher » — D15 (29/11)
 - [x] Décimales des quantités : **0** (entiers : g, mL ou nombre d'unités) — D5
 - [x] Suppression d'une recette planifiée : **bloquée (409) si un repas est à venir** (aujourd'hui compris), autorisée avec ses repas passés sinon — D6 (15/11), remplacée par D11 (29/11)

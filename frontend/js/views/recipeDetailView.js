@@ -125,12 +125,10 @@ export async function render(container, params) {
 
     const perServing = formatEuros(recipe.cost_per_serving_cents);
     const content = [
-        // Bandeau beurre avec l'assiette (D8 assoupli) ; retour à gauche, « Modifier » à droite.
+        // Bandeau beurre avec l'assiette (D8 assoupli) et le retour ; « Modifier la recette » est dans
+        // le panneau d'actions, avec « Supprimer » (un seul lien de modification sur la fiche).
         el('div', { class: 'recipe-hero' },
-            el('div', { class: 'recipe-toolbar' },
-                backButton(),
-                el('a', { class: 'button button--outline', href: `#/recipes/${recipe.id}/edit` }, 'Modifier'),
-            ),
+            el('div', { class: 'recipe-toolbar' }, backButton()),
             plate(recipe, 'plate--large'),
         ),
         el('header', { class: 'recipe-header' },

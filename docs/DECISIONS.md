@@ -53,7 +53,7 @@
 - Les étapes de préparation ne sont **pas** recalculées (texte libre, impossible à ajuster de façon fiable).
 - Le coût par portion est inchangé (il est déjà ramené à 1 portion).
 **Règle associée** : les étapes **n'écrivent pas de quantités** (« Cuire les pâtes », pas « Cuire 200 g de pâtes ») ; les quantités ne vivent que dans la liste d'ingrédients. S'applique au seed et est rappelée dans le formulaire.
-**Arrondi** : par ingrédient, on somme les quantités exactes (fractions) de tous les repas de la période, puis on arrondit **une seule fois, au supérieur** (on n'achète pas 0,5 œuf). Le coût est calculé sur la quantité exacte et arrondi une seule fois, au total.
+**Arrondi** : par ingrédient, on somme les quantités exactes (fractions) de tous les repas de la période, puis on arrondit **une seule fois, au supérieur** (on n'achète pas 0,5 œuf). Le coût est calculé sur la quantité exacte et arrondi une seule fois, au total. *(Arrondi du coût remplacé par D15 : une fois par ligne, puis sommes.)*
 **Écarté** : Toujours compter la recette entière (liste fausse pour un étudiant seul) ; recalculer les étapes ou la fiche recette (fragile, sans gain pour la liste) ; arrondir repas par repas (arrondis cumulés) ; reporter en V2 (coût de migration plus élevé une fois F3/F4 codés).
 
 ## D8 — Design system V1 « Cahier » (26/11/2026)
@@ -79,7 +79,7 @@
 - **Accueil (F5)**, page de démarrage : blocs « Aujourd'hui », « Ma semaine », « Créneaux libres » (d'aujourd'hui à dimanche) et « Les moins chères » (5 recettes). Le montant de « Ma semaine » est **le total de la liste de courses de la semaine** (calcul F4 réutilisé) : un seul chiffre, celui que l'étudiant paiera, sans 2e règle de calcul.
 - **Fenêtre de choix de recette**, partout (Planning et Accueil), **à la place du menu déroulant de D4** : un seul composant pour tous les créneaux. Elle affiche nom, temps, coût par portion et badges régime, du moins cher au plus cher. `<dialog>` natif : focus dans la fenêtre, Échap pour fermer, retour du focus.
 - **Ajouter au planning depuis la fiche recette** : date (par défaut aujourd'hui), créneau, portions (par défaut celles de la recette, D7). Créneau déjà occupé → **refus en 409**, rien n'est écrasé (même logique que D6).
-- **Liste de courses** : « Dans le panier » (cochés / total) et « Reste à payer » (arrondi une seule fois sur la somme exacte des lignes non cochées, comme le total).
+- **Liste de courses** : « Dans le panier » (cochés / total) et « Reste à payer » (arrondi une seule fois sur la somme exacte des lignes non cochées, comme le total). *(Calcul remplacé par D15 : somme des lignes non cochées déjà arrondies.)*
 
 **Raison** : L'Accueil et l'ajout depuis la fiche raccourcissent le parcours principal (« qu'est-ce que je mange, combien je paie ») sans nouvelle donnée : ils réutilisent F2, F3 et F4. La fenêtre remplace le menu pour avoir le même geste partout ; les deux compteurs de courses se calculent à partir de données déjà présentes.
 **Coût assumé** : 1 écran, 1 composant de fenêtre et 1 route d'ajout de plus ; 3 cas de test de plus (CN8, CN9, CL4). La fenêtre demande plus de soin d'accessibilité que le `<select>` natif.
@@ -118,3 +118,41 @@
 **Raison** : Un seul geste au lieu de deux, sans nouvelle route ni nouvelle fenêtre ; le planning est l'endroit où l'on réorganise ses repas.
 **Ce qui ne change pas** : L'ajout depuis la fiche recette (D10, #37) **refuse** toujours un créneau pris (409, rien n'est écrasé) : depuis la fiche, l'utilisateur ne voit pas le planning et ne doit pas écraser un repas par mégarde. Il aura sa propre route.
 **Écarté** : Retirer puis ajouter (deux gestes, pas de remplacement) ; menu déroulant par créneau (remplacé par D10).
+
+## D14 — Écran Courses : nombre de repas et libellés courts (29/11/2026)
+
+**Contexte** : La maquette V1 affiche, sous le titre « Courses », la période suivie du nombre de repas (« Du 23 au 29 novembre · 9 repas ») et un sélecteur « Aujourd'hui | Semaine | Mois ». La SPEC v2.2 ne prévoit pas ce compteur et écrit « Cette semaine » / « Ce mois » (relu lors de la revue de #15).
+**Choix** :
+- Le sous-titre affiche le **nombre de repas planifiés sur la période** (« · 9 repas », « repas » invariable). L'API le renvoie (`meal_count` de `GET /api/shopping`), compté par `ShoppingRepository` sur les mêmes bornes que la liste.
+- Le sélecteur devient « Aujourd'hui | Semaine | Mois » ; « Semaine » reste le choix par défaut.
+**Raison** : Le compteur explique d'où vient la liste (« 9 repas → ces quantités ») sans nouvelle donnée ni nouvelle règle : un `COUNT` sur le planning déjà lu. Les libellés courts tiennent sur une ligne sur mobile ; le titre « Courses » et les dates du sous-titre disent déjà qu'il s'agit de la période courante.
+**Coût assumé** : 1 requête et 1 champ d'API de plus ; SPEC (v2.3) et cas de test (v2.5) mis à jour pour les libellés.
+**Écarté** : Sous-total par rayon (chaque sous-total arrondi séparément : leur somme peut différer d'un centime du total, qui est aussi celui de l'Accueil, D10) *(revu par D15 : accepté avec un arrondi par ligne)* ; compter les repas côté front (il ne reçoit que les ingrédients agrégés).
+
+## D15 — Écran Courses : ticket de caisse, sous-total par rayon et « Tout décocher » (29/11/2026)
+
+**Contexte** : La maquette V1 affiche un sous-total par rayon et le ticket dans une colonne de droite, avec un bouton « Tout décocher ». D14 avait écarté le sous-total : avec l'arrondi unique (D7, D10), la somme des rayons pouvait différer d'un centime du total. Le même écart existait déjà entre les lignes affichées et le total (relu lors de la revue de #16).
+**Choix** :
+- **Arrondi comme un ticket de caisse** : le coût de chaque ligne est calculé sur la quantité exacte puis arrondi au centime **une seule fois** ; le sous-total d'un rayon, le total et « Reste à payer » sont des **sommes de ces lignes arrondies**. Remplace, pour la liste de courses, l'arrondi unique au total de D7 et D10.
+- **Sous-total par rayon** à droite du nom du rayon, calculé par l'API (`aisle_totals` de `GET /api/shopping`) : le front ne fait aucun calcul d'argent.
+- **Colonne de droite** : le ticket (« Dans le panier », « Reste à payer », total) et le bouton restent visibles au défilement ; ils passent sous la liste sur téléphone et iPad (même mise en page que le panneau de la fiche recette).
+- Le bouton « Réinitialiser les cases » devient **« Tout décocher »** (même route `DELETE /api/shopping/checks?period=…`, seule la période affichée est décochée).
+- L'Accueil (F5, « Ma semaine ») **doit** reprendre `total_cents` de `ShoppingListService` (période `week`) et ne jamais recalculer ce total : un seul calcul, un seul chiffre.
+**Raison** : Tout ce qui est affiché s'additionne (lignes → rayons → total ; lignes non cochées → reste à payer), comme sur un vrai ticket : l'étudiant peut vérifier à la main. Le sous-total aide à préparer son passage rayon par rayon.
+**Coût assumé** : Le total peut s'écarter de quelques centimes du coût exact (chaque ligne perd ou gagne au plus ½ centime) ; 1 champ d'API de plus ; SPEC (v2.4), DATA_MODEL, DESIGN_SYSTEM, AGENTS.md et cas de test (CN5) mis à jour.
+**Écarté** : Garder l'arrondi unique et accepter un écart d'un centime entre rayons et total (incohérence visible) ; répartir les centimes d'arrondi entre rayons pour tomber juste (plus de code, un rayon afficherait un centime de plus que ses lignes) ; calculer les sous-totaux dans le front (calcul métier hors des Services).
+
+## D16 — Planning : vue Mois en lecture, état dans l'adresse (30/11/2026)
+
+**Contexte** : Issue #14 (vues Jour et Mois, navigation). La SPEC demande d'assigner et de retirer « dans les trois vues », mais une case du calendrier est trop petite pour le nom, le prix, « Changer », le compteur et × (interview de spec de #14).
+**Choix** :
+- **Vue Mois en lecture** : chaque jour du mois affiche seulement le nom de ses plats (Midi / Soir) et est un bouton qui ouvre **sa vue Jour**, où l'on ajoute, change ou retire. Les jours grisés (hors du mois) n'ont ni repas ni bouton.
+- **Changer de vue** part d'**aujourd'hui** s'il est dans la période affichée, sinon de son **premier jour** (lundi de la semaine, 1er du mois). Ex. : semaine du 28 décembre au 3 janvier → Mois : décembre.
+- **Le serveur calcule tout** : bornes, jours de la période (`days`), grille du mois (`grid`, du lundi avant le 1er au dimanche après le dernier jour), dates de ◀ ▶, date de départ (`anchor`) et nombre de créneaux (`slot_count`) dans `GET /api/planning?view=day|week|month&date=…`. Le navigateur renvoie ces valeurs sans calculer de date.
+- **Vue et date gardées dans l'adresse** (`#/planning?view=month&date=2027-01-01`) : retour arrière et rafraîchissement retrouvent la période ; le menu « Planning » revient à la semaine courante. ◀ ▶ et le sélecteur remplacent l'adresse (`replaceState`, pas d'entrée par clic) ; ouvrir un jour depuis le mois en ajoute une (`pushState`) : le retour arrière ramène au mois.
+- **Titre de la semaine** : sans année (SPEC), sauf si la semaine change d'année (« Semaine du 28 décembre 2026 au 3 janvier 2027 ») ou n'est pas dans l'année en cours (« Semaine du 4 au 10 janvier 2027 »).
+- **Sous-titre** : « N repas sur 2 / 14 / 2 × jours du mois ».
+- **Vue Jour (maquette)** : une carte par créneau (Midi, Soir) avec grande assiette, nom, « 10 min · 1,19 € la portion », compteur « − 2 pers. + », **coût du repas** et « Changer » / « Retirer du créneau » ; créneau vide : « Rien de prévu » et « + Choisir une recette ». Le coût du repas (`cost_cents` de chaque repas dans `GET /api/planning`) suit la proportion de D7 (coût de la recette × portions du repas ÷ portions de la recette), calculé par `RecipeCostService` et **arrondi une seule fois** : 3 portions à 1,49 € donnent 4,46 €, pas 4,47 €. La recette elle-même ne change pas (D7).
+**Raison** : Un calendrier lisible d'un coup d'œil ; les actions restent à un clic, dans une vue où elles tiennent. Un seul endroit pour les règles de dates (PHP, fuseau de `bootstrap.php`).
+**Coût assumé** : En vue Mois, ajouter un repas demande un clic de plus ; SPEC (v2.5), DESIGN_SYSTEM et cas de test (CN6, CL6) mis à jour.
+**Écarté** : Créneaux complets dans chaque case (illisible, surtout sur mobile) ; menu déroulant par créneau (D4, remplacé par D10) ; calculer les dates dans le navigateur (deux règles de fuseau et de mois à maintenir) ; garder la période en `localStorage` (perdue d'un onglet à l'autre, invisible dans l'adresse).

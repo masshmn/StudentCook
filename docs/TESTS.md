@@ -1,6 +1,6 @@
 # Cas de test — Student Cook
 
-> 15 cas à vérifier manuellement avant la soutenance : 9 normaux, 5 limites, 1 piège.
+> 16 cas à vérifier manuellement avant la soutenance : 9 normaux, 6 limites, 1 piège.
 > **Ces cas sont figés avant de coder. Toute modification doit être justifiée et versionnée.**
 >
 > **v2.1 (15/11/2026)** — alignement sur SPEC v2.1 :
@@ -18,6 +18,17 @@
 > **v2.4 (29/11/2026)** — justifié par la décision D11 (suppression bloquée seulement par un repas à venir) :
 > - CL2 : suppression bloquée dès la fiche (fenêtre « Suppression impossible »), puis 409 au `curl` avec le nouveau message.
 > - Ajout de CL5 (recette planifiée seulement dans le passé : supprimée avec ses repas passés).
+>
+> **v2.5 (29/11/2026)** — justifié par la décision D14 (écran Courses) :
+> - Libellés du sélecteur : « Semaine » et « Mois » au lieu de « Cette semaine » et « Ce mois » (CN4, CN5, CN8, CP1).
+> - CN4 : la période affichée indique aussi le nombre de repas planifiés.
+>
+> **v2.6 (29/11/2026)** — justifié par la décision D15 (ticket de caisse, sous-total par rayon, « Tout décocher ») :
+> - CN5 : sous-totaux vérifiés, « Reste à payer » exact (plus « à 1 centime près »), étape « Tout décocher » ajoutée.
+>
+> **v2.7 (30/11/2026)** — justifié par la décision D16 (vue Mois en lecture, état dans l'adresse) :
+> - CN6 : clic sur un jour du mois → vue Jour, adresse gardée après un rafraîchissement.
+> - Ajout de CL6 (mois de 28 / 29 jours, semaine à cheval sur deux années, date invalide).
 
 ---
 
@@ -90,15 +101,15 @@
 **Actions** :
 1. Planifier « Pâtes au pesto » **aujourd'hui** au Midi
 2. Planifier « Salade de pâtes » un **autre jour de la semaine courante** au Soir
-3. Aller sur l'écran Liste de courses (période par défaut : « Cette semaine »)
+3. Aller sur l'écran Liste de courses (période par défaut : « Semaine »)
 4. Choisir « Aujourd'hui »
-5. Choisir « Ce mois »
+5. Choisir « Mois »
 
 **Résultat attendu** :
 - Étape 3 : les pâtes apparaissent avec 350g (agrégation correcte), ingrédients groupés par rayon, coût total en euros, toutes les cases décochées
 - Étape 4 : seuls les ingrédients de « Pâtes au pesto » apparaissent (pâtes : 200g)
 - Étape 5 : les pâtes apparaissent avec 350g (si les deux jours sont dans le mois courant — sinon voir CP1)
-- La période affichée est indiquée en haut de la liste
+- La période affichée et le nombre de repas sont indiqués en haut de la liste (étape 3 : « · 2 repas », étape 4 : « · 1 repas »)
 
 ---
 
@@ -107,16 +118,20 @@
 **Pré-requis** : Liste de courses générée (CN4).
 
 **Actions** :
-1. Sur « Cette semaine », noter le total et le nombre d'ingrédients (N), puis cocher 3 ingrédients
+1. Sur « Semaine », noter le total et le nombre d'ingrédients (N), puis cocher 3 ingrédients
 2. Rafraîchir la page
-3. Basculer sur « Ce mois »
+3. Basculer sur « Mois »
+4. Revenir sur « Semaine » et cliquer sur « Tout décocher »
 
 **Résultat attendu** :
+- Chaque rayon affiche un sous-total égal à la somme des prix de ses lignes ; la somme des sous-totaux est égale au total (D15)
 - Avant de cocher : « Dans le panier » affiche 0 / N et « Reste à payer » est égal au total
-- Après avoir coché : « Dans le panier » affiche 3 / N et « Reste à payer » = total − coût des 3 ingrédients cochés (à 1 centime près, l'arrondi se faisant une seule fois sur la somme)
+- Après avoir coché : « Dans le panier » affiche 3 / N et « Reste à payer » = total − prix affichés des 3 ingrédients cochés, exactement (D15)
 - Les 3 ingrédients cochés le restent après rafraîchissement, ainsi que les deux compteurs
 - Les autres sont toujours décochés
 - Dans la liste du mois, aucune case n'est cochée (état indépendant par période) et « Reste à payer » y est égal au total
+- Après « Tout décocher » : toutes les cases de la semaine sont décochées, « Dans le panier » affiche 0 / N ; les cases des autres périodes ne changent pas
+- Sur un ordinateur portable, le ticket et « Tout décocher » restent visibles à droite pendant le défilement ; sur téléphone, ils sont sous la liste
 
 ---
 
@@ -129,13 +144,16 @@
 2. Cliquer sur ▶ (semaine suivante), vérifier que le planning est vide
 3. Cliquer sur ◀ (semaine précédente)
 4. Passer en vue **Jour**, puis en vue **Mois**
-5. En vue Mois, cliquer sur ▶ puis « Aujourd'hui »
+5. En vue Mois, cliquer sur ▶, rafraîchir la page, puis cliquer sur « Aujourd'hui »
+6. Cliquer sur la case d'aujourd'hui, puis « Retirer du créneau » ; enfin, retour arrière du navigateur
 
 **Résultat attendu** :
-- L'indicateur de période change correctement à chaque action
+- L'indicateur de période change correctement à chaque action (ex. le 30/11/2026 : « Lundi 30 novembre 2026 », « Semaine du 30 novembre au 6 décembre », « Novembre 2026 »)
 - Le planning de la semaine +1 est vide ; le retour affiche à nouveau la recette
-- La recette apparaît dans le créneau Midi d'aujourd'hui dans les vues Jour, Semaine et Mois
-- « Aujourd'hui » ramène au mois courant
+- La recette apparaît dans le créneau Midi d'aujourd'hui dans les vues Jour, Semaine et Mois (en Mois : son nom seulement)
+- Le sous-titre indique « 1 repas sur 2 » (Jour), « sur 14 » (Semaine), « sur 2 × jours du mois » (Mois)
+- Après le rafraîchissement, le mois suivant est toujours affiché (vue et date dans l'adresse) ; « Aujourd'hui » ramène au mois courant
+- Étape 6 : la vue Jour d'aujourd'hui s'ouvre ; après « Retirer du créneau », le Midi affiche « Rien de prévu » et le focus est sur « + Choisir une recette » ; le retour arrière ramène au mois, dont la case n'affiche plus de plat
 
 ---
 
@@ -166,7 +184,7 @@
 1. Ouvrir http://localhost:8000 (adresse vide)
 2. Dans « Aujourd'hui », sur le Midi, cliquer sur « + Choisir une recette » et choisir « Pâtes au pesto »
 3. Dans « Créneaux libres », cliquer sur « + » d'un autre jour de la semaine et choisir « Salade de pâtes »
-4. Ouvrir l'écran Courses (« Cette semaine »), puis revenir à l'Accueil par le logo
+4. Ouvrir l'écran Courses (« Semaine »), puis revenir à l'Accueil par le logo
 
 **Résultat attendu** :
 - Étape 1 : l'Accueil s'affiche ; « Ma semaine » indique 0 / 14 et un message au lieu d'un total ; « Créneaux libres » liste les créneaux d'aujourd'hui à dimanche, sans les jours passés ; « Les moins chères » montre 5 recettes par coût croissant
@@ -194,7 +212,7 @@
 
 ---
 
-## Cas limites (5)
+## Cas limites (6)
 
 ### CL1 — Envoyer à l'API un ingrédient hors référentiel
 
@@ -280,6 +298,26 @@
 
 ---
 
+### CL6 — Bornes du calendrier (mois de 28 / 29 jours, changement d'année)
+
+**Pré-requis** : Base réinitialisée.
+
+**Actions** :
+1. Ouvrir `#/planning?view=month&date=2028-02-10`, puis `#/planning?view=month&date=2027-02-10`
+2. Ouvrir `#/planning?view=week&date=2026-12-31`, puis passer en vue **Mois**
+3. Ouvrir `#/planning?view=month&date=2027-01-31` et cliquer sur ◀
+4. Via `curl`, `GET /api/planning?view=month&date=2026-02-30`, puis `?view=year`
+
+**Résultat attendu** :
+- Étape 1 : « Février 2028 », 29 jours non grisés (du mardi 1er au mardi 29), grille de 5 lignes, sous-titre « sur 58 » ; « Février 2027 », 28 jours, grille de 4 lignes sans aucun jour grisé, « sur 56 »
+- Étape 2 : « Semaine du 28 décembre 2026 au 3 janvier 2027 » ; la vue Mois affiche « Décembre 2026 » (premier jour de la semaine)
+- Étape 3 : « Décembre 2026 » (pas de saut de mois depuis un 31)
+- Étape 4 : code 422, `{"errors": {"date": "Date invalide : format AAAA-MM-JJ attendu."}}`, puis `{"errors": {"view": "Vue inconnue."}}` ; dans l'application, la même adresse affiche le message d'erreur
+
+**Justification** : les bornes de mois (28 / 29 / 30 / 31 jours, années bissextiles) et le passage d'une année à l'autre sont calculés par le serveur ; ils ne se voient pas avec le mois courant seul.
+
+---
+
 ## Cas piège (1)
 
 ### CP1 — Liste du mois courant et frontière de mois
@@ -289,7 +327,7 @@
 **Actions** :
 1. Dans le planning, planifier « Pâtes au pesto » le **dernier jour du mois courant** au Midi
 2. Planifier « Salade de pâtes » le **1er jour du mois suivant** au Midi
-3. Aller sur l'écran Liste de courses, choisir « Ce mois »
+3. Aller sur l'écran Liste de courses, choisir « Mois »
 
 **Résultat attendu** :
 - Seuls les ingrédients de « Pâtes au pesto » apparaissent (pâtes : 200g, pas 350g)
@@ -302,7 +340,7 @@
 ## Checklist de vérification finale
 
 Avant la soutenance, vérifier que :
-- [ ] Les 15 cas passent sur une base réinitialisée (`php database/init.php --reset`)
+- [ ] Les 16 cas passent sur une base réinitialisée (`php database/init.php --reset`)
 - [ ] Tous les messages d'erreur sont en français
 - [ ] Les montants sont affichés en euros avec 2 décimales
 - [ ] Les codes HTTP sont corrects (422, 404, 409)

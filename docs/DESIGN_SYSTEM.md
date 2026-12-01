@@ -25,6 +25,7 @@
 | `--tomato` | `#E8452C` | Fond d'accent (bouton tomate) — **texte encre dessus** |
 | `--tomato-dark` | `#B3311B` | Liens et focus (5,62:1 sur papier) |
 | `--butter` / `--butter-light` | `#FFD45C` / `#FFF1C2` | Prix, aujourd'hui, survol, bandeau de la fiche (D8 mis à jour) |
+| `--slot-noon` / `--slot-evening` | beurre / `#EEC6BC` | Étiquettes de repas du calendrier du mois et leur légende (Midi / Soir, #14) |
 | `--success` / `--success-bg` | | Notification de succès |
 | `--error` / `--error-bg` | | Erreurs, bouton danger |
 | `--diet-*` | pastels | `vegetarian`, `vegan`, `gluten-free`, `halal` (puces de filtre) |
@@ -166,7 +167,6 @@ Toute la carte est cliquable : le lien du nom s'étend sur la ligne (`::after`),
 <div class="recipe-hero">  <!-- bandeau beurre, l'assiette déborde en bas -->
   <div class="recipe-toolbar">
     <a class="button button--outline button--icon" href="#/recipes" aria-label="Retour aux recettes">←</a>
-    <a class="button button--outline" href="#/recipes/1/edit">Modifier</a>
   </div>
   <span class="plate plate--large" aria-hidden="true">P</span>
 </div>
@@ -207,7 +207,7 @@ Toute la carte est cliquable : le lien du nom s'étend sur la ligne (`::after`),
 </div>
 ```
 
-`.recipe-detail` partage les règles de `.recipe-form` (conteneur et panneau collant, qui passe **sous** le contenu quand celui-ci aurait moins de 36rem). « Ajouter au planning » (#13, D10) viendra dans une 2e boîte au-dessus. « Supprimer » ouvre une fenêtre `.dialog` (`confirmDialog()` : `<dialog>` natif, focus sur « Annuler », Échap annule, focus rendu au bouton) dont le contenu (`body` : paragraphes, `.dialog__list`, `.dialog__warning` en gras, note discrète en `.field__help`) dépend de `meals` (D11) : repas à venir → « Suppression impossible », étapes numérotées et un seul bouton « Fermer » ; sinon liste de ce qui sera supprimé puis « Supprimer ». Espaces insécables avant « ? », « ; » et dans les guillemets. Un 409 tardif (autre onglet) s'affiche dans le panneau (`showErrors()`), une suppression réussie ramène au catalogue avec un `.notification--success` (`setNotice()` puis `showPendingNotice()`). Les pièces s'affichent « × 4 » (`formatQuantity()`).
+Un seul lien de modification : « Modifier la recette » dans le panneau d'actions, à côté de « Supprimer » (le bandeau ne garde que le retour). `.recipe-detail` partage les règles de `.recipe-form` (conteneur et panneau collant, qui passe **sous** le contenu quand celui-ci aurait moins de 36rem). « Ajouter au planning » (#13, D10) viendra dans une 2e boîte au-dessus. « Supprimer » ouvre une fenêtre `.dialog` (`confirmDialog()` : `<dialog>` natif, focus sur « Annuler », Échap annule, focus rendu au bouton) dont le contenu (`body` : paragraphes, `.dialog__list`, `.dialog__warning` en gras, note discrète en `.field__help`) dépend de `meals` (D11) : repas à venir → « Suppression impossible », étapes numérotées et un seul bouton « Fermer » ; sinon liste de ce qui sera supprimé puis « Supprimer ». Espaces insécables avant « ? », « ; » et dans les guillemets. Un 409 tardif (autre onglet) s'affiche dans le panneau (`showErrors()`), une suppression réussie ramène au catalogue avec un `.notification--success` (`setNotice()` puis `showPendingNotice()`). Les pièces s'affichent « × 4 » (`formatQuantity()`).
 
 `.key-figures` : 3 cases sur une ligne, même sur téléphone ; pas de case « Par personne », déjà affiché en grand dans l'en-tête. À l'écran, on dit « personnes » (la donnée reste `servings`). Le coût d'une ligne est arrondi pour l'affichage seulement ; le total et le prix par personne partent de la somme exacte.
 
@@ -226,13 +226,20 @@ Toute la carte est cliquable : le lien du nom s'étend sur la ligne (`::after`),
 ### Navigation de période
 
 ```html
-<div class="period-nav">
-  <button class="button button--outline button--icon" aria-label="Période précédente">◀</button>
-  <h2 class="period-nav__title" aria-live="polite">Semaine du 16 au 22 novembre</h2>
-  <button class="button button--outline button--icon" aria-label="Période suivante">▶</button>
-  <button class="button button--outline button--small">Aujourd'hui</button>
+<div class="planning-toolbar">
+  <div class="segments planning-views" role="group" aria-label="Vue du planning">…</div>
+  <div class="period-nav">
+    <button class="button button--outline button--icon period-nav__previous" aria-label="Période précédente"></button>
+    <h2 class="period-nav__title" aria-live="polite">Semaine du 16 au 22 novembre</h2>
+    <button class="button button--outline button--icon period-nav__next" aria-label="Période suivante"></button>
+  </div>
 </div>
 ```
+
+- Maquette : « Jour | Semaine | Mois » (segments de même largeur) puis ‹ titre › sur une ligne.
+- Le titre a une **largeur fixe** (27 rem, texte centré) : les flèches ne bougent pas d'une vue ou d'une période à l'autre ; une semaine sur deux années passe sur deux lignes. Il ne rétrécit que si la place manque (tablette).
+- Mobile : segments puis ‹ titre › en pleine largeur, l'un sous l'autre ; flèches de 3 rem, titre entre les deux.
+- Chevrons ‹ › dessinés en CSS (`::before`, couleur du texte) : le glyphe « ‹ » est minuscule dans nos polices. Le nom du bouton est dans son `aria-label`.
 
 ### Planning : tableau de la semaine (maquette V1)
 
@@ -270,9 +277,38 @@ Un jour par ligne, Midi et Soir en colonnes ; la ligne du jour courant est surli
 - Lignes compactes (assiette 2,5 rem) ; nom du repas sur une ligne, coupé par « … » si besoin, nom complet dans `title`. Ligne Midi / Soir de l'en-tête soulignée d'un trait épais.
 - Créneau vide : grand bouton en pointillés tomate (`.slot__add`). × : `.icon-button` (bouton icône sans cadre, partagé avec la fenêtre de choix). Le tableau est nommé par le titre de la période (`aria-labelledby`), sans `<caption>` qui le répéterait. Le compteur prend une forme en cases dans un créneau (`.slot .counter`).
 - « Changer » n'est pas sur la maquette : ajouté pour remplacer une recette sans la retirer (#13).
-- Colonnes Midi / Soir de même largeur (`table-layout: fixed`) ; dans une colonne étroite, « Changer », le compteur et × passent sous le nom (`flex-wrap`). `.planning-scroll` permet le défilement horizontal sur mobile.
+- Colonnes Midi / Soir de même largeur (`table-layout: fixed`) ; dans une colonne étroite, « Changer », le compteur et × passent sous le nom (`flex-wrap`).
 - Chaque bouton porte la date et le créneau dans son `aria-label` (« + Ajouter » seul serait ambigu pour un lecteur d'écran). Après une action, la semaine est relue et le focus rendu au même créneau.
-- En-tête : « Générer la liste de courses » (`.button--tomato`, lien vers `#/shopping`, F4). Pas encore là : sélecteur Jour / Semaine / Mois, ◀ ▶ et « Aujourd'hui » (#14), total en € (#15).
+- Écran `.planning-screen` (flex qui passe à la ligne) : titre et sous-titre, « Aujourd'hui » (`.button--outline`), « Générer la liste de courses » (`.button--tomato`, lien vers `#/shopping`, F4), puis `.planning-toolbar` (« Jour | Semaine | Mois » et ‹ titre ›, #14), le planning et l'aide. Sur tablette, les boutons passent sous le titre si la place manque ; sur mobile, la liste de courses passe en bas, pleine largeur (`order`). Le sous-titre donne « N repas sur 2 / 14 / 2 × jours du mois ».
+- Mobile (maquette) : le tableau de la semaine tient dans l'écran (plus de défilement horizontal), sans assiette ni « Changer » (toujours dans la vue Jour), et la phrase de l'aide sur « Changer » (`.planning__help-change`) est masquée ; dans le mois, chaque repas devient une barre de couleur Midi / Soir. Tailles réduites sur téléphone (titre de période, segments, flèches et « Aujourd'hui » à 2,25 rem, lignes de semaine et cartes du jour resserrées, assiette du jour à 5 rem) pour voir la période avec peu de défilement ; les boutons du compteur gardent au moins 1,75 rem (cible tactile).
+- Vue, période et adresse : voir D16 (`#/planning?view=month&date=…`).
+
+### Planning : vue Jour (maquette)
+
+```html
+<div class="day-slots">
+  <section class="day-slot" aria-labelledby="day-slot-Midi" data-slot-key="2026-11-24-Midi">
+    <h3 class="day-slot__label" id="day-slot-Midi">Midi</h3>
+    <span class="plate plate--day" aria-hidden="true">O</span>
+    <a class="day-slot__recipe" href="#/recipes/7">Omelette aux légumes</a>
+    <p class="day-slot__details">10 min · 1,19 € la portion</p>
+    <div class="day-slot__servings">
+      <div class="counter" role="group" aria-label="Portions, Mardi 24 novembre · Midi">…<output>2 pers.</output>…</div>
+      <span class="price day-slot__cost"><span class="visually-hidden">Coût du repas : </span>2,38 €</span>
+    </div>
+    <div class="day-slot__actions">
+      <button class="button button--outline">Changer</button>
+      <button class="button button--outline">Retirer du créneau</button>
+    </div>
+  </section>
+  …
+</div>
+```
+
+- Deux cartes côte à côte, l'une sous l'autre quand il reste moins de 2 × 20 rem. Compteur en cases (comme dans la semaine), plus grand ; « 2 pers. » et le coût en police de titre.
+- Le coût du repas vient de l'API (`cost_cents`, D16) : le front ne calcule aucun montant.
+- « Changer » n'est pas sur la maquette (D13). Créneau vide : « Rien de prévu » et « + Choisir une recette » (`.slot__add`, même libellé que l'Accueil).
+- Après une action, le focus revient au même créneau grâce aux attributs `data-focus` (`recipe`, `minus`, `plus`, `add`), présents dans les vues Jour et Semaine.
 
 ### Fenêtre de choix de recette (D10, `pickRecipe()` dans `js/recipePicker.js`)
 
@@ -308,15 +344,28 @@ Un jour par ligne, Midi et Soir en colonnes ; la ligne du jour courant est surli
 
 ```html
 <div class="calendar">
-  <div class="calendar__header">Lun</div> … <div class="calendar__header">Dim</div>
-  <div class="calendar__day calendar__day--outside-month"><span class="calendar__number">27</span></div>
+  <div class="calendar__header" aria-hidden="true">Lun.</div> … <div class="calendar__header" aria-hidden="true">Dim.</div>
+  <div class="calendar__day calendar__day--outside-month" aria-hidden="true"><span class="calendar__number">30</span></div>
   <div class="calendar__day" aria-current="date">
-    <span class="calendar__number">26</span>
-    <select aria-label="26 novembre, midi">…</select>
-    <select aria-label="26 novembre, soir">…</select>
+    <button type="button" class="calendar__open"
+            aria-label="Mardi 1er décembre. Midi : Salade de pâtes, Soir : Dahl de lentilles. Ouvrir la journée">
+      <span class="calendar__number">1</span>
+      <span class="calendar__meal" data-slot="Midi" title="Midi : Salade de pâtes">Salade de pâtes</span>
+      <span class="calendar__meal" data-slot="Soir" title="Soir : Dahl de lentilles">Dahl de lentilles</span>
+    </button>
   </div>
 </div>
+<p class="planning__help">
+  <span class="calendar-legend__item"><span class="calendar-legend__swatch" data-slot="Midi" aria-hidden="true"></span>Midi</span>
+  <span class="calendar-legend__item"><span class="calendar-legend__swatch" data-slot="Soir" aria-hidden="true"></span>Soir</span>
+  <span>Touche un jour pour l'ouvrir en vue Jour.</span>
+</p>
 ```
+
+- Maquette : en-têtes « Lun. » sur fond blanc soulignés d'un trait épais ; numéros en police de titre ; jour courant dans un rond encre ; jours hors du mois sur fond papier, numéro pâle, sans repas ni bouton, masqués aux lecteurs d'écran.
+- Lecture seule (D16) : un jour du mois est un bouton (toute la case) qui ouvre sa vue Jour ; le focus va alors au titre de la période.
+- Repas en étiquettes de couleur, `--slot-noon` (beurre) le midi et `--slot-evening` (rose) le soir, expliquées par la légende ; `data-slot` garde la valeur de la base (comme `data-aisle`). Le nom du créneau est aussi dans `title` et dans l'`aria-label` du bouton : la couleur n'est jamais la seule information.
+- Nom sur une ligne, coupé par « … ». Les en-têtes de colonne viennent des 7 premières cases (la grille commence toujours un lundi).
 
 ### Compteur de portions (− / +)
 
@@ -336,7 +385,7 @@ Le bouton − est `disabled` à 1.
 
 ```html
 <section class="aisle" data-aisle="Fruits & Légumes">
-  <h2 class="aisle__title">Fruits & Légumes</h2>
+  <h2 class="aisle__title"><span class="aisle-dot" aria-hidden="true"></span>Fruits & Légumes</h2>
   <ul class="shopping-list">
     <li class="item">
       <label>
@@ -350,9 +399,13 @@ Le bouton − est `disabled` à 1.
 </section>
 ```
 
-`data-aisle` reprend **exactement** la valeur `aisle` de la base (valeurs fixées par le `CHECK`) : la couleur du liseré en découle, sans table de correspondance en JS. Un article coché est barré.
+Écran Courses (#15) : `h1` « Courses » (comme le menu) ; la quantité est alignée à droite, contre le prix (`margin-left: auto`). Sous le `h1`, `.page-header__subtitle` donne la période selon son type et le nombre de repas (« Mardi 24 novembre 2026 · 2 repas », « Du 23 au 29 novembre · 9 repas », « Novembre 2026 · 32 repas », `formatPeriod()` de `js/dates.js`, D14), puis `.segments.shopping-period` « Aujourd'hui | Semaine | Mois ». Chaque ligne a sa case dans le `<label>` (#16). L'en-tête de rayon (`.aisle__title`) se termine par son sous-total `.aisle__total`, calé à droite (`aisle_totals` de l'API, D15). Rayons et ticket sont dans `.shopping-layout` (même mise en page que `.recipe-form`) : `.shopping-layout__main` à gauche, `aside.shopping-summary` à droite, collant au défilement, qui passe sous la liste quand il reste moins de 36rem (téléphone, iPad). Le `.ticket` contient « Dans le panier » (« 3 / 12 ») et « Reste à payer » en `.ticket__line`, puis le `.ticket__total` ; « Reste à payer » vient de l'API (`remaining_cents`, D10, D15). Dans le ticket, sous le total, `.button.button--outline.shopping-summary__reset` « Tout décocher » (D15, pleine largeur, police du texte) ne décoche que la période affichée ; dessous, une note `.field__help.shopping-summary__note` rappelle que les cases sont gardées séparément pour le jour, la semaine et le mois. Sans repas sur la période : `.empty-state` (plus bas).
 
-La couleur est définie une seule fois : tout élément `[data-aisle]` reçoit `--aisle-color`, héritée par ses enfants (liseré `.aisle`, pastille `.aisle-dot`). Rayon inconnu : `--aisle-other`.
+Chaque rayon a un en-tête `.aisle__title` : pastille `.aisle-dot` puis le nom, sur un trait noir épais (3 px, `--line`). Les prix `.item__cost` ont une largeur minimale et sont calés à droite, pour que la colonne des quantités ne se décale pas.
+
+`data-aisle` reprend **exactement** la valeur `aisle` de la base (valeurs fixées par le `CHECK`) : la couleur de la pastille en découle, sans table de correspondance en JS. Un article coché est barré.
+
+La couleur est définie une seule fois : tout élément `[data-aisle]` reçoit `--aisle-color`, héritée par ses enfants (pastille `.aisle-dot`). Rayon inconnu : `--aisle-other`.
 
 ### Référentiel d'ingrédients : carte de rayon et tableau
 
