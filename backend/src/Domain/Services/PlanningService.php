@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace StudentCook\Domain\Services;
 
+use StudentCook\Domain\Exceptions\RecipeNotFoundException;
+use StudentCook\Domain\Exceptions\SlotTakenException;
 use StudentCook\Domain\Exceptions\ValidationException;
 use StudentCook\Domain\Repositories\PlanningRepository;
 use StudentCook\Domain\Repositories\RecipeRepository;
@@ -13,6 +15,8 @@ final class PlanningService
 {
     // Midi et Soir (CHECK de meal_planning).
     private const SLOTS_PER_DAY = 2;
+    // Jours proposés par « Ajouter au planning » sur la fiche (#37) ; l'API accepte toute date valide.
+    private const PLANNABLE_DAYS = 14;
 
     private PlanningRepository $planning;
     private PeriodService $periods;
@@ -87,6 +91,33 @@ final class PlanningService
         if (!$this->planning->assign($date, $slot, $recipeId, $servings)) {
             throw new ValidationException(['recipe_id' => 'Recette introuvable.']);
         }
+    }
+
+    /**
+     * Statique : la fiche recette n'a pas besoin des repositories que construit le constructeur.
+     *
+     * @return list<string> AAAA-MM-JJ, à partir d'aujourd'hui (D16 : le navigateur ne calcule pas de date)
+     */
+    public static function plannableDays(): array
+    {
+        return (new PeriodService())->daysFromToday(self::PLANNABLE_DAYS);
+    }
+
+    /**
+     * @param int|null $servings null = portions de la recette (D7)
+     * @throws SlotTakenException
+     * @throws RecipeNotFoundException 404 (choix de l'issue #37, différent du 422 d'assign())
+     */
+    public function create(string $date, string $slot, int $recipeId, ?int $servings): void
+    {
+        if ($this->planning->insertIfSlotFree($date, $slot, $recipeId, $servings)) {
+            return;
+        }
+        $takenBy = $this->planning->findRecipeNameAt($date, $slot);
+        if ($takenBy !== null) {
+            throw new SlotTakenException($takenBy);
+        }
+        throw new RecipeNotFoundException();
     }
 
     public function remove(string $date, string $slot): void

@@ -7,8 +7,9 @@ namespace StudentCook\Http\Validation;
 use StudentCook\Domain\Exceptions\ValidationException;
 
 /**
- * Entrées du planning (F3). La date et le créneau arrivent de l'URL (texte), le reste du corps JSON :
- * `mixed` est inévitable, c'est ce qui est vérifié ici. Toutes les erreurs sont renvoyées d'un coup.
+ * Entrées du planning (F3). La date et le créneau arrivent de l'URL (texte, PUT et DELETE) ou du corps JSON
+ * (tout type, POST), le reste du corps JSON : `mixed` est inévitable, c'est ce qui est vérifié ici.
+ * Toutes les erreurs sont renvoyées d'un coup.
  */
 final class PlanningValidator
 {
@@ -63,10 +64,38 @@ final class PlanningValidator
      */
     public function validateAssignment(string $date, string $slot, array $body): array
     {
-        $errors = $this->slotErrors($date, $slot);
+        $this->throwIfAny([...$this->slotErrors($date, $slot), ...$this->mealErrors($body)]);
+        return ['recipe_id' => $body['recipe_id'], 'servings' => $body['servings'] ?? null];
+    }
 
-        $recipeId = $body['recipe_id'] ?? null;
-        if (!$this->isIntBetween($recipeId, 1, PHP_INT_MAX)) {
+    /**
+     * POST /api/planning avec {"date": "2026-12-01", "slot": "Soir", "recipe_id": 3, "servings": 1}.
+     *
+     * @param array<string, mixed> $body corps JSON décodé
+     * @return array{date: string, slot: string, recipe_id: int, servings: int|null}
+     * @throws ValidationException
+     */
+    public function validateCreation(array $body): array
+    {
+        $date = $body['date'] ?? null;
+        $slot = $body['slot'] ?? null;
+        $this->throwIfAny([...$this->slotErrors($date, $slot), ...$this->mealErrors($body)]);
+        return [
+            'date' => $date,
+            'slot' => $slot,
+            'recipe_id' => $body['recipe_id'],
+            'servings' => $body['servings'] ?? null,
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $body
+     * @return array<string, string>
+     */
+    private function mealErrors(array $body): array
+    {
+        $errors = [];
+        if (!$this->isIntBetween($body['recipe_id'] ?? null, 1, PHP_INT_MAX)) {
             $errors['recipe_id'] = 'Recette invalide.';
         }
 
@@ -77,13 +106,12 @@ final class PlanningValidator
             // Message distinct : « entier positif requis » serait faux pour 51 (bouton + au maximum).
             $errors['servings'] = 'Nombre de portions trop élevé.';
         }
-
-        $this->throwIfAny($errors);
-        return ['recipe_id' => $recipeId, 'servings' => $servings];
+        return $errors;
     }
 
+    // mixed : depuis l'URL (PUT, DELETE) c'est du texte, depuis le corps JSON (POST) n'importe quel type.
     /** @return array<string, string> */
-    private function slotErrors(string $date, string $slot): array
+    private function slotErrors(mixed $date, mixed $slot): array
     {
         $errors = [];
         if (!$this->isDate($date)) {

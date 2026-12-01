@@ -909,21 +909,24 @@ button.badge[aria-pressed="true"]::before {
     background: var(--butter-light);
 }
 
-/* Compteur en cases (maquette) plutôt qu'en pastille, dans les vues Semaine et Jour. */
+/* Compteur en cases (maquette) plutôt qu'en pastille : vues Semaine et Jour, « Ajouter au planning » de la fiche. */
 .slot .counter,
-.day-slot .counter {
+.day-slot .counter,
+.add-to-planning .counter {
     flex: none;
     border-radius: var(--radius-s);
     overflow: hidden;
 }
 
 .slot .counter button,
-.day-slot .counter button {
+.day-slot .counter button,
+.add-to-planning .counter button {
     border-radius: 0;
 }
 
 .slot .counter output,
-.day-slot .counter output {
+.day-slot .counter output,
+.add-to-planning .counter output {
     align-self: stretch;
     display: grid;
     place-items: center;
@@ -1491,7 +1494,8 @@ details:not([open]) > .aisle-card__header::after {
 }
 
 .field > label,
-.field > legend {
+.field > legend,
+.field > span {
     font-weight: 600;
 }
 
@@ -1618,6 +1622,72 @@ textarea:focus-visible {
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
+}
+
+/*
+ * Fiche : « Ajouter au planning » au-dessus des actions, deux boîtes espacées par le gap du panneau.
+ * Plus large que le panneau du formulaire (16rem) pour que Jour, Créneau et le compteur respirent.
+ * Pas collant : avec deux boîtes, le panneau dépasse la hauteur d'un écran d'ordinateur portable
+ * et « Supprimer » resterait hors de vue.
+ */
+.recipe-detail__panel {
+    flex-basis: 20rem;
+    position: static;
+}
+
+.recipe-detail__panel > .box {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin: 0;
+}
+
+.recipe-detail__panel h2 {
+    margin: 0;
+    font-size: var(--text-l);
+}
+
+/* Maquette : « Jour » et « Créneau » côte à côte, même dans le panneau le plus étroit (16rem). */
+.add-to-planning__when {
+    display: grid;
+    /* « Créneau » à la largeur de « Midi » / « Soir » : le reste pour « Ven. 1er janv. ». */
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-2);
+}
+
+.add-to-planning select {
+    padding-inline: var(--space-2);
+}
+
+/* Compteur pleine largeur : « 2 portions · 2,24 € » sur une ligne entre − et +. */
+.add-to-planning .counter button {
+    width: 2.25rem;
+    height: 2.75rem;
+    font-size: var(--text-l);
+}
+
+.add-to-planning .counter output {
+    flex: 1;
+    padding-inline: var(--space-1);
+    font-family: var(--font-heading);
+    font-size: var(--text-s);
+    white-space: nowrap;
+}
+
+.add-to-planning .button {
+    min-height: 3rem;
+}
+
+/*
+ * Zones de message vides (erreur, région live) : la marge négative annule le gap sans les masquer,
+ * un display: none empêcherait les lecteurs d'écran d'annoncer le message inséré ensuite.
+ */
+.add-to-planning__message:empty {
+    margin-top: calc(-1 * var(--space-3));
+}
+
+.recipe-detail__panel .notification {
+    margin: 0;
 }
 
 /* « Enregistrer les modifications » tient sur une ligne dans le panneau (16rem au plus étroit). */

@@ -116,7 +116,7 @@
 **Contexte** : D10 n'ouvre la fenêtre de choix que depuis un créneau vide, alors que l'issue #13 demande qu'une autre recette **remplace** la précédente (une recette par date × créneau). Sans action dédiée, il faut vider le créneau (×) puis en choisir une autre.
 **Choix** : Un créneau rempli propose « Changer », qui ouvre la même fenêtre de choix. La nouvelle recette remplace l'ancienne, avec **ses** portions (D7). Côté API, `PUT /api/planning/{date}/{slot}` ajoute ou remplace (upsert sur `UNIQUE(meal_date, meal_slot)`).
 **Raison** : Un seul geste au lieu de deux, sans nouvelle route ni nouvelle fenêtre ; le planning est l'endroit où l'on réorganise ses repas.
-**Ce qui ne change pas** : L'ajout depuis la fiche recette (D10, #37) **refuse** toujours un créneau pris (409, rien n'est écrasé) : depuis la fiche, l'utilisateur ne voit pas le planning et ne doit pas écraser un repas par mégarde. Il aura sa propre route.
+**Ce qui ne change pas** : L'ajout depuis la fiche recette (D10, #37) **refuse** toujours un créneau pris (409, rien n'est écrasé) : depuis la fiche, l'utilisateur ne voit pas le planning et ne doit pas écraser un repas par mégarde. Sa route est `POST /api/planning` (#37) : `INSERT … ON CONFLICT DO NOTHING`, puis, si rien n'est écrit, lecture du créneau (409 avec le nom de la recette en place, ou 404 si la recette n'existe plus). Pas de violation de contrainte à intercepter, même avec deux onglets.
 **Écarté** : Retirer puis ajouter (deux gestes, pas de remplacement) ; menu déroulant par créneau (remplacé par D10).
 
 ## D14 — Écran Courses : nombre de repas et libellés courts (29/11/2026)
