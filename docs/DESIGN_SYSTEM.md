@@ -99,6 +99,10 @@ Budget et temps du catalogue : curseurs, voir « Filtres du catalogue ».
 
 ```html
 <section class="filter-panel" aria-label="Filtrer les recettes">
+  <div class="field search-field" role="search">
+    <input id="filter-search" type="search" name="q" autocomplete="off"
+           placeholder="Rechercher une recette (ex. : pâtes, curry)" aria-label="Rechercher une recette">
+  </div>
   <ul class="badge-list" aria-label="Régimes">
     <li><button type="button" class="badge badge--dot" data-diet="halal" aria-pressed="false">Halal</button></li>
   </ul>
@@ -121,7 +125,8 @@ Budget et temps du catalogue : curseurs, voir « Filtres du catalogue ».
 - Budget (1 € à 4,50 €, pas de 0,10 €) et temps (10 à 60 min, pas de 5) en **curseurs** (SPEC : « curseur ou saisie ») ; la dernière position vaut « Tous ». La valeur s'affiche en glissant (`input`), la liste se met à jour au lâcher (`change`). L'écran ne peut pas envoyer de valeur invalide ; la validation reste côté serveur (422, critère 7 de #12 vérifié au `curl`).
 - `.badge--dot` : point de couleur du régime, remplacé par ✓ et fond coloré une fois actif (l'état ne repose pas que sur la couleur).
 - Le nombre de résultats n'apparaît qu'ici (`role="status"`, annoncé à chaque filtre) ; le sous-titre de l'en-tête dit l'ordre et l'unité (« Du moins cher au plus cher · prix par personne »). Aucun résultat : `.empty-state`.
-- « Réinitialiser les filtres » n'est affiché (`hidden`) que si un filtre est actif ; après le clic, le focus passe au premier régime.
+- Recherche par nom (D17, `recipeSearchField()` dans `js/recipeSearch.js`, partagée avec la fenêtre de choix) : `<input type="search">` avec un vrai `<label>`, sans `<form>` (Entrée lance la recherche tout de suite ; dans la fenêtre de choix, un formulaire imbriqué fermerait la fenêtre). Requête envoyée 300 ms après la dernière frappe ; seule la dernière réponse est affichée. Texte de plus de 100 caractères : le message du serveur (422) s'affiche sous le champ (`.field-error`, `aria-invalid`) et la liste est vidée.
+- « Réinitialiser les filtres » n'est affiché (`hidden`) que si un filtre est actif ou si le champ de recherche n'est pas vide ; après le clic, le champ est vidé et le focus passe à la recherche (premier filtre).
 
 ### Ligne de recette (catalogue)
 
@@ -321,12 +326,15 @@ Un jour par ligne, Midi et Soir en colonnes ; la ligne du jour courant est surli
       <button class="icon-button" aria-label="Fermer">×</button>
     </div>
     <p class="picker__intro">Du moins cher au plus cher · prix par personne.</p>
+    <div class="field search-field" role="search">…</div> <!-- même champ que le catalogue (D17) -->
+    <p class="visually-hidden" role="status">5 recettes</p>
+    <p class="picker__empty" hidden>Aucune recette ne correspond à ta recherche.</p>
     <ul class="picker__list">
       <li class="picker__option">
         <span class="plate" aria-hidden="true">G</span>
         <div class="picker__info">
           <button type="button" class="picker__choose" aria-describedby="picker-recipe-23 picker-price-23">Gratin dauphinois</button>
-          <div class="picker__details" id="picker-recipe-23"><span>60 min</span><ul class="diet-dots">…</ul></div>
+          <div class="picker__details" id="picker-recipe-23"><span>60 min</span><ul class="diet-dots">…</ul><span class="picker__repeat">déjà 2× cette semaine</span></div>
         </div>
         <span class="price picker__price" id="picker-price-23">1,15 €<span class="visually-hidden"> par personne</span></span>
       </li>
@@ -339,7 +347,8 @@ Un jour par ligne, Midi et Soir en colonnes ; la ligne du jour courant est surli
 - Partagée par le Planning et l'Accueil (F5). Recettes dans l'ordre de `GET /api/recipes` (moins chère d'abord). Seule la liste défile : l'en-tête et « Annuler » restent visibles.
 - Le bouton ne contient que le nom (une liste `<ul>` est interdite dans un `<button>`) et s'étend sur toute la ligne (`::after`), dont il entoure le focus.
 - Focus sur la 1re recette à l'ouverture ; Échap, la croix et « Annuler » ferment sans rien choisir ; le focus revient au bouton d'ouverture.
-- Écart avec la maquette : pas de « déjà 1× cette semaine » (compteur de répétitions hors périmètre, D10, piste 10).
+- Recherche (D17) : le champ relit `GET /api/recipes?q=…` (même règle que le catalogue) ; le nombre de résultats est annoncé dans un `role="status"` masqué. Entrée n'est pas envoyée au formulaire (elle fermerait la fenêtre).
+- Compteur de répétitions (D17) : « déjà 2× cette semaine » (`.picker__repeat`, en encre et en gras) dans la ligne de détails, seulement si la recette est déjà planifiée dans la semaine du créneau choisi (lundi → dimanche, `GET /api/planning/counts?date=…`) ; il est lu avec les détails (`aria-describedby`). Ce nombre compte aussi le repas du créneau qu'on remplace avec « Changer ».
 
 ### Planning : calendrier du mois
 
@@ -568,4 +577,4 @@ La structure `header.site-header > nav > ul.menu` est la même dans les deux cas
 
 ## 7. Point tranché
 
-**Sélecteur de recette du planning.** Tranché par D10 (29/11/2026) : la **fenêtre de choix** de la maquette remplace le menu déroulant de D4, dans le Planning et sur l'Accueil. `<dialog>` natif (focus dans la fenêtre, Échap, retour du focus) ; chaque recette est un bouton avec nom, temps, coût par portion et badges régime. Recherche et compteur de répétitions : reportés (`humain/DEPASSEMENT.md`, piste 10).
+**Sélecteur de recette du planning.** Tranché par D10 (29/11/2026) : la **fenêtre de choix** de la maquette remplace le menu déroulant de D4, dans le Planning et sur l'Accueil. `<dialog>` natif (focus dans la fenêtre, Échap, retour du focus) ; chaque recette est un bouton avec nom, temps, coût par portion et badges régime. Recherche et compteur de répétitions : ajoutés ensuite par D17 (dépassement #41, `humain/DEPASSEMENT.md`, piste 10).

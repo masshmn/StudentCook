@@ -26,6 +26,15 @@ final class PlanningController extends AbstractController
         $this->json($planning);
     }
 
+    // GET /api/planning/counts?date=AAAA-MM-JJ — {"recipe_id": nombre de repas} de la semaine de cette date (D17).
+    // (object) : un planning vide doit donner {} et non [].
+    public function counts(): void
+    {
+        $date = (new PlanningValidator())->validateWeekCounts($_GET);
+
+        $this->json((object) (new PlanningService())->weekCounts($date));
+    }
+
     // POST /api/planning — ajout depuis la fiche recette.
     /** @param array<string, mixed> $body corps JSON décodé par le routeur */
     public function store(array $body): void

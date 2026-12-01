@@ -156,3 +156,16 @@
 **Raison** : Un calendrier lisible d'un coup d'œil ; les actions restent à un clic, dans une vue où elles tiennent. Un seul endroit pour les règles de dates (PHP, fuseau de `bootstrap.php`).
 **Coût assumé** : En vue Mois, ajouter un repas demande un clic de plus ; SPEC (v2.5), DESIGN_SYSTEM et cas de test (CN6, CL6) mis à jour.
 **Écarté** : Créneaux complets dans chaque case (illisible, surtout sur mobile) ; menu déroulant par créneau (D4, remplacé par D10) ; calculer les dates dans le navigateur (deux règles de fuseau et de mois à maintenir) ; garder la période en `localStorage` (perdue d'un onglet à l'autre, invisible dans l'adresse).
+
+## D17 — Recherche de recettes par nom et compteur de répétitions (01/12/2026) — dépassement
+
+**Contexte** : Issue #41 (piste 10 de `humain/DEPASSEMENT.md`, ajoutée par la PR #39). Quand le catalogue grandit, les filtres de F2 ne suffisent plus pour retrouver un plat précis, et la fenêtre de choix du planning (D10) n'aide pas à varier les repas.
+**Choix** :
+- **Règle de recherche** : une recette est gardée si son **nom contient** le texte saisi, sans tenir compte de la casse ni des accents (« creme » trouve « Pâtes crème… », « PATES » trouve « Pâtes… »). La comparaison se fait côté serveur avec `NameSorter::normalize()`, le même que pour le tri : `COLLATE NOCASE` ne gère pas les accents. Pas de recherche dans les ingrédients ni les étapes, pas de recherche approchée.
+- **Un seul paramètre, une seule implémentation** : `q` de `GET /api/recipes`, combiné aux régimes, au budget et au temps (ET logique) ; le tri reste celui de F2 (coût puis nom). Le catalogue et la fenêtre de choix appellent la même route.
+- **Texte vide** : un texte vide ou fait seulement d'espaces (supprimés en début et en fin) désactive le filtre, comme un régime ou un curseur non renseigné.
+- **Longueur maximale : 100 caractères** (comptés en caractères, pas en octets). Au-delà : 422, `{"errors": {"q": "Recherche trop longue : 100 caractères au plus."}}`. Aucun nom de recette n'approche cette taille ; la limite évite seulement d'envoyer un texte démesuré à la comparaison.
+- **Compteur de répétitions** : la fenêtre de choix affiche « déjà 2× cette semaine » à côté d'une recette déjà planifiée dans la **semaine du créneau choisi** (lundi → dimanche), rien si 0. Le nombre de repas par recette vient d'une route dédiée, `GET /api/planning/counts?date=AAAA-MM-JJ` (`{"recipe_id": n}` pour la semaine de cette date), calculée en une seule requête `GROUP BY` ; les bornes de la semaine sont celles de `PeriodService`. Un repas compte une fois, quelle que soit sa portion.
+**Raison** : Une règle, un endroit, un test ; le planning garde ses données (le catalogue ne connaît pas le planning), et le front n'a aucune date ni aucun calcul à faire.
+**Coût assumé** : 1 paramètre et 1 route d'API de plus, 1 requête de plus à l'ouverture de la fenêtre de choix ; SPEC (v2.7) et cas de test (CN11, v2.9) mis à jour.
+**Écarté** : Ajouter le compteur à `GET /api/recipes` (mélange catalogue et planning, et le catalogue serait recalculé pour une semaine) ; filtrer côté navigateur (deuxième implémentation de la règle, accents à gérer deux fois) ; `LIKE` en SQL (pas d'accents) ; recherche approchée et suggestions automatiques (hors périmètre de l'issue).

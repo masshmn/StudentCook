@@ -46,6 +46,23 @@ final class PlanningValidator
     }
 
     /**
+     * GET /api/planning/counts?date=AAAA-MM-JJ (D17) ; contrairement à la période, la date est obligatoire :
+     * il n'y a pas de créneau « courant » à deviner.
+     *
+     * @param array<string, mixed> $query paramètres de l'URL ($_GET)
+     * @return string la date, AAAA-MM-JJ
+     * @throws ValidationException
+     */
+    public function validateWeekCounts(array $query): string
+    {
+        $date = $query['date'] ?? '';
+        if (!$this->isDate($date)) {
+            throw new ValidationException(['date' => self::DATE_MESSAGE]);
+        }
+        return $date;
+    }
+
+    /**
      * DELETE /api/planning/{date}/{slot}
      *
      * @throws ValidationException

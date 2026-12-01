@@ -83,6 +83,20 @@ final class PlanningService
     }
 
     /**
+     * Combien de fois chaque recette est déjà planifiée dans la semaine (lundi → dimanche) de $date (D17),
+     * pour « déjà 2× cette semaine » dans la fenêtre de choix.
+     *
+     * @param string $date AAAA-MM-JJ déjà validée (le jour du créneau choisi)
+     * @return array<int, int> nombre de repas, indexé par identifiant de recette (absente = 0)
+     */
+    public function weekCounts(string $date): array
+    {
+        $week = $this->periods->week($date);
+
+        return $this->planning->countByRecipeBetween($week['start'], $week['end']);
+    }
+
+    /**
      * @param int|null $servings null = portions de la recette (D7)
      * @throws ValidationException recette inexistante (422, choix de l'issue #13)
      */

@@ -8,12 +8,14 @@ namespace StudentCook\Domain\Services;
  * Règle de suggestion de F2, déterministe et sans base : une recette n'est gardée que si elle
  * respecte TOUS les filtres actifs (logique ET), puis la liste est triée du moins cher au plus cher.
  * Les bornes de budget et de temps sont inclusives (« égales ou inférieures »).
+ * La recherche par nom (D17) est un filtre comme les autres : le nom doit contenir le texte, sans tenir
+ * compte de la casse ni des accents (même normalisation que le tri, `COLLATE NOCASE` ne les gère pas).
  */
 final class RecipeFilterService
 {
     /**
      * @param list<array<string, int|string>> $recipes recettes avec 'cost_per_serving_cents' (RecipeCatalogService)
-     * @param array{diets: list<string>, max_cost_cents: int|null, max_prep_time: int|null} $filters
+     * @param array{diets: list<string>, max_cost_cents: int|null, max_prep_time: int|null, search: string|null} $filters
      *     forme renvoyée par RecipeFilterValidator::validate()
      * @return list<array<string, int|string>>
      */
@@ -35,7 +37,7 @@ final class RecipeFilterService
 
     /**
      * @param array<string, int|string> $recipe
-     * @param array{diets: list<string>, max_cost_cents: int|null, max_prep_time: int|null} $filters
+     * @param array{diets: list<string>, max_cost_cents: int|null, max_prep_time: int|null, search: string|null} $filters
      */
     private function matches(array $recipe, array $filters): bool
     {
@@ -49,6 +51,11 @@ final class RecipeFilterService
             return false;
         }
         if ($filters['max_prep_time'] !== null && $recipe['prep_time'] > $filters['max_prep_time']) {
+            return false;
+        }
+        if ($filters['search'] !== null
+            && !str_contains(NameSorter::normalize($recipe['name']), NameSorter::normalize($filters['search']))
+        ) {
             return false;
         }
         return true;

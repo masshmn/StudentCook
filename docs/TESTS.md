@@ -1,6 +1,6 @@
 # Cas de test — Student Cook
 
-> 17 cas à vérifier manuellement avant la soutenance : 10 normaux, 6 limites, 1 piège.
+> 18 cas à vérifier manuellement avant la soutenance : 11 normaux, 6 limites, 1 piège.
 > **Ces cas sont figés avant de coder. Toute modification doit être justifiée et versionnée.**
 >
 > **v2.1 (15/11/2026)** — alignement sur SPEC v2.1 :
@@ -32,10 +32,13 @@
 >
 > **v2.8 (01/12/2026)** — justifié par la décision D12 (images des ingrédients et des plats, dépassement #44) :
 > - Ajout de CN10 (images à côté du nom, initiale pour une recette créée, aucun appel externe, `verify.sh`).
+>
+> **v2.9 (01/12/2026)** — justifié par la décision D17 (recherche par nom, dépassement #41) :
+> - Ajout de CN11 (recherche sans accent combinée à un régime, réinitialisation, fenêtre de choix et compteur de répétitions).
 
 ---
 
-## Cas normaux (10)
+## Cas normaux (11)
 
 ### CN1 — Créer une recette complète et la voir dans le catalogue
 
@@ -235,6 +238,30 @@
 - Étape 5 : toutes les images viennent de `localhost` (aucun appel externe), sans erreur 404
 - Étape 6 : `verify.sh` échoue et nomme l'image manquante ; une fois le nom remis, il passe
 
+### CN11 — Rechercher une recette par nom (dépassement, D17)
+
+**Pré-requis** : Base réinitialisée (seed : 5 recettes dont le nom contient « pâtes », une seule contient « crème », 2 de ces 5 pâtes sont végétariennes).
+
+**Actions** :
+1. Aller sur l'écran Catalogue, saisir « PATES » dans « Rechercher une recette »
+2. Activer en plus le filtre « Végétarien »
+3. Cliquer sur « Réinitialiser les filtres »
+4. Saisir « creme », puis remplacer par trois espaces, puis par « zzz »
+5. Planifier « Pâtes au pesto » à deux créneaux de la **même semaine**, puis ouvrir la fenêtre de choix sur un troisième créneau de cette semaine et saisir « pates »
+6. Ouvrir la fenêtre de choix sur un créneau de la **semaine suivante**
+7. Via `curl`, `GET /api/recipes?q=creme&is_vegetarian=1`, puis `?q=` suivi de 101 lettres
+
+**Résultat attendu** :
+- Étape 1 : les 5 recettes « Pâtes… » (sans tenir compte des accents ni de la casse), « 5 recettes », triées du moins cher au plus cher
+- Étape 2 : seules « Pâtes au pesto » et « Pâtes aux légumes du soleil » restent, « 2 recettes »
+- Étape 3 : le champ est vide, les filtres sont retirés, les 25 recettes sont réaffichées ; le bouton disparaît
+- Étape 4 : « creme » → 1 recette (« Pâtes crème, lardons et champignons ») ; trois espaces → les 25 recettes (filtre inactif) ; « zzz » → « Aucune recette ne correspond » et « 0 recette », bouton « Réinitialiser » visible
+- Étape 5 : la fenêtre de choix ne liste que les recettes « Pâtes… » et affiche « déjà 2× cette semaine » à côté de « Pâtes au pesto », rien à côté des autres
+- Étape 6 : aucun compteur (« Pâtes au pesto » n'est pas planifiée cette semaine-là)
+- Étape 7 : `[]` pour le premier appel (la seule recette « creme » n'est pas végétarienne) ; code 422 et `{"errors": {"q": "Recherche trop longue : 100 caractères au plus."}}` pour le second
+
+**Justification** : la recherche doit ignorer les accents (`COLLATE NOCASE` ne les gère pas), se combiner aux autres filtres et se réinitialiser avec eux ; le compteur doit suivre la semaine du créneau choisi, pas la semaine courante.
+
 ---
 
 ## Cas limites (6)
@@ -365,7 +392,7 @@
 ## Checklist de vérification finale
 
 Avant la soutenance, vérifier que :
-- [ ] Les 17 cas passent sur une base réinitialisée (`php database/init.php --reset`)
+- [ ] Les 18 cas passent sur une base réinitialisée (`php database/init.php --reset`)
 - [ ] Tous les messages d'erreur sont en français
 - [ ] Les montants sont affichés en euros avec 2 décimales
 - [ ] Les codes HTTP sont corrects (422, 404, 409)

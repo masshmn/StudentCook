@@ -24,7 +24,7 @@ final class RecipeCatalogService
      * Catalogue filtré et trié par coût par portion croissant (F2). Le filtre budget porte sur le coût
      * calculé en PHP : le faire en SQL obligerait à écrire une 2e fois la formule de coût.
      *
-     * @param array{diets: list<string>, max_cost_cents: int|null, max_prep_time: int|null} $filters
+     * @param array{diets: list<string>, max_cost_cents: int|null, max_prep_time: int|null, search: string|null} $filters
      *     forme renvoyée par RecipeFilterValidator::validate() (aucun filtre actif : tout le catalogue)
      * @return list<array<string, int|string>>
      */
