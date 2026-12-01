@@ -291,12 +291,6 @@ button.badge[aria-pressed="true"]::before {
     max-width: 28rem;
 }
 
-.search-field label {
-    color: var(--ink-soft);
-    font-size: var(--text-s);
-    font-weight: 700;
-}
-
 /* ---------- Boîte, prix, assiette ---------- */
 .box {
     padding: var(--space-4);

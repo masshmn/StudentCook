@@ -100,8 +100,8 @@ Budget et temps du catalogue : curseurs, voir « Filtres du catalogue ».
 ```html
 <section class="filter-panel" aria-label="Filtrer les recettes">
   <div class="field search-field" role="search">
-    <label for="filter-search">Rechercher une recette</label>
-    <input id="filter-search" type="search" name="q" autocomplete="off">
+    <input id="filter-search" type="search" name="q" autocomplete="off"
+           placeholder="Rechercher une recette (ex. : pâtes, curry)" aria-label="Rechercher une recette">
   </div>
   <ul class="badge-list" aria-label="Régimes">
     <li><button type="button" class="badge badge--dot" data-diet="halal" aria-pressed="false">Halal</button></li>

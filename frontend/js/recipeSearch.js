@@ -24,6 +24,10 @@ export function recipeSearchField({ id, onChange }) {
         type: 'search',
         name: 'q',
         autocomplete: 'off',
+        placeholder: 'Rechercher une recette (ex. : pâtes, curry)',
+        // Pas de <label> visible : le texte d'exemple tient lieu de titre, mais le placeholder disparaît à la frappe
+        // et n'est pas un nom accessible fiable ; aria-label garde donc le nom pour les lecteurs d'écran.
+        'aria-label': 'Rechercher une recette',
         onInput: () => {
             clearTimeout(timer);
             timer = setTimeout(onChange, SEARCH_DELAY_MS);
@@ -36,11 +40,7 @@ export function recipeSearchField({ id, onChange }) {
             }
         },
     });
-    // Un vrai <label>, pas seulement un placeholder (lecteurs d'écran, champ rempli).
-    const element = el('div', { class: 'field search-field', role: 'search' },
-        el('label', { for: id }, 'Rechercher une recette'),
-        input,
-    );
+    const element = el('div', { class: 'field search-field', role: 'search' }, input);
 
     return {
         element,
