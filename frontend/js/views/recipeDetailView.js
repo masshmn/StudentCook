@@ -4,6 +4,7 @@ import { formatLongDay, formatShortDay } from '../dates.js';
 import {
     SLOTS, dietDots, formatPortions, formatQuantity, formatServings, backButton, plate, recipeNotFound,
 } from '../recipe.js';
+import { thumbnail } from '../ingredientCatalog.js';
 
 // Espaces insécables (typographie française) : « ? » et « » » ne passent jamais seuls à la ligne.
 const NBSP = ' ';
@@ -205,6 +206,7 @@ const keyFigure = (label, value) => el('div', {}, el('dt', {}, label), el('dd', 
 
 function ingredientRow(ingredient) {
     return el('li', { class: 'ingredient-row' },
+        thumbnail(ingredient),
         el('div', {},
             el('span', { class: 'ingredient-row__name' }, ingredient.name),
             el('span', { class: 'ingredient-row__aisle' }, ingredient.aisle),
@@ -236,7 +238,7 @@ export async function render(container, params) {
         // le panneau d'actions, avec « Supprimer » (un seul lien de modification sur la fiche).
         el('div', { class: 'recipe-hero' },
             el('div', { class: 'recipe-toolbar' }, backButton()),
-            plate(recipe.name, 'plate--large'),
+            plate(recipe, 'plate--large'),
         ),
         el('header', { class: 'recipe-header' },
             el('div', {},

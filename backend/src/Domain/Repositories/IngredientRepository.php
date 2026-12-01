@@ -27,12 +27,12 @@ final class IngredientRepository extends AbstractRepository
      * Le nom est comparé octet par octet : un nom accentué en tête (« Œufs ») passe
      * en fin de rayon (intl absent de l'image Docker) ; l'écran re-trie en français.
      *
-     * @return list<array{id: int, name: string, aisle: string, price_per_unit: int, unit: string}>
+     * @return list<array{id: int, name: string, aisle: string, price_per_unit: int, unit: string, image: string}>
      */
     public function findAll(): array
     {
         $statement = $this->pdo->prepare(
-            'SELECT id, name, aisle, price_per_unit, unit
+            'SELECT id, name, aisle, price_per_unit, unit, image
              FROM ingredients
              ORDER BY ' . self::AISLE_ORDER . ', name'
         );

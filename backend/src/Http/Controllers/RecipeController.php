@@ -44,6 +44,7 @@ final class RecipeController extends AbstractController
             'id' => $ingredient['id'],
             'name' => $ingredient['name'],
             'aisle' => $ingredient['aisle'],
+            'image' => $ingredient['image'],
             'unit' => $ingredient['unit'],
             'quantity' => $ingredient['quantity'],
             'cost_cents' => $ingredient['cost_cents'],
@@ -86,14 +87,15 @@ final class RecipeController extends AbstractController
     /**
      * Champs communs à la liste, au détail et au planning ; les drapeaux SQLite (0/1) deviennent des booléens JSON.
      *
-     * @param array<string, int|string|list<array<string, int|string>>> $recipe
-     * @return array<string, int|string|bool>
+     * @param array<string, int|string|null|list<array<string, int|string>>> $recipe
+     * @return array<string, int|string|bool|null>
      */
     public static function formatSummary(array $recipe): array
     {
         return [
             'id' => $recipe['id'],
             'name' => $recipe['name'],
+            'image' => $recipe['image'], // nom de fichier (D12) ou null : l'assiette affiche alors l'initiale
             'prep_time' => $recipe['prep_time'],
             'servings' => $recipe['servings'],
             'cost_per_serving_cents' => $recipe['cost_per_serving_cents'],

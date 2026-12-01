@@ -41,7 +41,8 @@ final class ShoppingListService
      *     period: array{type: string, start: string, end: string, today: string},
      *     meal_count: int,
      *     items: list<array{
-     *         ingredient_id: int, name: string, aisle: string, unit: string, quantity: int, cost_cents: int, checked: bool
+     *         ingredient_id: int, name: string, aisle: string, image: string, unit: string, quantity: int,
+     *         cost_cents: int, checked: bool
      *     }>,
      *     aisle_totals: array<string, int>,
      *     total_cents: int,
@@ -74,6 +75,7 @@ final class ShoppingListService
                 'ingredient_id' => $line['ingredient_id'],
                 'name' => $line['name'],
                 'aisle' => $line['aisle'],
+                'image' => $line['image'],
                 'unit' => $line['unit'],
                 // Arrondi au supérieur en entiers : on achète au moins la quantité nécessaire.
                 'quantity' => intdiv($line['numerator'] + $line['denominator'] - 1, $line['denominator']),

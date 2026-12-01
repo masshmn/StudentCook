@@ -10,7 +10,7 @@ const PREP_TIME_RANGE = { min: 10, max: 60, step: 5 };
 // Toute la carte est cliquable : le lien du nom s'étend sur la ligne (voir .recipe-row dans components.css).
 function recipeRow(recipe) {
     return el('li', { class: 'recipe-row' },
-        plate(recipe.name),
+        plate(recipe),
         el('div', { class: 'recipe-row__body' },
             el('h2', { class: 'recipe-row__name' },
                 el('a', { href: `#/recipes/${recipe.id}` }, recipe.name),
