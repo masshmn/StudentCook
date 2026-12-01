@@ -33,6 +33,8 @@ CREATE TABLE ingredients (
     aisle TEXT NOT NULL CHECK(aisle IN ('Fruits & Légumes', 'Épicerie', 'Frais', 'Surgelés', 'Viandes & Poissons', 'Autres')),
     price_per_unit INTEGER NOT NULL CHECK(price_per_unit >= 0), -- centimes
     unit TEXT NOT NULL CHECK(unit IN ('kg', 'L', 'unité')),
+    image TEXT NOT NULL UNIQUE CHECK(image GLOB '[a-z0-9]*.webp'
+        AND substr(image, 1, length(image) - 5) NOT GLOB '*[^a-z0-9-]*'),
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -44,6 +46,7 @@ CREATE INDEX idx_ingredients_aisle ON ingredients(aisle);
 - Prix en centimes (INTEGER) pour éviter les problèmes d'arrondi
 - Le formulaire de recette propose ces lignes dans une liste déroulante (triée par rayon puis nom)
 - `RESTRICT` conservé par sécurité : même via un outil SQL, un ingrédient utilisé ne peut pas être supprimé
+- `image` (D12) : nom d'un fichier de `frontend/img/ingredients/` (ex. `tomato.webp`), écrit à la main dans le seed (pas déduit du nom : « Œufs », « Épinards »). `NOT NULL` : le référentiel est fixe, chaque ingrédient a son image. `UNIQUE` : une image copiée sur un mauvais ingrédient est refusée. Même `CHECK` que `recipes.image` (nom simple, sans `/` ni `..`)
 
 ---
 

@@ -342,13 +342,25 @@ button.badge[aria-pressed="true"]::before {
     object-fit: cover;
 }
 
+/* Miniature d'ingrédient (D12) : carrée pour ne pas la confondre avec l'assiette ronde des plats ;
+   40 px au moins, en dessous le colin et le tofu ne se reconnaissent plus (test du 29/11). */
+.thumbnail {
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: var(--border-thin);
+    border-radius: var(--radius-s);
+    background: var(--paper);
+    object-fit: cover;
+}
+
 /* Grande assiette du bandeau de la fiche : à cheval sur le bas du bandeau. */
 .plate--large {
     position: absolute;
     bottom: 0;
     left: 50%;
-    width: 9rem;
-    height: 9rem;
+    width: var(--plate-large-size);
+    height: var(--plate-large-size);
     transform: translate(-50%, 40%);
     font-size: var(--text-xxl);
 }
@@ -493,11 +505,13 @@ button.badge[aria-pressed="true"]::before {
     min-width: 0;
 }
 
-/* Bandeau beurre (D8 assoupli) : l'assiette déborde en bas, d'où la marge sous le bandeau. */
+/* Bandeau beurre (D8 assoupli) : l'assiette déborde de 40 % sous le bandeau, d'où la marge calculée
+   sur sa taille (une seule valeur à changer, images des plats en 384 px : D12). */
 .recipe-hero {
+    --plate-large-size: 12rem;
     position: relative;
     min-height: 13rem;
-    margin-bottom: 5rem;
+    margin-bottom: calc(var(--plate-large-size) * 0.4 + var(--space-5));
     padding: var(--space-4);
     border: var(--border);
     border-radius: var(--radius-l);
@@ -1244,6 +1258,11 @@ button.badge[aria-pressed="true"]::before {
     color: var(--ink-soft);
 }
 
+/* Déjà dans le panier : la miniature s'efface avec le nom barré, l'œil passe aux lignes restantes. */
+.item:has(input:checked) .thumbnail {
+    opacity: 0.4;
+}
+
 /* Sous-total du rayon (D15), calé à droite comme les prix des lignes. */
 .aisle__total {
     margin-left: auto;
@@ -1440,6 +1459,13 @@ details:not([open]) > .aisle-card__header::after {
 
 .table tbody th {
     font-weight: 600;
+}
+
+/* Nom d'un ingrédient du référentiel précédé de sa miniature (D12) */
+.table__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
 }
 
 /* Chiffres à chasse fixe sans police monospace : plus étroit dans les cartes (maquette) */
@@ -2016,13 +2042,8 @@ textarea:focus-visible {
 /* ---------- Responsive (point de rupture unique : 760px) ---------- */
 @media (max-width: 760px) {
     .recipe-hero {
+        --plate-large-size: 7rem;
         min-height: 9rem;
-        margin-bottom: 4rem;
-    }
-
-    .plate--large {
-        width: 7rem;
-        height: 7rem;
     }
 
     .recipe-header__price {

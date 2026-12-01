@@ -1,6 +1,7 @@
 import { get, remove, ApiError } from '../api.js';
 import { el, formatEuros, clearErrors, confirmDialog, setNotice, showErrors } from '../dom.js';
 import { dietDots, formatQuantity, formatServings, backButton, plate, recipeNotFound } from '../recipe.js';
+import { thumbnail } from '../ingredientCatalog.js';
 
 // Espaces insécables (typographie française) : « ? » et « » » ne passent jamais seuls à la ligne.
 const NBSP = ' ';
@@ -98,6 +99,7 @@ const keyFigure = (label, value) => el('div', {}, el('dt', {}, label), el('dd', 
 
 function ingredientRow(ingredient) {
     return el('li', { class: 'ingredient-row' },
+        thumbnail(ingredient),
         el('div', {},
             el('span', { class: 'ingredient-row__name' }, ingredient.name),
             el('span', { class: 'ingredient-row__aisle' }, ingredient.aisle),

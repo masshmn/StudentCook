@@ -12,6 +12,10 @@ CREATE TABLE ingredients (
     aisle TEXT NOT NULL CHECK(aisle IN ('Fruits & Légumes', 'Épicerie', 'Frais', 'Surgelés', 'Viandes & Poissons', 'Autres')),
     price_per_unit INTEGER NOT NULL CHECK(price_per_unit >= 0), -- centimes par kg, par L ou par pièce
     unit TEXT NOT NULL CHECK(unit IN ('kg', 'L', 'unité')),
+    -- D12 : image dans frontend/img/ingredients/, écrite à la main dans le seed (référentiel fixe : jamais NULL).
+    -- Nom de fichier simple (minuscules, chiffres, tirets) : aucun « / » ni « .. » ne peut sortir du dossier.
+    image TEXT NOT NULL UNIQUE CHECK(image GLOB '[a-z0-9]*.webp'
+        AND substr(image, 1, length(image) - 5) NOT GLOB '*[^a-z0-9-]*'),
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 

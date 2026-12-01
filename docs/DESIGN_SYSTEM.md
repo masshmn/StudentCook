@@ -8,7 +8,7 @@
 - **Cahier d'étudiant** : fond papier, encre noire, traits de 1,5 px, ombre décalée pleine (pas de flou), un seul accent fort (tomate) et un surligneur (beurre) réservé aux **prix** (et au bandeau de la fiche, D8 mis à jour).
 - **Lisible avant d'être joli** : contraste AA partout, focus toujours visible, cibles tactiles ≥ 2 rem.
 - **Une seule source de vérité** : toute couleur, taille, espacement ou rayon passe par une variable de `tokens.css`.
-- **Sobriété** : pas d'image, pas d'icône externe, pas de police téléchargée depuis Internet.
+- **Sobriété** : pas d'icône externe, pas de police téléchargée depuis Internet. Seules images : celles des ingrédients et des plats du seed, enregistrées dans le dépôt (`frontend/img/`, D12) ; jamais d'image chargée depuis Internet.
 
 ## 2. Variables (`tokens.css`)
 
@@ -188,6 +188,7 @@ Toute la carte est cliquable : le lien du nom s'étend sur la ligne (`::after`),
   <div class="recipe-section__title"><h2>Ingrédients</h2><span>pour 1 personne</span></div>
   <ul class="ingredient-rows">
     <li class="ingredient-row">
+      <img class="thumbnail" src="/img/ingredients/pasta.webp" alt="" loading="lazy">
       <div><span class="ingredient-row__name">Pâtes</span><span class="ingredient-row__aisle">Épicerie</span></div>
       <span class="ingredient-row__quantity">200 g</span>
       <span class="ingredient-row__cost">0,32 €</span>
@@ -207,7 +208,7 @@ Toute la carte est cliquable : le lien du nom s'étend sur la ligne (`::after`),
 </div>
 ```
 
-Un seul lien de modification : « Modifier la recette » dans le panneau d'actions, à côté de « Supprimer » (le bandeau ne garde que le retour). `.recipe-detail` partage les règles de `.recipe-form` (conteneur et panneau collant, qui passe **sous** le contenu quand celui-ci aurait moins de 36rem). « Ajouter au planning » (#13, D10) viendra dans une 2e boîte au-dessus. « Supprimer » ouvre une fenêtre `.dialog` (`confirmDialog()` : `<dialog>` natif, focus sur « Annuler », Échap annule, focus rendu au bouton) dont le contenu (`body` : paragraphes, `.dialog__list`, `.dialog__warning` en gras, note discrète en `.field__help`) dépend de `meals` (D11) : repas à venir → « Suppression impossible », étapes numérotées et un seul bouton « Fermer » ; sinon liste de ce qui sera supprimé puis « Supprimer ». Espaces insécables avant « ? », « ; » et dans les guillemets. Un 409 tardif (autre onglet) s'affiche dans le panneau (`showErrors()`), une suppression réussie ramène au catalogue avec un `.notification--success` (`setNotice()` puis `showPendingNotice()`). Les pièces s'affichent « × 4 » (`formatQuantity()`).
+Grande assiette du bandeau : 12 rem (7 rem sur téléphone), à cheval sur le bas du bandeau ; une seule variable, `--plate-large-size` sur `.recipe-hero`, fixe sa taille et la marge sous le bandeau. Seul écran où l'on voit le plat en grand, d'où les images de plats en 384 px (D12). Un seul lien de modification : « Modifier la recette » dans le panneau d'actions, à côté de « Supprimer » (le bandeau ne garde que le retour). `.recipe-detail` partage les règles de `.recipe-form` (conteneur et panneau collant, qui passe **sous** le contenu quand celui-ci aurait moins de 36rem). « Ajouter au planning » (#13, D10) viendra dans une 2e boîte au-dessus. « Supprimer » ouvre une fenêtre `.dialog` (`confirmDialog()` : `<dialog>` natif, focus sur « Annuler », Échap annule, focus rendu au bouton) dont le contenu (`body` : paragraphes, `.dialog__list`, `.dialog__warning` en gras, note discrète en `.field__help`) dépend de `meals` (D11) : repas à venir → « Suppression impossible », étapes numérotées et un seul bouton « Fermer » ; sinon liste de ce qui sera supprimé puis « Supprimer ». Espaces insécables avant « ? », « ; » et dans les guillemets. Un 409 tardif (autre onglet) s'affiche dans le panneau (`showErrors()`), une suppression réussie ramène au catalogue avec un `.notification--success` (`setNotice()` puis `showPendingNotice()`). Les pièces s'affichent « × 4 » (`formatQuantity()`).
 
 `.key-figures` : 3 cases sur une ligne, même sur téléphone ; pas de case « Par personne », déjà affiché en grand dans l'en-tête. À l'écran, on dit « personnes » (la donnée reste `servings`). Le coût d'une ligne est arrondi pour l'affichage seulement ; le total et le prix par personne partent de la somme exacte.
 
@@ -390,6 +391,7 @@ Le bouton − est `disabled` à 1.
     <li class="item">
       <label>
         <input type="checkbox">
+        <img class="thumbnail" src="/img/ingredients/tomato.webp" alt="" loading="lazy">
         <span class="item__name">Tomates</span>
         <span class="item__quantity">400 g</span>
       </label>
@@ -407,6 +409,18 @@ Chaque rayon a un en-tête `.aisle__title` : pastille `.aisle-dot` puis le nom, 
 
 La couleur est définie une seule fois : tout élément `[data-aisle]` reçoit `--aisle-color`, héritée par ses enfants (pastille `.aisle-dot`). Rayon inconnu : `--aisle-other`.
 
+### Miniature d'ingrédient (D12, `thumbnail()` dans `js/ingredientCatalog.js`)
+
+```html
+<img class="thumbnail" src="/img/ingredients/tomato.webp" alt="" loading="lazy">
+```
+
+- Carré de 2,5 rem (40 px, minimum lisible au test du 29/11), coins `--radius-s`, contour `--border-thin`, fond `--paper` ; image WebP 256 px. Construite par `localImage()` (`js/dom.js`), comme l'image de l'assiette.
+- Toujours **à côté du nom** : l'image aide, le nom identifie. D'où `alt=""` (le lecteur d'écran lirait le nom deux fois).
+- Une image qui ne charge pas est retirée : la ligne garde son nom, sans icône cassée.
+- Utilisée dans le tableau du référentiel (`th` de la ligne), la liste des ingrédients de la fiche (`.ingredient-row`, avant le nom) et la liste de courses (`.item`, entre la case et le nom). Jamais dans le `<select>` du formulaire.
+- Carrée, pour ne pas la confondre avec l'assiette ronde des plats (`.plate`).
+
 ### Référentiel d'ingrédients : carte de rayon et tableau
 
 ```html
@@ -422,7 +436,7 @@ La couleur est définie une seule fois : tout élément `[data-aisle]` reçoit `
   <table class="table" aria-labelledby="aisle-title-2">
     <thead><tr><th scope="col">Nom</th><th scope="col" class="table__number">Prix</th></tr></thead>
     <tbody>
-      <tr><th scope="row">Riz</th><td class="table__number">1,90 € / kg</td></tr>
+      <tr><th scope="row"><span class="table__item"><img class="thumbnail" …>Riz</span></th><td class="table__number">1,90 € / kg</td></tr>
     </tbody>
   </table>
   </details>

@@ -65,7 +65,7 @@ final class RecipeRepository extends AbstractRepository
         }
 
         $statement = $this->pdo->prepare(
-            'SELECT i.id, i.name, i.aisle, i.unit, i.price_per_unit, ri.quantity
+            'SELECT i.id, i.name, i.aisle, i.unit, i.price_per_unit, i.image, ri.quantity
              FROM recipe_ingredients ri
              JOIN ingredients i ON i.id = ri.ingredient_id
              WHERE ri.recipe_id = :id'

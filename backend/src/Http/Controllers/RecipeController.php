@@ -41,6 +41,7 @@ final class RecipeController extends AbstractController
             'id' => $ingredient['id'],
             'name' => $ingredient['name'],
             'aisle' => $ingredient['aisle'],
+            'image' => $ingredient['image'],
             'unit' => $ingredient['unit'],
             'quantity' => $ingredient['quantity'],
             'cost_cents' => $ingredient['cost_cents'],

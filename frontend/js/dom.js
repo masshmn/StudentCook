@@ -251,3 +251,14 @@ export function formatEuros(cents) {
     }
     return EURO_FORMAT.format(Math.round(cents) / 100);
 }
+
+/**
+ * Image locale de frontend/img/ (D12), décorative : le nom est toujours écrit à côté, d'où alt="".
+ * @param {'recipes'|'ingredients'} folder
+ * @param {string} file nom venu de la base (CHECK : nom simple), encodé par précaution
+ * @param {Object} attributes attributs de el(), dont onError : le repli si l'image ne charge pas
+ * @returns {HTMLImageElement}
+ */
+export function localImage(folder, file, attributes) {
+    return el('img', { src: `/img/${folder}/${encodeURIComponent(file)}`, alt: '', loading: 'lazy', ...attributes });
+}

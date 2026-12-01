@@ -1,5 +1,5 @@
 // Affichage d'une recette, partagé par la liste, le détail (et plus tard la liste de courses).
-import { el, formatEuros } from './dom.js';
+import { el, formatEuros, localImage } from './dom.js';
 
 /**
  * Bouton « ← » : vers la liste des recettes par défaut, vers la fiche depuis le formulaire de modification.
@@ -31,14 +31,22 @@ export const recipeNotFound = () => [
  * @returns {HTMLSpanElement}
  */
 export function plate({ name, image }, modifier) {
-    const className = modifier === undefined ? 'plate' : `plate ${modifier}`;
-    if (image !== null) {
-        return el('span', { class: `${className} plate--image`, 'aria-hidden': 'true' },
-            el('img', { class: 'plate__image', src: `/img/recipes/${encodeURIComponent(image)}`, alt: '', loading: 'lazy' }));
-    }
     // [...name][0] : premier caractère entier (charAt couperait un emoji en deux) ; '' si le nom est vide.
     const initial = ([...name][0] ?? '').toUpperCase();
-    return el('span', { class: className, 'aria-hidden': 'true' }, initial);
+    const span = el('span', { class: modifier === undefined ? 'plate' : `plate ${modifier}`, 'aria-hidden': 'true' });
+    if (typeof image !== 'string') {
+        span.append(initial);
+        return span;
+    }
+    span.classList.add('plate--image');
+    span.append(localImage('recipes', image, {
+        class: 'plate__image',
+        onError: () => {
+            span.classList.remove('plate--image');
+            span.replaceChildren(initial);
+        },
+    }));
+    return span;
 }
 
 // data-diet correspond aux couleurs de components.css. Partagée avec le formulaire de recette.
