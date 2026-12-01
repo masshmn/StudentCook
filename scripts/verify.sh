@@ -3,6 +3,7 @@
 #   1. php -l sur chaque fichier PHP
 #   2. node --check sur chaque fichier JS
 #   3. schema.sql + seed.sql exécutés sur une base SQLite en mémoire, puis PRAGMA foreign_key_check
+#      et présence des images du seed (D12)
 # Usage, depuis n'importe quel dossier : sh scripts/verify.sh
 # Code de sortie : 0 si tout passe, 1 sinon (chaque erreur est affichée).
 # Ne touche jamais à la vraie base (database/data/).
@@ -62,12 +63,18 @@ if require php; then
         foreach ($orphans as $row) {
             fwrite(STDERR, "clé étrangère cassée : table {$row["table"]}, ligne {$row["rowid"]} → {$row["parent"]}\n");
         }
-        if ($orphans !== []) {
+        // D12 : chaque image citée par le seed doit exister, sinon l assiette afficherait une image cassée.
+        $images = $pdo->query("SELECT image FROM recipes WHERE image IS NOT NULL")->fetchAll(PDO::FETCH_COLUMN);
+        $missingImages = array_filter($images, fn (string $image): bool => !is_file("frontend/img/recipes/$image"));
+        foreach ($missingImages as $image) {
+            fwrite(STDERR, "image du seed introuvable : frontend/img/recipes/$image\n");
+        }
+        if ($orphans !== [] || $missingImages !== []) {
             exit(1);
         }
         $recipes = $pdo->query("SELECT COUNT(*) FROM recipes")->fetchColumn();
         $ingredients = $pdo->query("SELECT COUNT(*) FROM ingredients")->fetchColumn();
-        echo "$recipes recettes, $ingredients ingrédients, aucune clé étrangère cassée";
+        echo "$recipes recettes (" . count($images) . " avec image), $ingredients ingrédients, aucune clé étrangère cassée";
     ' 2>&1) && echo "  $output" || fail "$output"
 fi
 

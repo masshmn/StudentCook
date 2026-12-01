@@ -70,8 +70,10 @@
 // Liste recopiée de PROMPTS.md : une page ouverte en file:// ne peut pas lire le dossier.
 const IRIS = 'Iris';
 const MASS = 'Mass';
-// Le WebP versionné d'abord ; sinon l'original local, pas encore converti (convert.sh).
-const candidates = (file) => [`${file}.webp`, ...['png', 'jpg', 'jpeg', 'webp'].map((ext) => `originals/${file}.${ext}`)];
+// Le WebP versionné d'abord (plats : déjà déplacés dans frontend/img/recipes/) ; sinon l'original local,
+// pas encore converti (convert.sh).
+const candidates = (file) => [`${file}.webp`, `../../frontend/img/recipes/${file}.webp`,
+    ...['png', 'jpg', 'jpeg', 'webp'].map((ext) => `originals/${file}.${ext}`)];
 
 const SECTIONS = [
     ['Ingrédients — Fruits & Légumes', IRIS, [

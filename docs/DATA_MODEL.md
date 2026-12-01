@@ -61,6 +61,8 @@ CREATE TABLE recipes (
     is_vegan INTEGER NOT NULL DEFAULT 0 CHECK(is_vegan IN (0, 1)),
     is_gluten_free INTEGER NOT NULL DEFAULT 0 CHECK(is_gluten_free IN (0, 1)),
     is_halal INTEGER NOT NULL DEFAULT 0 CHECK(is_halal IN (0, 1)),
+    image TEXT CHECK(image IS NULL OR (image GLOB '[a-z0-9]*.webp'
+        AND substr(image, 1, length(image) - 5) NOT GLOB '*[^a-z0-9-]*')),
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CHECK(is_vegan = 0 OR is_vegetarian = 1) -- végan ⇒ végétarien
 );
@@ -69,6 +71,7 @@ CREATE TABLE recipes (
 **Règles** :
 - Les drapeaux régime sont des booléens (0/1), déclaratifs (cochés par l'utilisateur)
 - `is_halal` : drapeau déclaratif, pas de certification
+- `image` (D12) : nom d'un fichier de `frontend/img/recipes/` (ex. `shakshuka.webp`), écrit dans le seed seulement ; `NULL` = l'assiette affiche l'initiale. Créer ou modifier une recette n'y touche pas. Le `CHECK` n'accepte qu'un nom simple (minuscules, chiffres, tirets), sans `/` ni `..`
 - Suppression interdite si la recette est référencée dans `meal_planning` (RESTRICT)
 - Le coût par portion est **calculé dynamiquement**, jamais stocké
 

@@ -37,6 +37,7 @@ const STATIC_MIME_TYPES = [
     'css'  => 'text/css; charset=utf-8',
     'js'   => 'text/javascript; charset=utf-8',
     'woff2' => 'font/woff2', // polices locales prévues par D8
+    'webp' => 'image/webp', // images des plats (D12)
 ];
 
 // Paramètres entiers de route ; tout autre {nom} accepte un segment quelconque, transmis en texte.

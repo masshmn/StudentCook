@@ -68,35 +68,36 @@ INSERT INTO ingredients (name, aisle, price_per_unit, unit) VALUES
 
 -- ===========================================================================
 -- Recettes
--- Colonnes : id, nom, temps (min), portions, végétarien, végan, sans gluten, halal
+-- Colonnes : id, nom, temps (min), portions, végétarien, végan, sans gluten, halal, image (D12)
+-- image : fichier de frontend/img/recipes/ ; NULL tant que le plat n'a pas d'image (l'assiette garde l'initiale).
 -- Drapeaux déclaratifs : le fromage (parmesan, emmental, pesto) compte comme végétarien et halal (D9).
 -- ===========================================================================
-INSERT INTO recipes (id, name, prep_time, servings, is_vegetarian, is_vegan, is_gluten_free, is_halal) VALUES
-    ( 1, 'Pâtes au pesto',                          15, 1, 1, 0, 0, 1),
-    ( 2, 'Salade de pâtes',                         20, 2, 0, 0, 0, 1),
-    ( 3, 'Dahl de lentilles corail',                30, 3, 1, 1, 1, 1),
-    ( 4, 'Omelette aux champignons',                15, 1, 1, 0, 1, 1),
-    ( 5, 'Riz cantonais',                           25, 2, 0, 0, 0, 0),
-    ( 6, 'Pâtes crème, lardons et champignons',     20, 2, 0, 0, 0, 0),
-    ( 7, 'Curry de pois chiches aux épinards',      30, 3, 1, 1, 1, 1),
-    ( 8, 'Poulet curry coco et riz',                35, 2, 0, 0, 1, 1),
-    ( 9, 'Hachis parmentier',                       60, 4, 0, 0, 1, 1),
-    (10, 'Gratin de courgettes',                    45, 3, 1, 0, 1, 1),
-    (11, 'Soupe de légumes',                        35, 2, 1, 1, 0, 1),
-    (12, 'Wraps au poulet',                         20, 2, 0, 0, 0, 1),
-    (13, 'Crêpes à la banane',                      30, 2, 1, 0, 0, 1),
-    (14, 'Poêlée de légumes au tofu',               20, 2, 1, 1, 0, 1),
-    (15, 'Colin et pommes vapeur',                  25, 2, 0, 0, 1, 1),
-    (16, 'Risotto aux champignons',                 40, 3, 1, 0, 0, 0),
-    (17, 'Pâtes bolognaise',                        35, 4, 0, 0, 0, 1),
-    (18, 'Quiche lorraine',                         55, 4, 0, 0, 0, 0),
-    (19, 'Shakshuka',                               25, 2, 1, 0, 1, 1),
-    (20, 'Bowl riz et pois chiches',                20, 2, 1, 1, 1, 1),
-    (21, 'Steak haché, frites au four et salade',   30, 1, 0, 0, 1, 1),
-    (22, 'Quesadillas au fromage',                  15, 2, 1, 0, 0, 1),
-    (23, 'Gratin dauphinois',                       60, 3, 1, 0, 1, 1),
-    (24, 'Salade de riz au thon',                   20, 2, 0, 0, 1, 1),
-    (25, 'Pâtes aux légumes du soleil',             25, 2, 1, 1, 0, 1);
+INSERT INTO recipes (id, name, prep_time, servings, is_vegetarian, is_vegan, is_gluten_free, is_halal, image) VALUES
+    ( 1, 'Pâtes au pesto',                          15, 1, 1, 0, 0, 1, 'pesto-pasta.webp'),
+    ( 2, 'Salade de pâtes',                         20, 2, 0, 0, 0, 1, 'pasta-salad.webp'),
+    ( 3, 'Dahl de lentilles corail',                30, 3, 1, 1, 1, 1, 'red-lentil-dahl.webp'),
+    ( 4, 'Omelette aux champignons',                15, 1, 1, 0, 1, 1, 'mushroom-omelette.webp'),
+    ( 5, 'Riz cantonais',                           25, 2, 0, 0, 0, 0, 'cantonese-rice.webp'),
+    ( 6, 'Pâtes crème, lardons et champignons',     20, 2, 0, 0, 0, 0, NULL),
+    ( 7, 'Curry de pois chiches aux épinards',      30, 3, 1, 1, 1, 1, NULL),
+    ( 8, 'Poulet curry coco et riz',                35, 2, 0, 0, 1, 1, 'chicken-coconut-curry.webp'),
+    ( 9, 'Hachis parmentier',                       60, 4, 0, 0, 1, 1, NULL),
+    (10, 'Gratin de courgettes',                    45, 3, 1, 0, 1, 1, NULL),
+    (11, 'Soupe de légumes',                        35, 2, 1, 1, 0, 1, NULL),
+    (12, 'Wraps au poulet',                         20, 2, 0, 0, 0, 1, NULL),
+    (13, 'Crêpes à la banane',                      30, 2, 1, 0, 0, 1, NULL),
+    (14, 'Poêlée de légumes au tofu',               20, 2, 1, 1, 0, 1, NULL),
+    (15, 'Colin et pommes vapeur',                  25, 2, 0, 0, 1, 1, 'pollock-potatoes.webp'),
+    (16, 'Risotto aux champignons',                 40, 3, 1, 0, 0, 0, 'mushroom-risotto.webp'),
+    (17, 'Pâtes bolognaise',                        35, 4, 0, 0, 0, 1, 'bolognese-pasta.webp'),
+    (18, 'Quiche lorraine',                         55, 4, 0, 0, 0, 0, 'quiche-lorraine.webp'),
+    (19, 'Shakshuka',                               25, 2, 1, 0, 1, 1, 'shakshuka.webp'),
+    (20, 'Bowl riz et pois chiches',                20, 2, 1, 1, 1, 1, 'chickpea-rice-bowl.webp'),
+    (21, 'Steak haché, frites au four et salade',   30, 1, 0, 0, 1, 1, 'steak-fries-salad.webp'),
+    (22, 'Quesadillas au fromage',                  15, 2, 1, 0, 0, 1, 'cheese-quesadillas.webp'),
+    (23, 'Gratin dauphinois',                       60, 3, 1, 0, 1, 1, 'gratin-dauphinois.webp'),
+    (24, 'Salade de riz au thon',                   20, 2, 0, 0, 1, 1, 'tuna-rice-salad.webp'),
+    (25, 'Pâtes aux légumes du soleil',             25, 2, 1, 1, 0, 1, 'summer-vegetable-pasta.webp');
 
 -- ===========================================================================
 -- Ingrédients des recettes (recipe_id, ingrédient retrouvé par son nom, quantité)

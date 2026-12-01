@@ -329,6 +329,19 @@ button.badge[aria-pressed="true"]::before {
     font-size: var(--text-l);
 }
 
+/* Assiette avec l'image du plat (D12) : la photo remplit le cercle, le bord reste celui de l'assiette. */
+.plate--image {
+    overflow: hidden;
+    background: var(--paper);
+}
+
+.plate__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
 /* Grande assiette du bandeau de la fiche : à cheval sur le bas du bandeau. */
 .plate--large {
     position: absolute;

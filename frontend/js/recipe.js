@@ -24,15 +24,21 @@ export const recipeNotFound = () => [
 ];
 
 /**
- * Assiette décorative avec l'initiale du nom (catalogue et bandeau de la fiche).
- * @param {string} name
+ * Assiette décorative : image du plat si le seed en fournit une (D12), sinon l'initiale du nom
+ * (recette créée par l'utilisateur, ou plat sans image). Décorative : le nom est déjà écrit à côté.
+ * @param {{ name: string, image: string|null }} recipe
  * @param {string} [modifier] classe en plus (ex. 'plate--large')
  * @returns {HTMLSpanElement}
  */
-export function plate(name, modifier) {
+export function plate({ name, image }, modifier) {
+    const className = modifier === undefined ? 'plate' : `plate ${modifier}`;
+    if (image !== null) {
+        return el('span', { class: `${className} plate--image`, 'aria-hidden': 'true' },
+            el('img', { class: 'plate__image', src: `/img/recipes/${encodeURIComponent(image)}`, alt: '', loading: 'lazy' }));
+    }
     // [...name][0] : premier caractère entier (charAt couperait un emoji en deux) ; '' si le nom est vide.
     const initial = ([...name][0] ?? '').toUpperCase();
-    return el('span', { class: modifier === undefined ? 'plate' : `plate ${modifier}`, 'aria-hidden': 'true' }, initial);
+    return el('span', { class: className, 'aria-hidden': 'true' }, initial);
 }
 
 // data-diet correspond aux couleurs de components.css. Partagée avec le formulaire de recette.

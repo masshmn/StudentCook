@@ -8,7 +8,8 @@ for original in originals/*.png originals/*.jpg originals/*.jpeg originals/*.web
     [ -e "$original" ] || continue
     name=$(basename "$original")
     target="${name%.*}.webp"
-    if [ "$target" -nt "$original" ]; then
+    # Plat déjà déplacé dans le front (D12) : ne pas recréer de doublon ici.
+    if [ "$target" -nt "$original" ] || [ -e "../../frontend/img/recipes/$target" ]; then
         continue
     fi
     cwebp -quiet -q 80 -resize 256 256 "$original" -o "$target"

@@ -131,7 +131,7 @@ export async function render(container, params) {
                 backButton(),
                 el('a', { class: 'button button--outline', href: `#/recipes/${recipe.id}/edit` }, 'Modifier'),
             ),
-            plate(recipe.name, 'plate--large'),
+            plate(recipe, 'plate--large'),
         ),
         el('header', { class: 'recipe-header' },
             el('div', {},

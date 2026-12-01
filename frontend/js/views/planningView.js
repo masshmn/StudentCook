@@ -167,7 +167,7 @@ export async function render(container) {
     function filledSlot(date, slot, meal) {
         const label = slotLabel(date, slot);
         return el('div', { class: 'slot', dataset: { slotKey: slotKey(date, slot) } },
-            plate(meal.recipe.name),
+            plate(meal.recipe),
             el('div', { class: 'slot__body' },
                 el('a', { class: 'slot__recipe', href: `#/recipes/${meal.recipe.id}`, title: meal.recipe.name }, meal.recipe.name),
                 pricePerServing(meal.recipe, { class: 'slot__price' }),

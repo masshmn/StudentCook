@@ -19,7 +19,7 @@ require dirname(__DIR__) . '/backend/bootstrap.php';
 
 // Version du schéma, écrite dans PRAGMA user_version. À incrémenter à chaque modification
 // de schema.sql : une base plus ancienne est alors refusée au lieu de provoquer des 500.
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2; // 2 : colonne recipes.image (D12)
 
 $isReset = in_array('--reset', array_slice($argv, 1), true);
 $databasePath = Database::getPath();
