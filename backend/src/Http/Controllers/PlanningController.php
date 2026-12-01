@@ -11,18 +11,18 @@ use StudentCook\Http\Validation\PlanningValidator;
 // Erreurs (422) levées en exceptions par le Validator ou le Service, traduites par index.php.
 final class PlanningController extends AbstractController
 {
-    // GET /api/planning?view=week&date=AAAA-MM-JJ
+    // GET /api/planning?view=day|week|month&date=AAAA-MM-JJ
     public function index(): void
     {
-        $date = (new PlanningValidator())->validatePeriod($_GET);
-        $week = (new PlanningService())->week($date);
+        $query = (new PlanningValidator())->validatePeriod($_GET);
+        $planning = (new PlanningService())->period($query['view'], $query['date']);
 
-        $week['meals'] = array_map(function (array $meal): array {
+        $planning['meals'] = array_map(function (array $meal): array {
             $meal['recipe'] = RecipeController::formatSummary($meal['recipe']);
             return $meal;
-        }, $week['meals']);
+        }, $planning['meals']);
 
-        $this->json($week);
+        $this->json($planning);
     }
 
     // PUT /api/planning/{date}/{slot} — ajoute ou remplace le repas du créneau.

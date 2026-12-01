@@ -6,45 +6,74 @@ namespace StudentCook\Domain\Services;
 
 use StudentCook\Domain\Exceptions\ValidationException;
 use StudentCook\Domain\Repositories\PlanningRepository;
+use StudentCook\Domain\Repositories\RecipeRepository;
 
 // Planning daté (F3) : période calculée ici, repas complétés par le coût de leur recette.
 final class PlanningService
 {
+    // Midi et Soir (CHECK de meal_planning).
+    private const SLOTS_PER_DAY = 2;
+
     private PlanningRepository $planning;
     private PeriodService $periods;
     private RecipeCatalogService $catalog;
+    private RecipeRepository $recipes;
+    private RecipeCostService $costs;
 
     public function __construct()
     {
         $this->planning = new PlanningRepository();
         $this->periods = new PeriodService();
         $this->catalog = new RecipeCatalogService();
+        $this->recipes = new RecipeRepository();
+        $this->costs = new RecipeCostService();
     }
 
     /**
-     * @param string|null $date AAAA-MM-JJ déjà validée ; null = semaine courante
+     * @param string $view day, week ou month, déjà validée
+     * @param string|null $date AAAA-MM-JJ déjà validée ; null = période courante
      * @return array{
-     *     period: array{view: string, start: string, end: string, today: string, days: list<string>},
-     *     meals: list<array{date: string, slot: string, servings: int, recipe: array<string, int|string>}>
+     *     period: array{
+     *         view: string, start: string, end: string, today: string, days: list<string>, grid?: list<string>,
+     *         previous: string, next: string, anchor: string, slot_count: int
+     *     },
+     *     meals: list<array{
+     *         date: string, slot: string, servings: int, cost_cents: int, recipe: array<string, int|string>
+     *     }>
      * }
      */
-    public function week(?string $date): array
+    public function period(string $view, ?string $date): array
     {
         $today = $this->periods->today();
-        $week = $this->periods->week($date ?? $today);
+        $period = $this->periods->forView($view, $date ?? $today);
 
-        // Le coût par portion vient du catalogue : la formule n'est écrite qu'une fois (RecipeCostService).
-        $recipesById = array_column($this->catalog->listWithCost(), null, 'id');
+        // Lignes lues une fois, pour le coût par portion (catalogue) et le coût des repas (RecipeCostService).
+        $linesByRecipe = $this->recipes->findAllIngredientLinesByRecipe();
+        $recipesById = array_column($this->catalog->listWithCost($linesByRecipe), null, 'id');
 
+        // Entre start et end seulement : les jours grisés de la grille du mois (grid) restent vides (#14).
         $meals = array_map(fn (array $meal): array => [
             'date' => $meal['meal_date'],
             'slot' => $meal['meal_slot'],
             'servings' => $meal['servings'],
+            // Coût du repas pour ses portions (maquette de la vue Jour), arrondi une seule fois.
+            'cost_cents' => $this->costs->costForServingsCents(
+                $linesByRecipe[$meal['recipe_id']] ?? [],
+                $recipesById[$meal['recipe_id']]['servings'],
+                $meal['servings'],
+            ),
             'recipe' => $recipesById[$meal['recipe_id']],
-        ], $this->planning->findBetween($week['start'], $week['end']));
+        ], $this->planning->findBetween($period['start'], $period['end']));
 
         return [
-            'period' => ['view' => 'week', 'today' => $today, ...$week],
+            'period' => [
+                'view' => $view,
+                'today' => $today,
+                ...$period,
+                // Date de départ quand on change de vue (D16) : aujourd'hui s'il est affiché, sinon le 1er jour.
+                'anchor' => $today >= $period['start'] && $today <= $period['end'] ? $today : $period['start'],
+                'slot_count' => count($period['days']) * self::SLOTS_PER_DAY,
+            ],
             'meals' => $meals,
         ];
     }

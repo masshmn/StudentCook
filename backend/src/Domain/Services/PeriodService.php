@@ -22,17 +22,13 @@ final class PeriodService
 
     /**
      * Semaine du lundi au dimanche contenant $date.
-     * Calcul par le numéro du jour (N : 1 = lundi) plutôt que « monday this week », dont le sens
-     * le dimanche a changé selon les versions de PHP.
      *
      * @param string $date AAAA-MM-JJ déjà validée
      * @return array{start: string, end: string, days: list<string>} bornes incluses
      */
     public function week(string $date): array
     {
-        // « ! » remet l'heure à minuit : sans lui, l'heure courante s'ajouterait à la date.
-        $day = DateTimeImmutable::createFromFormat('!' . self::DATE_FORMAT, $date);
-        $monday = $day->modify('-' . ((int) $day->format('N') - 1) . ' days');
+        $monday = $this->mondayOf($this->parse($date));
 
         $days = [];
         for ($offset = 0; $offset < self::DAYS_IN_WEEK; $offset++) {
@@ -40,6 +36,85 @@ final class PeriodService
         }
 
         return ['start' => $days[0], 'end' => $days[self::DAYS_IN_WEEK - 1], 'days' => $days];
+    }
+
+    /**
+     * Période affichée par une vue du planning (F3) et dates des boutons ◀ ▶.
+     * `days` : les jours de la période, quelle que soit la vue. Vue mois seulement : `grid`, la grille du
+     * calendrier, du lundi avant le 1er au dimanche après le dernier jour (28, 35 ou 42 cases).
+     *
+     * @param string $view day, week ou month, déjà validée
+     * @param string $date AAAA-MM-JJ déjà validée
+     * @return array{start: string, end: string, days: list<string>, grid?: list<string>, previous: string, next: string}
+     */
+    public function forView(string $view, string $date): array
+    {
+        if ($view === 'day') {
+            return [
+                'start' => $date,
+                'end' => $date,
+                'days' => [$date],
+                'previous' => $this->shift($date, '-1 day'),
+                'next' => $this->shift($date, '+1 day'),
+            ];
+        }
+
+        if ($view === 'week') {
+            $week = $this->week($date);
+            return [
+                ...$week,
+                'previous' => $this->shift($week['start'], '-7 days'),
+                'next' => $this->shift($week['start'], '+7 days'),
+            ];
+        }
+
+        $month = $this->month($date);
+        $first = $this->parse($month['start']);
+        $last = $this->parse($month['end']);
+        // Depuis le 1er : « +1 month » depuis un 31 sauterait un mois de 30 jours (31 janvier → 3 mars).
+        return [
+            ...$month,
+            'days' => $this->daysBetween($first, $last),
+            'grid' => $this->daysBetween($this->mondayOf($first), $this->mondayOf($last)->modify('+6 days')),
+            'previous' => $this->shift($month['start'], '-1 month'),
+            'next' => $this->shift($month['start'], '+1 month'),
+        ];
+    }
+
+    /** @param string $modifier ex. « +7 days », appliqué à une date AAAA-MM-JJ */
+    private function shift(string $date, string $modifier): string
+    {
+        return $this->parse($date)->modify($modifier)->format(self::DATE_FORMAT);
+    }
+
+    // « ! » remet l'heure à minuit : sans lui, l'heure courante s'ajouterait à la date.
+    private function parse(string $date): DateTimeImmutable
+    {
+        return DateTimeImmutable::createFromFormat('!' . self::DATE_FORMAT, $date);
+    }
+
+    /**
+     * Lundi de la semaine de $day, par le numéro du jour (N : 1 = lundi) plutôt que « monday this week »,
+     * dont le sens le dimanche a changé selon les versions de PHP.
+     */
+    private function mondayOf(DateTimeImmutable $day): DateTimeImmutable
+    {
+        return $day->modify('-' . ((int) $day->format('N') - 1) . ' days');
+    }
+
+    /**
+     * Calculé sur des objets date, jamais relus depuis du texte : en décembre 9999, la grille finit
+     * en « 10000-01-02 », que le format Y-m-d (année sur 4 chiffres) ne sait pas relire.
+     *
+     * @return list<string> dates de $from à $to incluses
+     */
+    private function daysBetween(DateTimeImmutable $from, DateTimeImmutable $to): array
+    {
+        $days = [];
+        for ($day = $from; $day <= $to; $day = $day->modify('+1 day')) {
+            $days[] = $day->format(self::DATE_FORMAT);
+        }
+        return $days;
     }
 
     /**
@@ -51,7 +126,7 @@ final class PeriodService
      */
     public function month(string $date): array
     {
-        $day = DateTimeImmutable::createFromFormat('!' . self::DATE_FORMAT, $date);
+        $day = $this->parse($date);
 
         return ['start' => $day->format('Y-m-01'), 'end' => $day->format('Y-m-t')];
     }
