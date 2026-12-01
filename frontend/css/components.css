@@ -1987,6 +1987,246 @@ textarea:focus-visible {
     margin-top: var(--space-3);
 }
 
+/* ---------- Accueil (F5, maquette) ---------- */
+.home__date {
+    margin: 0 0 var(--space-1);
+    color: var(--ink-soft);
+    font-weight: 600;
+}
+
+.home__highlight {
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-s);
+    background: var(--tomato);
+    color: var(--ink);
+}
+
+/* Même principe que .recipe-form : la colonne de droite passe dessous quand il reste moins de 36rem. */
+.home {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-5);
+}
+
+.home__main {
+    display: flex;
+    flex: 999 1 36rem;
+    flex-direction: column;
+    gap: var(--space-6);
+    min-width: 0;
+}
+
+.home__side {
+    display: flex;
+    flex: 1 1 18rem;
+    flex-direction: column;
+    gap: var(--space-5);
+}
+
+.home-section__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+    padding-bottom: var(--space-2);
+    border-bottom: 2px solid var(--line);
+}
+
+.home-section__title h2 {
+    margin: 0;
+}
+
+.home-section__title a {
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.home-section__title a:hover {
+    text-decoration: underline;
+}
+
+/* Maquette : une seule colonne de recettes, même sur grand écran. */
+.home-cheapest .recipe-list {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.home-meals {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: var(--space-4);
+}
+
+.home-meal {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border: var(--border);
+    border-radius: var(--radius-l);
+    background: var(--card);
+}
+
+.home-meal__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+    min-width: 0;
+}
+
+.home-meal__label {
+    margin: 0;
+    color: var(--ink-soft);
+    font-family: var(--font-body);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.home-meal__recipe {
+    color: var(--ink);
+    font-family: var(--font-heading);
+    font-size: var(--text-l);
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+}
+
+.home-meal__recipe:hover {
+    text-decoration: underline;
+}
+
+.home-meal__details {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: var(--text-s);
+}
+
+.home-meal__add {
+    flex: none;
+    padding: 0 var(--space-4);
+}
+
+.home-meal__price {
+    padding: var(--space-1) var(--space-2);
+    font-size: var(--text-l);
+}
+
+.home-week,
+.home-free {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-5);
+}
+
+/* La marge de .box + .box est remplacée par l'écart de .home__side. */
+.home__side > .box + .box {
+    margin-top: 0;
+}
+
+.home-week__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2);
+}
+
+.home-week__header h2 {
+    margin: 0;
+}
+
+.home-week__header > span {
+    color: var(--ink-soft);
+    font-weight: 600;
+}
+
+.home-week__meter {
+    display: grid;
+    grid-template-columns: repeat(14, 1fr);
+    gap: 3px;
+}
+
+.home-week__segment {
+    height: 0.5rem;
+    border-radius: var(--radius-s);
+    background: var(--line-soft);
+}
+
+.home-week__segment--filled {
+    background: var(--tomato);
+}
+
+.home-week__figures {
+    margin: 0;
+}
+
+.home-week__figures > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-1) 0;
+}
+
+.home-week__figures dt {
+    color: var(--ink-soft);
+    white-space: nowrap;
+}
+
+.home-week__figures dd {
+    margin: 0;
+    font-weight: 700;
+}
+
+.home-week__total {
+    flex-wrap: wrap;
+    margin-top: var(--space-2);
+    padding-top: var(--space-3);
+    border-top: 2px dashed var(--line-soft);
+}
+
+.home-week__total dd {
+    font-family: var(--font-heading);
+    font-size: var(--text-xxl);
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.home-week__note {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: var(--text-s);
+}
+
+.home-free h2:focus {
+    outline: none;
+}
+
+.home-free__count {
+    color: var(--tomato-dark);
+    font-weight: 700;
+}
+
+.home-free__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.home-free__add {
+    padding: 0 var(--space-3);
+}
+
 /* ---------- Utilitaires ---------- */
 .visually-hidden {
     position: absolute;

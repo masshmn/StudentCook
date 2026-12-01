@@ -407,6 +407,42 @@ Chaque rayon a un en-tête `.aisle__title` : pastille `.aisle-dot` puis le nom, 
 
 La couleur est définie une seule fois : tout élément `[data-aisle]` reçoit `--aisle-color`, héritée par ses enfants (pastille `.aisle-dot`). Rayon inconnu : `--aisle-other`.
 
+### Accueil (F5, `views/homeView.js`)
+
+```html
+<div class="home">
+  <div class="home__main">
+    <section class="home-section">  <!-- Aujourd'hui, puis Les moins chères -->
+      <div class="home-section__title"><h2>Aujourd'hui</h2><a href="#/planning?view=day">Voir la journée</a></div>
+      <div class="home-meals">
+        <section class="home-meal" data-slot-key="2026-12-01-Midi">
+          <span class="plate" aria-hidden="true">P</span>
+          <div class="home-meal__body">
+            <h3 class="home-meal__label">Midi</h3>
+            <a class="home-meal__recipe" href="#/recipes/1">Pâtes au pesto</a>
+            <p class="home-meal__details">15 min · 1 pers.</p>
+          </div>
+          <span class="price home-meal__price">1,34 €</span>
+        </section>
+      </div>
+    </section>
+  </div>
+  <div class="home__side">
+    <section class="box home-week">…</section>  <!-- Ma semaine -->
+    <section class="box home-free">…</section>  <!-- Créneaux libres : .slot__add.home-free__add -->
+  </div>
+</div>
+```
+
+- Page de démarrage : l'adresse vide devient `#/home` (`defaultRoute`), visée aussi par le logo et l'entrée « Accueil » (1re du menu). `#/` ne suffirait pas : l'entrée active est trouvée par le 1er segment de l'adresse.
+- En-tête : date du jour (`.home__date`), `h1` « On mange quoi pour **2 balles** ? » (`.home__highlight`, fond tomate, texte encre), « + Nouvelle recette ».
+- Mise en page de `.recipe-form` : la colonne de droite (`.home__side`) passe sous le contenu quand il reste moins de 36rem.
+- « Aujourd'hui » : coût **par portion** (SPEC F5) et portions du repas (« 1 pers. ») ; créneau vide : « Rien de prévu » et « + Choisir une recette » (fenêtre `pickRecipe()`).
+- « Ma semaine » : barre de 14 segments (`aria-hidden`, le texte « x / 14 » suffit), puis le **total de la liste de courses de la semaine** (`total_cents` de `GET /api/shopping?period=week`, D10). Planning vide : message à la place du total.
+- « Créneaux libres » : d'aujourd'hui à dimanche, « aujourd'hui » lu dans la réponse du serveur (fuseau Europe/Paris) ; libellé court « + Mer. soir », nom complet dans l'`aria-label`. Après un choix, le focus va au « + » suivant, ou au titre du bloc s'il n'en reste aucun ; depuis « Aujourd'hui », au lien de la recette ajoutée.
+- « Les moins chères » : les 5 premières de `GET /api/recipes` (coût par portion, puis nom), en `recipeRow()` (ligne du catalogue, `js/recipe.js`) sur une seule colonne.
+- **Écarts avec la maquette** : pas de « Coût des repas planifiés » (D10 : un seul montant, celui de la liste de courses), pas d'encart « Repas de la semaine » dans la barre latérale (absent de la SPEC).
+
 ### Référentiel d'ingrédients : carte de rayon et tableau
 
 ```html

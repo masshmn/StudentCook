@@ -89,6 +89,30 @@ export function recipeSummary(recipe) {
 }
 
 /**
+ * Ligne du catalogue, reprise par « Les moins chères » de l'Accueil. Toute la carte est cliquable :
+ * le lien du nom s'étend sur la ligne (voir .recipe-row dans components.css).
+ * @param {Record<string, unknown>} recipe
+ * @param {'h2' | 'h3'} headingTag niveau sous le titre de la liste (h2 au catalogue, h3 sous un bloc de l'Accueil)
+ * @returns {HTMLLIElement}
+ */
+export function recipeRow(recipe, headingTag) {
+    return el('li', { class: 'recipe-row' },
+        plate(recipe.name),
+        el('div', { class: 'recipe-row__body' },
+            el(headingTag, { class: 'recipe-row__name' },
+                el('a', { href: `#/recipes/${recipe.id}` }, recipe.name),
+            ),
+            el('div', { class: 'recipe-row__meta' },
+                el('span', {}, recipeSummary(recipe)),
+                dietDots(recipe),
+            ),
+        ),
+        // Coût par personne (maquette : étiquette seule).
+        el('span', { class: 'price recipe-row__price' }, formatEuros(recipe.cost_per_serving_cents)),
+    );
+}
+
+/**
  * Quantités stockées en g (kg), mL (L) ou nombre de pièces (unité) : décision D5.
  * « 200 g », « 20 mL », « × 4 » (maquette).
  * @param {{ unit: string, quantity: number }} line
