@@ -801,6 +801,7 @@ button.badge[aria-pressed="true"]::before {
     font-size: var(--text-xs);
     letter-spacing: 0.08em;
     text-transform: uppercase;
+    text-align: center;
 }
 
 .planning tbody th {
