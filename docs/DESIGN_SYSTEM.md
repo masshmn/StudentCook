@@ -8,7 +8,7 @@
 - **Cahier d'étudiant** : fond papier, encre noire, traits de 1,5 px, ombre décalée pleine (pas de flou), un seul accent fort (tomate) et un surligneur (beurre) réservé aux **prix** (et au bandeau de la fiche, D8 mis à jour).
 - **Lisible avant d'être joli** : contraste AA partout, focus toujours visible, cibles tactiles ≥ 2 rem.
 - **Une seule source de vérité** : toute couleur, taille, espacement ou rayon passe par une variable de `tokens.css`.
-- **Sobriété** : pas d'icône externe, pas de police téléchargée depuis Internet. Seules images : celles des ingrédients et des plats du seed, enregistrées dans le dépôt (`frontend/img/`, D12) ; jamais d'image chargée depuis Internet.
+- **Sobriété** : pas d'icône externe, pas de police téléchargée depuis Internet. Seules images : celles des ingrédients et des plats du seed, enregistrées dans le dépôt (`frontend/img/`, D12), et la photo d'un plat envoyée par l'utilisateur, servie par l'API (D21) ; jamais d'image chargée depuis Internet.
 
 ## 2. Variables (`tokens.css`)
 
@@ -125,7 +125,7 @@ Budget et temps du catalogue : curseurs, voir « Filtres du catalogue ».
 - Budget (1 € à 4,50 €, pas de 0,10 €) et temps (10 à 60 min, pas de 5) en **curseurs** (SPEC : « curseur ou saisie ») ; la dernière position vaut « Tous ». La valeur s'affiche en glissant (`input`), la liste se met à jour au lâcher (`change`). L'écran ne peut pas envoyer de valeur invalide ; la validation reste côté serveur (422, critère 7 de #12 vérifié au `curl`).
 - `.badge--dot` : point de couleur du régime, remplacé par ✓ et fond coloré une fois actif (l'état ne repose pas que sur la couleur).
 - Le nombre de résultats n'apparaît qu'ici (`role="status"`, annoncé à chaque filtre) ; le sous-titre de l'en-tête dit l'ordre et l'unité (« Du moins cher au plus cher · prix par personne »). Aucun résultat : `.empty-state`.
-- Recherche par nom (D17, `recipeSearchField()` dans `js/recipeSearch.js`, partagée avec la fenêtre de choix) : `<input type="search">` avec un vrai `<label>`, sans `<form>` (Entrée lance la recherche tout de suite ; dans la fenêtre de choix, un formulaire imbriqué fermerait la fenêtre). Requête envoyée 300 ms après la dernière frappe ; seule la dernière réponse est affichée. Texte de plus de 100 caractères : le message du serveur (422) s'affiche sous le champ (`.field-error`, `aria-invalid`) et la liste est vidée.
+- Recherche par nom (D17, `searchField()` dans `js/searchField.js`, partagée avec la fenêtre de choix, l'écran Ingrédients et le formulaire de recette, D18) : `<input type="search">` nommé par `aria-label` (le texte d'exemple tient lieu de titre visible), sans `<form>` (Entrée lance la recherche tout de suite ; dans la fenêtre de choix, un formulaire imbriqué fermerait la fenêtre). Requête envoyée 300 ms après la dernière frappe ; seule la dernière réponse est affichée. Texte de plus de 100 caractères : le message du serveur (422) s'affiche sous le champ (`.field-error`, `aria-invalid`) et la liste est vidée.
 - « Réinitialiser les filtres » n'est affiché (`hidden`) que si un filtre est actif ou si le champ de recherche n'est pas vide ; après le clic, le champ est vidé et le focus passe à la recherche (premier filtre).
 
 ### Ligne de recette (catalogue)
@@ -150,7 +150,9 @@ Lignes sans boîte, séparées par un trait. Grille `auto-fill` de colonnes d'au
 
 Le prix est **toujours** formaté par `formatEuros()` (centimes → euros, arrondi une seule fois).
 
-Toute la carte est cliquable : le lien du nom s'étend sur la ligne (`::after`), le focus entoure la carte (`:focus-within`). Ne pas ajouter d'autre lien ou bouton dans une ligne : il serait recouvert.
+Toute la carte est cliquable : le lien du nom s'étend sur la ligne (`::after`), le focus du lien entoure la carte (`:has(… a:focus)`). Seul autre bouton d'une ligne : le cœur des favoris du catalogue (D20), placé au-dessus du lien par la règle `.recipe-row button` (`position: relative; z-index: 1`), sinon il serait recouvert ; il a son propre focus.
+
+Cœur des favoris (D20) : `.icon-button.favorite-button`, glyphe ♡ / ♥ en `--tomato-dark`, `aria-pressed` et libellé neutre « *nom* en favori » ; `aria-busy` pendant la requête (clics ignorés). Sur la fiche, il est à droite du retour dans le bandeau, en carré bordé de 2,5 rem sur fond `--card`. Dans l'encadré des filtres du catalogue, « Mes favoris » est une case `.checkbox` sous les régimes.
 
 ### En-tête de page (titre + action principale)
 
@@ -163,6 +165,8 @@ Toute la carte est cliquable : le lien du nom s'étend sur la ligne (`::after`),
   <a class="button button--tomato" href="#/recipes/new">+ Nouvelle recette</a>
 </div>
 ```
+
+Plusieurs actions : les regrouper dans `<div class="page-header__actions">` (écran Courses, D19).
 
 ### Détail d'une recette
 
@@ -246,6 +250,32 @@ Grande assiette du bandeau : 12 rem (7 rem sur téléphone), à cheval sur le ba
 - Le titre a une **largeur fixe** (27 rem, texte centré) : les flèches ne bougent pas d'une vue ou d'une période à l'autre ; une semaine sur deux années passe sur deux lignes. Il ne rétrécit que si la place manque (tablette).
 - Mobile : segments puis ‹ titre › en pleine largeur, l'un sous l'autre ; flèches de 3 rem, titre entre les deux.
 - Chevrons ‹ › dessinés en CSS (`::before`, couleur du texte) : le glyphe « ‹ » est minuscule dans nos polices. Le nom du bouton est dans son `aria-label`.
+
+### Budget du planning (D23, `createBudgetPanel()` dans `js/budgetPanel.js`)
+
+```html
+<section class="box budget budget--over" aria-label="Budget">
+  <form class="budget__form" novalidate>
+    <label class="budget__label" for="budget-amount">Budget de la semaine</label>
+    <input id="budget-amount" name="amount" type="text" inputmode="decimal" placeholder="ex. 50" aria-describedby="budget-help">
+    <span class="budget__unit" aria-hidden="true">€</span>
+    <button class="button button--small">OK</button> <button class="button button--outline button--small">Retirer</button>
+    <span class="visually-hidden" id="budget-help">De 0,01 € à 1 000 €. Vide : pas de budget.</span>
+  </form>
+  <div class="budget__gauge">
+    <meter class="budget__meter" min="0" max="2000" value="2000" aria-label="Coût de la semaine par rapport au budget"></meter>
+    <p class="budget__figures"><span class="price">22,00 €</span> sur 20,00 € · 110 %</p>
+  </div>
+  <p class="budget__alert" role="status">⚠ Budget dépassé de 2,00 €</p>
+</section>
+```
+
+- Entre la barre de vues et le planning, en pleine largeur, **une ligne sur ordinateur** : le formulaire à gauche, la jauge et ses chiffres sur la place restante ; l'un sous l'autre sur téléphone (`flex-wrap`). Chiffres dans la police du texte, montants en `.price`, « Pas de budget » en `--ink-soft`. Vue Semaine : « Budget de la semaine » ; vue Mois : « Budget du mois » ; vue Jour : panneau masqué.
+- Sans budget : pas de barre ni de « Retirer », seulement « Coût de la semaine : 12,40 € · Pas de budget » (`.budget__figures`). Avec budget : jauge beurre de 1,5 rem bordée d'encre, « 18,00 € sur 20,00 € · 90 % · Reste 2,00 € ».
+- L'aide du champ est en `.visually-hidden` (lue par les lecteurs d'écran) ; un refus affiche le message complet sur sa propre ligne (`.field-error`, `order: 1`).
+- Dépassement (`.budget--over`) : jauge tomate, bordure et ombre tomate foncé, message « ⚠ Budget dépassé de … » en `--error`. Le texte porte l'information, la couleur la souligne.
+- `<meter>` redessiné avec les variables (`appearance: none`, pseudo-éléments WebKit et Firefox) : l'aspect natif varie selon le navigateur.
+- `.budget__alert` n'est jamais en `display: none`, même vide : c'est une région live (vide, une marge négative annule l'écart du flex).
 
 ### Planning : tableau de la semaine (maquette V1)
 
@@ -350,6 +380,34 @@ Un jour par ligne, Midi et Soir en colonnes ; la ligne du jour courant est surli
 - Recherche (D17) : le champ relit `GET /api/recipes?q=…` (même règle que le catalogue) ; le nombre de résultats est annoncé dans un `role="status"` masqué. Entrée n'est pas envoyée au formulaire (elle fermerait la fenêtre).
 - Compteur de répétitions (D17) : « déjà 2× cette semaine » (`.picker__repeat`, en encre et en gras) dans la ligne de détails, seulement si la recette est déjà planifiée dans la semaine du créneau choisi (lundi → dimanche, `GET /api/planning/counts?date=…`) ; il est lu avec les détails (`aria-describedby`). Ce nombre compte aussi le repas du créneau qu'on remplace avec « Changer ».
 
+### Mode cuisine (D22, `openCookMode()` dans `js/cookMode.js`)
+
+```html
+<dialog class="cook-mode" aria-labelledby="cook-title">
+  <div class="cook-mode__header">
+    <div><p class="cook-mode__eyebrow">Mode cuisine</p><h2 id="cook-title">Gratin dauphinois</h2></div>
+    <button type="button" class="button button--outline">Quitter</button>
+  </div>
+  <div class="cook-mode__layout">
+    <section class="cook-mode__step" aria-live="polite">
+      <p class="cook-mode__progress">Étape 2 sur 4</p>
+      <p class="cook-mode__text">Frotter le plat avec l'ail…</p>
+    </section>
+    <div class="cook-mode__tools">
+      <details class="box cook-mode__ingredients"><summary>Ingrédients · pour 3 personnes</summary><ul>…</ul></details>
+      <section class="box cook-timer" aria-labelledby="cook-timer-title">… <output class="cook-timer__display">04:59</output> …
+        <p class="cook-timer__message" role="alert"></p></section>
+    </div>
+  </div>
+  <div class="cook-mode__nav">
+    <button type="button" class="button button--outline">← Précédent</button>
+    <button type="button" class="button button--tomato">Suivant →</button>
+  </div>
+</dialog>
+```
+
+Ouvert par « Cuisiner » (`.button.button--tomato.button--small`), à droite du titre « Étapes » de la fiche. `<dialog>` modal plein écran (fond papier, sans bordure), même cycle de vie que les autres fenêtres (`openModal()` : Échap ferme, focus rendu à « Cuisiner »). Texte de l'étape en `--text-xxl` (`--text-xl` sur mobile) ; « Précédent » / « Suivant » pleine largeur, 3,5 rem de haut ; « Suivant » devient « Terminer ✓ » à la dernière étape. Seul `.cook-mode__layout` défile. Fin du minuteur : `.cook-timer--done` (cadre et chiffres `--tomato-dark`, clignotement bref retiré si `prefers-reduced-motion`) et « Temps écoulé ! » dans `.cook-timer__message` (`role="alert"`). Durée invalide : message sous le champ Minutes (`showFieldError()`).
+
 ### Planning : calendrier du mois
 
 ```html
@@ -412,6 +470,8 @@ Le bouton − est `disabled` à 1.
 
 Écran Courses (#15) : `h1` « Courses » (comme le menu) ; la quantité est alignée à droite, contre le prix (`margin-left: auto`). Sous le `h1`, `.page-header__subtitle` donne la période selon son type et le nombre de repas (« Mardi 24 novembre 2026 · 2 repas », « Du 23 au 29 novembre · 9 repas », « Novembre 2026 · 32 repas », `formatPeriod()` de `js/dates.js`, D14), puis `.segments.shopping-period` « Aujourd'hui | Semaine | Mois ». Chaque ligne a sa case dans le `<label>` (#16). L'en-tête de rayon (`.aisle__title`) se termine par son sous-total `.aisle__total`, calé à droite (`aisle_totals` de l'API, D15). Rayons et ticket sont dans `.shopping-layout` (même mise en page que `.recipe-form`) : `.shopping-layout__main` à gauche, `aside.shopping-summary` à droite, collant au défilement, qui passe sous la liste quand il reste moins de 36rem (téléphone, iPad). Le `.ticket` contient « Dans le panier » (« 3 / 12 ») et « Reste à payer » en `.ticket__line`, puis le `.ticket__total` ; « Reste à payer » vient de l'API (`remaining_cents`, D10, D15). Dans le ticket, sous le total, `.button.button--outline.shopping-summary__reset` « Tout décocher » (D15, pleine largeur, police du texte) ne décoche que la période affichée ; dessous, une note `.field__help.shopping-summary__note` rappelle que les cases sont gardées séparément pour le jour, la semaine et le mois. Sans repas sur la période : `.empty-state` (plus bas).
 
+Copier / imprimer (D19, dépassement #70) : à droite du titre, `.page-header__actions` contient « Copier la liste » et « Imprimer » (`.button.button--outline`), désactivés tant que la liste affichée est vide, pendant un changement de période et pendant l'enregistrement d'une case. La copie réussie affiche « Liste copiée. » (`.notification--success`, `role="status"`, `showNotice()` de `js/dom.js`) ; refusée, elle affiche sous le sélecteur `.field.copy-fallback` : un `<label>` « Copie impossible… » et un `<textarea readonly>` `.copy-fallback__text` (police des chiffres) qui contient le texte, déjà sélectionné. Le texte vient de `shoppingText()` (`js/shoppingText.js`). Impression : bloc `@media print` en fin de `style.css` (menu, commandes, messages et repli masqués ; cases dessinées vides, ligne prise toujours barrée ; `.shopping-layout` en bloc et `break-inside: avoid` sur `.aisle` et le ticket).
+
 Chaque rayon a un en-tête `.aisle__title` : pastille `.aisle-dot` puis le nom, sur un trait noir épais (3 px, `--line`). Les prix `.item__cost` ont une largeur minimale et sont calés à droite, pour que la colonne des quantités ne se décale pas.
 
 `data-aisle` reprend **exactement** la valeur `aisle` de la base (valeurs fixées par le `CHECK`) : la couleur de la pastille en découle, sans table de correspondance en JS. Un article coché est barré.
@@ -460,7 +520,7 @@ La couleur est définie une seule fois : tout élément `[data-aisle]` reçoit `
 <img class="thumbnail" src="/img/ingredients/tomato.webp" alt="" loading="lazy">
 ```
 
-- Carré de 2,5 rem (40 px, minimum lisible au test du 29/11), coins `--radius-s`, contour `--border-thin`, fond `--paper` ; image WebP 256 px. Construite par `localImage()` (`js/dom.js`), comme l'image de l'assiette.
+- Carré de 2,5 rem (40 px, minimum lisible au test du 29/11), coins `--radius-s`, contour `--border-thin`, fond `--paper` ; image WebP 256 px. Construite par `localImage()` (`js/dom.js`) ; l'image de l'assiette, elle, vient de `GET /api/recipes/{id}/photo` (`photoUrl()` de `js/recipe.js`, D21).
 - Toujours **à côté du nom** : l'image aide, le nom identifie. D'où `alt=""` (le lecteur d'écran lirait le nom deux fois).
 - Une image qui ne charge pas est retirée : la ligne garde son nom, sans icône cassée.
 - Utilisée dans le tableau du référentiel (`th` de la ligne), la liste des ingrédients de la fiche (`.ingredient-row`, avant le nom) et la liste de courses (`.item`, entre la case et le nom). Jamais dans le `<select>` du formulaire.
@@ -469,7 +529,7 @@ La couleur est définie une seule fois : tout élément `[data-aisle]` reçoit `
 ### Référentiel d'ingrédients : carte de rayon et tableau
 
 ```html
-<div class="aisle-grid">  <!-- 3 colonnes ≥ 1440 px, 2 sur ordinateur, 1 sur mobile -->
+<div class="aisle-grid">  <!-- colonnes CSS (D24) : 3 ≥ 1440 px, 2 sur ordinateur, 1 sur mobile -->
 <section class="box aisle-card" data-aisle="Épicerie" aria-labelledby="aisle-title-2">
   <h2 class="aisle-card__title" id="aisle-title-2">
     <span class="aisle-dot" aria-hidden="true"></span>Épicerie
@@ -489,6 +549,7 @@ La couleur est définie une seule fois : tout élément `[data-aisle]` reçoit `
 </div>
 ```
 
+- Recherche (D18) : `.ingredient-search` contient le `searchField()` (« Rechercher un ingrédient ») entre le sous-titre et les cartes. Le sous-titre `.subtitle` est le compteur (`role="status"`) : « 44 ingrédients · … », puis « 2 ingrédients sur 44 · … » pendant une recherche. La grille est redessinée à chaque réponse de `GET /api/ingredients?q=…` : un rayon sans résultat disparaît, chaque carte compte ses lignes ; pendant une recherche, les cartes sont ouvertes, même sur mobile. Aucun résultat : `.empty-state` « Aucun ingrédient ne correspond. » et bouton `.button--outline` « Vider la recherche » (focus rendu au champ).
 - Carte repliable : `<details>` natif (clic, Entrée ou Espace sur l'en-tête), chevron ▾ / ▸. Le `h2` est **hors du `<summary>`** (un titre dans un `summary` perd sa sémantique avec VoiceOver et NVDA) ; `.aisle-card` le pose sur la ligne de l'en-tête, sans bloquer les clics. Par défaut : **ouverte sur ordinateur, repliée sur mobile** (≤ 760 px, lu une fois à l'affichage).
 
 `.table` est générique (en-tête en capitales sur trait épais, lignes séparées par `--border-thin`) ; `.table__number` aligne à droite, avec des chiffres à chasse fixe (`tabular-nums`) plutôt que `--font-numbers`, trop large pour les cartes. Sous un `h1`, `.subtitle` donne le compteur ou le contexte de l'écran.
@@ -517,10 +578,11 @@ Chaque message a un bouton `×` (`.notification__close`). Un succès disparaît 
 - `.recipe-form` : contenu, puis panneau collant avec les actions. Le panneau passe **sous** le contenu quand celui-ci aurait moins de 36rem (`flex-wrap`, sans `@media`) : une colonne sur téléphone et iPad.
 - `fieldset.box` (sans `.field`) : la légende est affichée comme un titre dans la boîte ; le `name` du fieldset (`diets`, `ingredients`, `steps`) reçoit l'erreur de l'API.
 - `.checkbox` dans `.badge-list` : case à cocher en pastille ; la pastille reste blanche, seule la case devient noire (`accent-color: var(--ink)`).
-- `.ingredient-input` (liste déroulante groupée par rayon, quantité, unité g / mL / pièce(s), `×`) et `.step-input` (numéro dans un rond par compteur CSS, texte, `×`).
+- `.ingredient-input` (`.ingredient-input__choice` : recherche de la ligne puis liste déroulante groupée par rayon ; quantité, unité g / mL / pièce(s), `×`, alignés sur la liste). La recherche (D18) reconstruit les options de sa ligne depuis `GET /api/ingredients?q=…` ; l'ingrédient déjà choisi reste proposé ; aucun résultat : 1re option « Aucun ingrédient ne correspond » (ou « Aucun autre… ») ; nombre de résultats dans un `role="status"` masqué ; erreur : celle de `q` sous le champ, les autres (serveur injoignable) en bandeau dans la ligne, et la liste garde ses options. Les 4 recherches passent par `latestSearch()` (`js/searchField.js`) : seule la dernière réponse est affichée et `.step-input` (numéro dans un rond par compteur CSS, texte, `×`).
 - `.remove-button` : `×` sans bordure, avec un `aria-label` explicite.
 - Pas de coût en direct dans le panneau : le coût est calculé côté serveur et affiché sur la fiche. En modification, le panneau montre le coût **enregistré** (`.recipe-form__cost`, `.recipe-form__total`), qui ne suit pas la saisie.
 - Nombre de personnes : libellé « Nombre de personnes » et aide sur toute la largeur de `.recipe-form__identity` (`.recipe-form__identity-help`, reliée par `aria-describedby`) : c'est une donnée de la recette ; c'est le planning (D7) qui adapte les quantités.
+- Photo du plat (D21) : `.box.photo-field` sous l'identité. À gauche, l'aperçu dans une assiette de 6 rem (`.plate.plate--image`, rendu identique au catalogue), masqué sans photo ; à droite, libellé « Photo du plat (facultatif) », champ fichier natif (`accept` JPEG, PNG, WebP), aide « JPEG, PNG ou WebP, 8 Mo au plus… » et bouton `.button--outline.button--small` « Retirer la photo », visible seulement s'il y a une photo. L'aperçu est lu en `data:` (`FileReader`) ; la photo part après l'enregistrement de la recette, et une erreur (422) s'affiche sous le champ.
 - Options de la liste déroulante : « Œufs (0,30 € / unité) » (`formatUnitPrice()`, partagé avec l'écran Ingrédients).
 
 ### Notifications et état vide

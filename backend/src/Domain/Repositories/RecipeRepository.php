@@ -14,9 +14,10 @@ use Throwable;
 // Pas d'ORDER BY sur les noms : COLLATE NOCASE ignore les accents, le tri est fait par NameSorter.
 final class RecipeRepository extends AbstractRepository
 {
-    // image est lue mais jamais écrite par create() / update() : seul le seed la renseigne (D12).
+    // image et is_favorite sont lues mais jamais écrites par create() / update() :
+    // l'image vient de replaceImage() (D21), le favori de setFavorite() (D20).
     private const RECIPE_COLUMNS = 'id, name, prep_time, servings,
-        is_vegetarian, is_vegan, is_gluten_free, is_halal, image';
+        is_vegetarian, is_vegan, is_gluten_free, is_halal, image, is_favorite';
 
     /** @return list<array<string, int|string|null>> toutes les recettes, sans ordre garanti */
     public function findAll(): array
@@ -155,20 +156,22 @@ final class RecipeRepository extends AbstractRepository
      * D11 : repas passés puis recette, tout ou rien (ingrédients et étapes suivent par CASCADE).
      * $today en paramètre (écart à la convention delete(int $id)) : la frontière passé / à venir
      * est une règle métier, calculée par le Service.
+     * Écart à la convention (bool) : l'image est renvoyée pour que le Service supprime le fichier
+     * après le commit (D21).
      *
-     * @return bool false si l'id n'existe pas
+     * @return array{found: bool, image: string|null} found false si l'id n'existe pas ; image : celle de la recette supprimée
      * @throws RecipeIsPlannedException un repas d'aujourd'hui ou à venir reste (RESTRICT, 409)
      */
-    public function delete(int $id, string $today): bool
+    public function delete(int $id, string $today): array
     {
         try {
-            return $this->inTransaction(function () use ($id, $today): bool {
+            return $this->inTransaction(function () use ($id, $today): array {
                 $this->pdo->prepare('DELETE FROM meal_planning WHERE recipe_id = :recipe_id AND meal_date < :today')
                     ->execute(['recipe_id' => $id, 'today' => $today]);
 
-                $statement = $this->pdo->prepare('DELETE FROM recipes WHERE id = :id');
-                $statement->execute(['id' => $id]);
-                return $statement->rowCount() > 0;
+                $deleted = $this->findImage($id);
+                $this->pdo->prepare('DELETE FROM recipes WHERE id = :id')->execute(['id' => $id]);
+                return $deleted;
             });
         } catch (PDOException $exception) {
             // 23000 : seule contrainte possible ici, le RESTRICT de meal_planning.
@@ -177,6 +180,45 @@ final class RecipeRepository extends AbstractRepository
             }
             throw $exception;
         }
+    }
+
+    /** @return bool false si l'id n'existe pas */
+    public function setFavorite(int $id, bool $isFavorite): bool
+    {
+        $statement = $this->pdo->prepare('UPDATE recipes SET is_favorite = :is_favorite WHERE id = :id');
+        $statement->execute(['id' => $id, 'is_favorite' => (int) $isFavorite]);
+        // SQLite compte les lignes trouvées, même si la valeur ne change pas : 0 = id inexistant.
+        return $statement->rowCount() > 0;
+    }
+
+    /**
+     * @return array{found: bool, image: string|null} found false si l'id n'existe pas
+     */
+    public function findImage(int $id): array
+    {
+        $statement = $this->pdo->prepare('SELECT image FROM recipes WHERE id = :id');
+        $statement->execute(['id' => $id]);
+        $recipe = $statement->fetch();
+        return ['found' => $recipe !== false, 'image' => $recipe === false ? null : $recipe['image']];
+    }
+
+    /**
+     * Remplace (ou retire, avec null) l'image de la recette ; lecture de l'ancienne et écriture
+     * dans la même transaction, pour que le Service supprime le bon fichier après le commit (D21).
+     *
+     * @return array{found: bool, image: string|null} found false si l'id n'existe pas (rien n'est écrit) ;
+     *     image : celle d'avant le remplacement
+     */
+    public function replaceImage(int $id, ?string $image): array
+    {
+        return $this->inTransaction(function () use ($id, $image): array {
+            $previous = $this->findImage($id);
+            if ($previous['found']) {
+                $this->pdo->prepare('UPDATE recipes SET image = :image WHERE id = :id')
+                    ->execute(['id' => $id, 'image' => $image]);
+            }
+            return $previous;
+        });
     }
 
     /**
@@ -233,11 +275,11 @@ final class RecipeRepository extends AbstractRepository
     /**
      * Exécute $work entre beginTransaction() et commit() ; rollBack() puis relance si quoi que ce soit échoue.
      *
-     * @template T of int|bool
+     * @template T of int|bool|array
      * @param Closure(): T $work
      * @return T
      */
-    private function inTransaction(Closure $work): int|bool
+    private function inTransaction(Closure $work): int|bool|array
     {
         $this->pdo->beginTransaction();
         try {

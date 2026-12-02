@@ -1,7 +1,7 @@
 // Accueil (F5, D10) : aucune donnée propre, il relit le planning (F3), la liste de courses (F4) et le catalogue (F2).
-import { ApiError, get, put } from '../api.js';
+import { get, put, remove } from '../api.js';
 import { formatDateRange, formatPeriod, formatShortWeekday, slotLabel } from '../dates.js';
-import { clearErrors, el, formatEuros, showErrors } from '../dom.js';
+import { clearErrors, el, formatEuros, tryApi } from '../dom.js';
 import { plate, pricePerServing, recipeRow } from '../recipe.js';
 import { pickRecipe } from '../recipePicker.js';
 
@@ -22,44 +22,52 @@ export async function render(container) {
     const content = el('div');
     container.append(content);
 
-    // Un double clic pendant le chargement des recettes ouvrirait deux fenêtres l'une sur l'autre.
-    let isPicking = false;
+    // Un double clic pendant le chargement des recettes ouvrirait deux fenêtres l'une sur l'autre ;
+    // un « Retirer » pendant un choix en cours enverrait deux écritures croisées.
+    let isBusy = false;
 
-    /** @returns {Promise<unknown>} la réponse, ou undefined après une erreur affichée en haut de l'écran */
-    async function tryApi(call) {
-        try {
-            return await call();
-        } catch (error) {
-            if (!(error instanceof ApiError)) {
-                throw error;
-            }
-            showErrors(container, error.errors);
-            return undefined;
+    /** Relit l'écran, même après une erreur : il montre l'état réel du planning. */
+    async function reload(focus) {
+        const loaded = await tryApi(container, load);
+        if (loaded === true) {
+            restoreFocus(focus);
         }
     }
 
     // focus : { date, slot } pour le créneau rempli d'« Aujourd'hui », { freeIndex } pour les créneaux libres.
     async function chooseRecipe(date, slot, focus) {
-        if (isPicking) {
+        if (isBusy) {
             return;
         }
-        isPicking = true;
+        isBusy = true;
         try {
             clearErrors(container);
             // undefined (erreur affichée) ou null (fenêtre fermée) : rien à enregistrer.
-            const recipe = (await tryApi(() => pickRecipe({ date, slot }))) ?? null;
+            const recipe = (await tryApi(container, () => pickRecipe({ date, slot }))) ?? null;
             if (recipe === null) {
                 return;
             }
             // Même écriture que le Planning (F3) ; sans servings, les portions de la recette (D7).
-            await tryApi(() => put(`/planning/${date}/${slot}`, { recipe_id: recipe.id }));
-            // Relue même après une erreur : l'écran montre l'état réel du planning.
-            const loaded = await tryApi(load);
-            if (loaded === true) {
-                restoreFocus(focus);
-            }
+            await tryApi(container, () => put(`/planning/${date}/${slot}`, { recipe_id: recipe.id }));
+            await reload(focus);
         } finally {
-            isPicking = false;
+            isBusy = false;
+        }
+    }
+
+    // D24 : même route que « × » / « Retirer du créneau » du Planning (F3).
+    async function removeMeal(date, slot) {
+        if (isBusy) {
+            return;
+        }
+        isBusy = true;
+        try {
+            clearErrors(container);
+            await tryApi(container, () => remove(`/planning/${date}/${slot}`));
+            // Le créneau redevient vide : le focus va sur son « + Choisir une recette ».
+            await reload({ date, slot });
+        } finally {
+            isBusy = false;
         }
     }
 
@@ -72,6 +80,25 @@ export async function render(container) {
         const buttons = content.querySelectorAll('.home-free__add');
         const next = buttons[Math.min(focus.freeIndex, buttons.length - 1)];
         (next ?? content.querySelector(`#${FREE_TITLE_ID}`))?.focus();
+    }
+
+    // D24 : changer ou retirer sans passer par le Planning (mêmes libellés que F3, D13).
+    // Ligne à part, pleine largeur : à côté de l'assiette et du prix, les deux boutons passeraient l'un sous l'autre.
+    function mealActions(date, slot, meal) {
+        return el('div', { class: 'home-meal__actions' },
+            el('button', {
+                type: 'button',
+                class: 'button button--outline button--small',
+                'aria-label': `Changer la recette, ${slotLabel(date, slot)}`,
+                // Après le choix, le focus revient sur le lien de la nouvelle recette.
+                onClick: () => chooseRecipe(date, slot, { date, slot }),
+            }, 'Changer'),
+            el('button', {
+                type: 'button',
+                class: 'button button--outline button--small',
+                'aria-label': `Retirer ${meal.recipe.name}, ${slotLabel(date, slot)}`,
+                onClick: () => removeMeal(date, slot),
+            }, 'Retirer'));
     }
 
     function mealCard(date, slot, meal) {
@@ -103,7 +130,8 @@ export async function render(container) {
         meal === undefined ? false : plate(meal.recipe),
         el('div', { class: 'home-meal__body' }, el('h3', { class: 'home-meal__label', id: headingId }, slot), ...body),
         // F5 : coût par portion (la maquette montrait le coût du repas).
-        meal === undefined ? false : pricePerServing(meal.recipe, { class: 'price home-meal__price' }));
+        meal === undefined ? false : pricePerServing(meal.recipe, { class: 'price home-meal__price' }),
+        meal === undefined ? false : mealActions(date, slot, meal));
     }
 
     function todayBlock(period, mealsByKey) {

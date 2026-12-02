@@ -1,6 +1,15 @@
 # Spécification fonctionnelle — Student Cook
 
-> Version 2.7 — 2 décembre 2026
+> Version 2.14 — 2 décembre 2026
+> Changements v2.14 (D24) : Accueil (F5), « Changer » et « Retirer » sur un repas d'aujourd'hui, sans passer par le Planning.
+> Changements v2.13.1 (D23, ajustements UX) : panneau du budget resserré (champ et boutons sur une ligne, jauge plus épaisse avec pourcentage) ; sans budget, le coût de la période s'affiche seul (« Pas de budget »), sans jauge.
+> Changements v2.13 (D23, dépassement #68) : planning (F3), budget de la semaine et budget du mois, chacun avec sa jauge et une alerte de dépassement.
+> Changements v2.12 (D22, dépassement #69) : fiche recette (F1), mode cuisine (étapes une à une en grand, ingrédients, minuteur).
+> Changements v2.11 (D21, dépassement #45) : photo du plat facultative dans le formulaire de recette (F1) : ajouter, remplacer ou retirer, aussi pour un plat du seed ; affichée partout où l'assiette l'est.
+> Changements v2.10 (D20, dépassement #67) : recettes favorites (cœur sur le catalogue et la fiche, filtre « Mes favoris » gardé dans l'adresse).
+> Changements v2.9 (D19, dépassement #70) : liste de courses (F4), boutons « Copier la liste » (texte brut par rayon) et « Imprimer » (feuille d'impression dédiée).
+> Changements v2.8 (D18, dépassement #42) : recherche d'ingrédients par nom (F0, écran Ingrédients et liste déroulante du formulaire de recette).
+> Changements v2.7.1 : section « Version minimale livrable » écrite noir sur blanc (§2.0) ; jusque-là, elle n'existait que dans l'ordre du backlog (issues #4 → #17).
 > Changements v2.7 (D17, dépassement #41) : recherche de recettes par nom (F2, catalogue et fenêtre de choix), compteur « déjà n× cette semaine » dans la fenêtre de choix (F3).
 > Changements v2.6 (D12, dépassement #44) : image de chaque ingrédient (F0, fiche recette, liste de courses) et de chaque plat du seed (catalogue, fiche, planning, fenêtre de choix) ; une recette créée garde l'assiette avec l'initiale.
 > Changements v2.5 (D16) : planning (F3), vue Mois en lecture (un jour ouvre sa vue Jour), date de départ au changement de vue, vue et période gardées dans l'adresse, titre de semaine avec l'année si besoin.
@@ -8,7 +17,6 @@
 > Changements v2.3 (D14) : liste de courses (F4), nombre de repas de la période sous le titre, sélecteur « Aujourd'hui | Semaine | Mois ».
 > Changements v2.2 (D10, écarts avec la maquette V1) : écran Accueil (F5, page de démarrage), fenêtre de choix de recette à la place du menu déroulant (F3), ajout au planning depuis la fiche recette (F3), « Dans le panier » et « Reste à payer » dans la liste de courses (F4).
 > Changements v2.1 : ingrédients en référentiel fixe (plus de création), filtre halal, planning en vues jour/semaine/mois, liste de courses par jour/semaine/mois courant.
-> Changements v2.6.1 (02/12) : section « Version minimale livrable » écrite noir sur blanc (§2.0) ; jusque-là, elle n'existait que dans l'ordre du backlog (issues #4 → #17).
 > Auteurs : Iris et Mass (binôme)
 
 ## 1. Vision générale
@@ -33,7 +41,7 @@ Trois niveaux. On ne commence un niveau que lorsque le précédent fonctionne **
 |---|---|---|
 | **1. Noyau livrable** (ce qu'on s'engage à rendre) | Socle (Docker, base, routeur, `api.js`) · F0 référentiel en lecture · F1 CRUD des recettes · F3 planning en vue **Semaine** · F4 liste de courses de la **semaine**, agrégée par rayon, avec coût | C'est la chaîne complète du besoin : une recette → un repas planifié → une liste de courses chiffrée. Sans l'un des maillons, l'application ne rend pas service. |
 | **2. MVP complet** (la présente SPEC) | F2 filtres (régime, budget, temps) · F3 vues Jour et Mois · F4 cases cochées par période, jour et mois, « Reste à payer » · F5 Accueil | Confort d'usage. Chaque élément est indépendant et peut être coupé sans casser le niveau 1. |
-| **3. Dépassement** (hors MVP, décidé après le niveau 2) | Images des plats et des ingrédients (D12, #44) · recherche par nom (#41) | Seulement une fois le niveau 2 terminé et testé (consigne : « on dépasse ce qui est fait »). |
+| **3. Dépassement** (hors MVP, décidé après le niveau 2) | Images des plats et des ingrédients (D12, #44) · recherche de recettes par nom (#41) · recherche d'ingrédients par nom (D18, #42) · copier / imprimer la liste de courses (D19, #70) · recettes favorites (D20, #67) · photo du plat envoyée (D21, #45) · mode cuisine (D22, #69) · budget de la semaine ou du mois (D23, #68) | Seulement une fois le niveau 2 terminé et testé (consigne : « on dépasse ce qui est fait »). |
 
 Ce qui est **exclu** quoi qu'il arrive : section 3 « Hors périmètre ».
 
@@ -55,14 +63,18 @@ Les ingrédients forment un **référentiel fixe** fourni par `database/seed.sql
 **Actions** :
 - Consulter la liste
 - Sélectionner un ingrédient dans le formulaire de recette (liste déroulante, voir F1)
+- Rechercher un ingrédient par nom, à l'écran et dans chaque ligne du formulaire de recette (dépassement, D18)
 
 **Critères d'acceptation** :
 - [ ] La liste affiche tous les ingrédients triés par rayon puis par nom
 - [ ] Les prix sont affichés en euros avec 2 décimales
 - [ ] Aucune action de création, modification ou suppression n'est proposée (ni à l'écran, ni dans l'API)
 - [ ] Chaque ingrédient affiche son image (40 px minimum) à côté de son nom ; une image qui ne charge pas disparaît, le nom reste (D12)
+- [ ] Recherche (D18) : seuls les ingrédients dont le nom contient le texte saisi restent, sans tenir compte de la casse ni des accents (« oeuf » trouve « Œufs ») ; un rayon sans résultat est masqué et les nombres d'ingrédients se mettent à jour ; aucun résultat → « Aucun ingrédient ne correspond. » et un bouton pour vider la recherche
+- [ ] Recherche dans le formulaire : elle filtre la liste déroulante de la ligne ; l'ingrédient déjà choisi reste proposé ; un identifiant inconnu ou un doublon restent refusés (422)
+- [ ] API : `GET /api/ingredients?q=…`, même règle que `GET /api/recipes?q=…` (D17) ; texte vide = tous les ingrédients ; plus de 100 caractères → 422 `{"errors": {"q": "Recherche trop longue : 100 caractères au plus."}}`
 
-**Hors périmètre** : Création, modification ou suppression d'ingrédient (depuis n'importe quel écran) ; image dans la liste déroulante du formulaire de recette.
+**Hors périmètre** : Création, modification ou suppression d'ingrédient (depuis n'importe quel écran) ; image dans la liste déroulante du formulaire de recette ; tri par nom ou par prix et pagination (D18).
 
 ---
 
@@ -73,7 +85,7 @@ Les ingrédients forment un **référentiel fixe** fourni par `database/seed.sql
 **afin de** choisir mes plats de la semaine
 
 **Écran principal** : Liste des recettes avec :
-- Image du plat pour les 25 recettes du seed ; sinon, assiette avec l'initiale du nom (D8, D12)
+- Photo du plat (image du seed, D12, ou photo envoyée, D21) ; sinon, assiette avec l'initiale du nom (D8)
 - Nom de la recette
 - Temps de préparation (en minutes)
 - Nombre de portions
@@ -89,8 +101,10 @@ Les ingrédients forment un **référentiel fixe** fourni par `database/seed.sql
 - Créer une recette complète (nom, temps, portions, régimes, ingrédients, étapes)
   - Chaque ingrédient est **choisi dans la liste du référentiel (F0)** puis on saisit sa quantité
 - Modifier une recette (remplacement complet des ingrédients et étapes)
+- Ajouter, remplacer ou retirer la **photo du plat**, facultative, depuis le formulaire de création ou de modification (D21)
 - Supprimer une recette, après confirmation, depuis sa fiche (refusée si elle est planifiée aujourd'hui ou plus tard ; ses repas passés sont supprimés avec elle — D11)
 - Voir le détail d'une recette
+- « Cuisiner » : suivre les étapes une à une en grand, avec les ingrédients et un minuteur — D22 (dépassement)
 
 **Critères d'acceptation** :
 - [ ] La liste affiche toutes les recettes avec leurs infos principales
@@ -101,7 +115,18 @@ Les ingrédients forment un **référentiel fixe** fourni par `database/seed.sql
 - [ ] Je peux modifier tous les champs d'une recette existante
 - [ ] La suppression d'une recette planifiée dans un repas à venir affiche un message d'erreur (409) ; une recette planifiée seulement dans le passé se supprime
 - [ ] Les drapeaux régime sont clairement visibles (icônes ou badges)
-- [ ] Une recette du seed affiche l'image de son plat (catalogue, fiche, planning, fenêtre de choix) ; une recette créée garde l'initiale, et la modifier ne change pas l'image (D12)
+- [ ] Une recette du seed affiche l'image de son plat (catalogue, fiche, planning, fenêtre de choix) ; une recette créée sans photo garde l'initiale, et modifier ses champs ne change pas l'image (D12)
+- [ ] Le formulaire propose un champ facultatif « Photo du plat » : JPEG, PNG ou WebP, 8 Mo au plus, avec un aperçu avant l'enregistrement ; une photo existante (envoyée ou du seed) peut être remplacée ou retirée (D21)
+- [ ] La photo s'affiche dans le catalogue, sur la fiche, dans le planning, sur l'Accueil et dans la fenêtre de choix ; sans photo, l'assiette garde l'initiale (D8)
+- [ ] Fichier vide, trop lourd, d'un autre type (vérifié sur le contenu, pas sur l'extension), illisible ou de plus de 16 mégapixels : 422 sur le champ `photo`, message en français, rien n'est enregistré (D21)
+- [ ] La photo est ré-encodée par le serveur (WebP, 384 px au plus, comme les plats du seed), à l'endroit même si le téléphone l'a enregistrée couchée : les métadonnées (dont la position GPS) ne sont pas gardées (D21)
+- [ ] Supprimer une recette supprime sa photo ; remplacer ou retirer une photo supprime l'ancien fichier ; `php database/init.php --reset` vide le dossier des photos (D21)
+- [ ] « Cuisiner » ouvre le mode cuisine sans appel serveur : une étape à la fois, « Étape 2 sur 4 », « Précédent » désactivé à la première, « Suivant » remplacé par « Terminer » à la dernière ; ← et → changent d'étape (D22)
+- [ ] Le panneau « Ingrédients » du mode cuisine donne les quantités pour le nombre de portions de la recette (D22)
+- [ ] Le minuteur accepte une durée en minutes et secondes, démarre, se met en pause, se remet à zéro ; à la fin, un signal visible (et sonore si le navigateur le permet) ; il ne dérive pas quand l'onglet est en arrière-plan (D22)
+- [ ] « Quitter » ou Échap ramène à la fiche, à la même position, et arrête le minuteur ; une recette sans étape a un bouton « Cuisiner » désactivé avec une explication (D22)
+
+**Hors périmètre** (mode cuisine, D22) : commande vocale, minuteurs multiples en parallèle, durée enregistrée par étape en base, notifications système.
 
 ---
 
@@ -116,6 +141,7 @@ Les ingrédients forment un **référentiel fixe** fourni par `database/seed.sql
 - Budget maximum par portion (curseur ou saisie)
 - Temps de préparation maximum (curseur ou saisie)
 - Recherche par nom (dépassement, D17) : champ « Rechercher une recette », dans le catalogue et dans la fenêtre de choix du planning
+- Mes favoris (dépassement, D20) : case du catalogue seulement
 
 **Logique de suggestion** : règle déterministe simple
 - Afficher les recettes qui respectent **tous** les filtres actifs
@@ -136,7 +162,15 @@ Les ingrédients forment un **référentiel fixe** fourni par `database/seed.sql
 - [ ] Texte de plus de 100 caractères : message sur le champ (422)
 - [ ] La fenêtre de choix du planning utilise le même champ et la même règle (même paramètre de l'API)
 
-**Hors périmètre** : Algorithme de recommandation intelligent, historique des préférences, recherche dans les ingrédients ou les étapes, recherche approchée (fautes de frappe), suggestions automatiques (`humain/DEPASSEMENT.md`, piste 10).
+**Recettes favorites** (dépassement, D20) :
+- [ ] Un bouton cœur sur chaque carte du catalogue et sur la fiche détail ; un clic ajoute ou retire le favori, l'état est conservé après rechargement ; cliquer sur le cœur n'ouvre pas la fiche
+- [ ] Une case « Mes favoris » dans l'encadré des filtres ne garde que les favoris, combinée aux régimes, au budget, au temps et à la recherche (ET logique) ; le tri ne change pas
+- [ ] La case cochée est gardée dans l'adresse (`#/recipes?favorites=1`) : elle reste cochée après rechargement
+- [ ] Retirer un cœur quand « Mes favoris » est coché enlève la carte tout de suite ; le nombre de résultats et le message « Aucune recette ne correspond » tiennent compte du filtre ; « Réinitialiser les filtres » décoche aussi la case
+- [ ] Modifier une recette garde son favori ; supprimer une recette supprime son favori ; une recette créée n'est pas favorite
+- [ ] API : `PUT` (ajouter) et `DELETE` (retirer) `/api/recipes/{id}/favorite` → 200 `{"id": 3, "is_favorite": true}`, même réponse si la demande est répétée ; identifiant inexistant → 404 `{"errors": {"recipe": "Recette introuvable."}}` ; `GET /api/recipes?favorites=1`, toute autre valeur que `1` → 422
+
+**Hors périmètre** : Algorithme de recommandation intelligent, historique des préférences, recherche dans les ingrédients ou les étapes, recherche approchée (fautes de frappe), suggestions automatiques (`humain/DEPASSEMENT.md`, piste 10) ; favoris par utilisateur, classement ou notes, cœur ou filtre « Mes favoris » dans la fenêtre de choix, l'Accueil ou la liste de courses (D20).
 
 ---
 
@@ -170,6 +204,7 @@ Chaque repas planifié est rattaché à une **date** (AAAA-MM-JJ) et à un **cr�
 - Retirer une recette d'un créneau
 - Régler le nombre de portions du repas (− / +, minimum 1) ; par défaut, celui de la recette (D7)
 - Voir le détail d'une recette depuis le planning
+- Fixer un **budget de la semaine** (vue Semaine) ou un **budget du mois** (vue Mois), et voir une jauge « coût / budget » de la période affichée avec le reste disponible ; les deux budgets sont indépendants, aucun en vue Jour (dépassement, D23)
 - Dans la fenêtre de choix, voir « déjà 2× cette semaine » à côté d'une recette déjà planifiée dans la **semaine du créneau choisi** (lundi → dimanche), rien si elle n'y est pas (dépassement, D17)
 
 **Fenêtre de choix de recette** (D10, partagée par le Planning et l'Accueil) :
@@ -199,8 +234,13 @@ Chaque repas planifié est rattaché à une **date** (AAAA-MM-JJ) et à un **cr�
 - [ ] Depuis la fiche d'une recette, je peux l'ajouter à une date et un créneau avec un nombre de portions ; le repas apparaît ensuite dans le planning
 - [ ] Ajouter sur un créneau déjà occupé est refusé (409) avec le message « Ce créneau est déjà pris par « [nom de la recette] ». Retirez-la d'abord dans le planning. » ; le repas existant est inchangé
 - [ ] Une date invalide, un créneau autre que Midi / Soir ou des portions < 1 sont refusés (422)
+- [ ] Budget (dépassement, D23) : en vue Semaine, « Budget de la semaine » ; en vue Mois, « Budget du mois » ; chacun est conservé après rechargement, et vider le champ ou « Retirer » le supprime
+- [ ] La jauge compare au budget le total de la liste de courses de la semaine ou du mois **affiché** (même calcul que F4) et affiche le reste ; elle se met à jour après chaque ajout, remplacement, retrait, changement de portions ou de période
+- [ ] Le budget du mois n'alerte que sur le total du mois, jamais sur une semaine ; le budget de la semaine n'est jamais comparé au mois
+- [ ] Au-dessus du budget : « ⚠ Budget dépassé de x,xx € », pas seulement une couleur ; sans budget, pas de jauge ni d'alerte, seulement le coût de la période et « Pas de budget » ; période vide : 0,00 €, pas d'alerte
+- [ ] Un budget négatif, nul, non numérique, avec plus de 2 décimales ou au-delà de 1 000 € est refusé (422) avec un message sous le champ
 
-**Hors périmètre** : Drag & drop (V2), copier/coller de semaine ou de jour, historique des plannings, vue année, compteur de répétitions et recherche dans la fenêtre de choix (`humain/DEPASSEMENT.md`, piste 10).
+**Hors périmètre** : Drag & drop (V2), copier/coller de semaine ou de jour, historique des plannings, vue année, compteur de répétitions et recherche dans la fenêtre de choix (`humain/DEPASSEMENT.md`, piste 10), budget par jour, répartition d'un budget du mois en semaines (ou l'inverse), historique des dépenses (D23).
 
 ---
 
@@ -234,6 +274,7 @@ Chaque repas planifié est rattaché à une **date** (AAAA-MM-JJ) et à un **cr�
 - Choisir la période : jour, semaine ou mois courant
 - Cocher/décocher un ingrédient (persisté, **par période** : cocher dans la liste du mois ne coche pas la liste de la semaine)
 - « Tout décocher » : décoche toutes les cases de la période affichée (et seulement celles-là) — D15
+- « Copier la liste » et « Imprimer » : la liste affichée en texte brut par rayon, ou sur papier — D19 (dépassement)
 
 **Critères d'acceptation** :
 - [ ] La liste agrège correctement les quantités (ex : 2× 200g tomates = 400g)
@@ -247,8 +288,12 @@ Chaque repas planifié est rattaché à une **date** (AAAA-MM-JJ) et à un **cr�
 - [ ] Si aucun repas n'est planifié sur la période, afficher un message explicatif
 - [ ] « Dans le panier » et « Reste à payer » suivent les cases cochées ; sans case cochée, le reste à payer est égal au total, toutes cochées il vaut 0,00 €
 - [ ] Chaque ligne affiche l'image de l'ingrédient à côté de son nom (D12)
+- [ ] « Copier la liste » copie un texte brut : titre avec la période, un bloc par rayon (même ordre que l'écran), une ligne « quantité unité nom » par ingrédient avec les mêmes quantités que l'écran, « (pris) » après un article coché, et le total estimé en dernière ligne (D19)
+- [ ] « Liste copiée. » est annoncé aux lecteurs d'écran ; si la copie est impossible, le texte s'affiche dans un champ sélectionnable (D19)
+- [ ] « Imprimer » ouvre l'impression du navigateur : sans menu ni boutons, cases vides, un rayon n'est pas coupé entre deux pages (D19)
+- [ ] Liste vide : « Copier la liste » et « Imprimer » sont désactivés (D19)
 
-**Hors périmètre** : Liste de courses d'une période passée ou future (seule la période courante est proposée), période personnalisée, conversion d'unités, export PDF, partage.
+**Hors périmètre** : Liste de courses d'une période passée ou future (seule la période courante est proposée), période personnalisée, conversion d'unités, PDF généré par le serveur, envoi direct (mail, SMS), partage entre utilisateurs (D19).
 
 ---
 
@@ -261,7 +306,7 @@ Chaque repas planifié est rattaché à une **date** (AAAA-MM-JJ) et à un **cr�
 L'Accueil est la **page de démarrage** : l'adresse vide, le logo et l'entrée « Accueil » (en tête du menu) y mènent. Il n'a pas de données propres : il **réutilise** le planning (F3), la liste de courses (F4) et le tri par coût (F2).
 
 **Blocs** :
-- **Aujourd'hui** : date du jour, puis le Midi et le Soir. Un créneau rempli affiche la recette (nom, temps, coût par portion) avec un lien vers sa fiche ; un créneau vide affiche « Rien de prévu » et « + Choisir une recette » (fenêtre de choix, F3)
+- **Aujourd'hui** : date du jour, puis le Midi et le Soir. Un créneau rempli affiche la recette (nom, temps, coût par portion) avec un lien vers sa fiche ; un créneau vide affiche « Rien de prévu » et « + Choisir une recette » (fenêtre de choix, F3). Un créneau rempli propose aussi « Changer » (même fenêtre, la recette est remplacée, D13) et « Retirer » (le créneau redevient vide), comme le Planning (D24)
 - **Ma semaine** (semaine courante, lundi → dimanche) : nombre de créneaux remplis sur 14, **total de la liste de courses de la semaine** (le même montant que l'écran Courses, « Semaine »), liens « Voir le planning » et « Ouvrir la liste de courses »
 - **Créneaux libres** : les créneaux vides de la semaine courante, **d'aujourd'hui à dimanche** (les jours passés sont ignorés), chacun avec « + » qui ouvre la fenêtre de choix ; s'il n'y en a aucun : « Ta semaine est complète. »
 - **Les moins chères** : les **5 recettes** au plus faible coût par portion (à égalité, par nom), avec un lien vers leur fiche, et un lien « Toutes les recettes »
@@ -270,6 +315,7 @@ L'Accueil est la **page de démarrage** : l'adresse vide, le logo et l'entrée �
 - [ ] L'application s'ouvre sur l'Accueil ; le logo et l'entrée « Accueil » du menu y ramènent
 - [ ] Le bloc « Aujourd'hui » montre les repas planifiés aujourd'hui, Midi et Soir, et les créneaux vides sont clairement identifiables
 - [ ] Choisir une recette depuis l'Accueil l'ajoute au planning (même fenêtre et même règle que F3) et l'Accueil se met à jour
+- [ ] « Changer » et « Retirer » sur un repas d'aujourd'hui modifient le planning (mêmes routes que F3) ; l'Accueil se met à jour (« Ma semaine », « Créneaux libres ») et le focus reste sur le créneau (D24)
 - [ ] « Ma semaine » affiche le bon nombre de créneaux remplis sur 14 et le même total que la liste de courses de la semaine (F4)
 - [ ] « Créneaux libres » ne liste que les créneaux vides d'aujourd'hui à dimanche
 - [ ] « Les moins chères » affiche les 5 recettes au plus faible coût par portion, dans l'ordre croissant
@@ -281,7 +327,7 @@ L'Accueil est la **page de démarrage** : l'adresse vide, le logo et l'entrée �
 
 ## 3. Hors périmètre (interdit dans le MVP)
 
-- Photo du frigo / reconnaissance d'ingrédients
+- Photo du frigo / reconnaissance d'ingrédients (la photo d'un plat, D21, n'est qu'une illustration)
 - Calcul nutritionnel (calories, macros)
 - Conversion d'unités automatique (on garde l'unité d'origine)
 - Intégration Too Good To Go ou autres API externes

@@ -230,6 +230,10 @@ button.badge[aria-pressed="true"]::before {
     border-radius: var(--radius-l);
 }
 
+.filter-panel__favorites {
+    align-self: flex-start;
+}
+
 .filter-panel__ranges {
     display: flex;
     flex-wrap: wrap;
@@ -289,6 +293,11 @@ button.badge[aria-pressed="true"]::before {
 /* Recherche par nom (D17) : en tête de l'encadré des filtres, et au-dessus de la liste de la fenêtre de choix. */
 .search-field {
     max-width: 28rem;
+}
+
+/* Écran Ingrédients (D18) : entre le compteur et les cartes de rayon. */
+.ingredient-search {
+    margin-bottom: var(--space-4);
 }
 
 /* ---------- Boîte, prix, assiette ---------- */
@@ -403,12 +412,18 @@ button.badge[aria-pressed="true"]::before {
     border-radius: inherit;
 }
 
+/* Un bouton de la carte (cœur, D20) passe au-dessus du lien étendu, sinon il serait recouvert. */
+.recipe-row button {
+    position: relative;
+    z-index: 1;
+}
+
 .recipe-row:hover {
     background: var(--card);
 }
 
-/* Le focus du lien entoure toute la carte, pas seulement le nom. */
-.recipe-row:focus-within {
+/* Le focus du lien entoure toute la carte, pas seulement le nom (le cœur, D20, a son propre focus). */
+.recipe-row:has(.recipe-row__name a:focus) {
     outline: var(--focus);
     outline-offset: 2px;
 }
@@ -501,6 +516,23 @@ button.badge[aria-pressed="true"]::before {
 .page-header__subtitle {
     margin: var(--space-1) 0 0;
     color: var(--ink-soft);
+}
+
+/* Plusieurs actions dans l'en-tête (Courses : « Copier la liste », « Imprimer », D19). */
+.page-header__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+/* Repli quand la copie est refusée (D19) : tout le texte, dans la police des chiffres comme le ticket. */
+.copy-fallback {
+    margin-bottom: var(--space-5);
+}
+
+.copy-fallback__text {
+    font-family: var(--font-numbers);
+    font-size: var(--text-s);
 }
 
 /* ---------- Détail d'une recette ---------- */
@@ -801,6 +833,7 @@ button.badge[aria-pressed="true"]::before {
     font-size: var(--text-xs);
     letter-spacing: 0.08em;
     text-transform: uppercase;
+    text-align: center;
 }
 
 .planning tbody th {
@@ -1322,10 +1355,129 @@ button.badge[aria-pressed="true"]::before {
 }
 
 .planning-screen > .planning-toolbar,
+.planning-screen > .budget,
 .planning-screen > .planning-scroll,
 .planning-screen > .planning__help {
     flex-basis: 100%;
     min-width: 0;
+}
+
+/* ---------- Budget du planning (D23, js/budgetPanel.js) ---------- */
+/* Ordinateur : formulaire à gauche, jauge sur la place restante, sur une ligne. Téléphone : l'un sous l'autre
+   (flex-wrap, sans @media). Le planning reste près de la barre de vues. */
+.budget {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-5);
+    margin-bottom: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+}
+
+.budget[hidden] { display: none; }
+
+.budget__form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.budget__label { font-weight: 700; }
+
+.budget__form input {
+    width: 6.5rem;
+    min-height: 2rem;
+    padding: var(--space-1) var(--space-2);
+    font-family: var(--font-numbers);
+}
+
+/* Message d'erreur posé après le champ par showFieldErrors() : sur sa propre ligne, sous le formulaire. */
+.budget__form .field-error {
+    flex-basis: 100%;
+    order: 1;
+    margin: 0;
+}
+
+/* Barre puis chiffres sur une ligne ; les chiffres passent dessous quand la place manque. */
+.budget__gauge {
+    flex: 1 1 20rem;
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+}
+
+/* Jauge dessinée avec les variables : l'aspect natif de <meter> change d'un navigateur à l'autre.
+   Épaisse et bordée d'encre : le remplissage se lit d'un coup d'œil, même à 10 %. */
+.budget__meter {
+    display: block;
+    flex: 1 1 12rem;
+    min-width: 0;
+    height: 1.5rem;
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-round);
+    background: var(--paper-dark);
+    appearance: none;
+}
+
+.budget__meter[hidden] { display: none; }
+
+.budget__meter::-webkit-meter-bar {
+    height: 100%;
+    border: 0;
+    border-radius: var(--radius-round);
+    background: var(--paper-dark);
+}
+
+.budget__meter::-webkit-meter-optimum-value,
+.budget__meter::-webkit-meter-suboptimum-value,
+.budget__meter::-webkit-meter-even-less-good-value {
+    border-radius: var(--radius-round);
+    background: var(--butter);
+}
+
+.budget__meter::-moz-meter-bar {
+    border-radius: var(--radius-round);
+    background: var(--butter);
+}
+
+/* Police du texte : seuls les montants (.price) sont dans celle des chiffres. */
+.budget__figures {
+    margin: 0;
+    font-size: var(--text-s);
+}
+
+.budget__none { color: var(--ink-soft); }
+
+/* Le texte « ⚠ Budget dépassé de … » porte l'information ; la couleur ne fait que la souligner.
+   Jamais display: none, même vide : la région live doit rester dans l'arbre d'accessibilité. */
+.budget__alert {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--error);
+    font-weight: 700;
+}
+
+/* Vide (pas de dépassement) : annule l'écart du flex au lieu de masquer la région live. */
+.budget__alert:empty { margin-top: calc(-1 * var(--space-2)); }
+
+.budget--over {
+    border-color: var(--tomato-dark);
+    box-shadow: 3px 3px 0 var(--tomato-dark);
+}
+
+.budget--over .budget__meter { border-color: var(--tomato-dark); }
+
+.budget--over .budget__meter::-webkit-meter-optimum-value,
+.budget--over .budget__meter::-webkit-meter-suboptimum-value,
+.budget--over .budget__meter::-webkit-meter-even-less-good-value {
+    background: var(--tomato);
+}
+
+.budget--over .budget__meter::-moz-meter-bar {
+    background: var(--tomato);
 }
 
 /* Maquette : « Jour | Semaine | Mois » puis ‹ période › sur une ligne, à la hauteur des boutons (#14). */
@@ -1347,15 +1499,16 @@ button.badge[aria-pressed="true"]::before {
 /* ---------- Carte de rayon (référentiel d'ingrédients) ---------- */
 /*
  * 2 colonnes sur ordinateur, 3 sur très grand écran, 1 sur mobile (@media en fin de fichier).
- * align-items: start : une carte repliée ne s'étire pas à la hauteur de sa voisine.
+ * Colonnes de texte (D24) et non grille : une grille aligne ses lignes sur la carte la plus
+ * haute (trous sous les cartes courtes) ; ici chaque carte suit la précédente de sa colonne,
+ * et le contenu remonte quand on replie un rayon. L'ordre du DOM (clavier, lecteur d'écran)
+ * ne change pas : on lit la 1re colonne de haut en bas, puis la suivante.
  * Un seul pas (--space-4) pour l'écart entre cartes, leur marge intérieure (.box)
  * et l'espace sous l'en-tête : le blanc paraît égal partout.
  */
 .aisle-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-    gap: var(--space-4);
+    columns: 2;
+    column-gap: var(--space-4);
 }
 
 /* Le titre (h2) précède le <details> dans le HTML (accessibilité) mais s'affiche sur la ligne
@@ -1364,7 +1517,13 @@ button.badge[aria-pressed="true"]::before {
     position: relative;
 }
 
-/* L'écart vient du gap de la grille : sans ça, .box + .box décale toutes les cartes sauf la 1re. */
+/* Une carte n'est jamais coupée entre deux colonnes. L'écart vertical est la marge du bas
+   (les colonnes n'ont pas de gap vertical) ; .box + .box décalerait toutes les cartes sauf la 1re. */
+.aisle-grid > .aisle-card {
+    break-inside: avoid;
+    margin-bottom: var(--space-4);
+}
+
 .aisle-grid > .box + .box {
     margin-top: 0;
 }
@@ -1613,6 +1772,24 @@ textarea:focus-visible {
     margin-top: calc(-1 * var(--space-2));
 }
 
+/* Photo du plat (D21) : aperçu dans l'assiette, telle qu'elle s'affichera, à gauche des contrôles. */
+.photo-field {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+}
+
+.photo-field__preview {
+    width: 6rem;
+    height: 6rem;
+}
+
+.photo-field__controls {
+    flex: 1 1 14rem;
+    align-items: flex-start;
+}
+
 .recipe-form__panel,
 .recipe-detail__panel,
 .shopping-summary {
@@ -1765,7 +1942,8 @@ textarea:focus-visible {
 .ingredient-input {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 7rem 4.5rem 2.5rem;
-    align-items: center;
+    /* Quantité, unité et × au niveau de la liste déroulante, sous la recherche de la ligne (D18). */
+    align-items: end;
     gap: var(--space-2);
 }
 
@@ -1776,8 +1954,16 @@ textarea:focus-visible {
     font-weight: 600;
 }
 
-.ingredient-input > select {
+/* Recherche (D18) au-dessus de la liste déroulante */
+.ingredient-input__choice {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
     min-width: 0; /* sinon la plus longue option (avec son prix) élargit la ligne et déborde */
+}
+
+.ingredient-input__choice .search-field {
+    max-width: none;
 }
 
 .ingredient-input__unit {
@@ -1853,12 +2039,12 @@ textarea:focus-visible {
         position: static;
     }
 
-    /* Liste déroulante sur toute la largeur, puis quantité | unité | × */
+    /* Recherche et liste déroulante sur toute la largeur, puis quantité | unité | × */
     .ingredient-input {
         grid-template-columns: 7rem minmax(0, 1fr) 2.5rem;
     }
 
-    .ingredient-input > select {
+    .ingredient-input__choice {
         grid-column: 1 / -1;
     }
 
@@ -1913,6 +2099,196 @@ textarea:focus-visible {
     gap: var(--space-3);
 }
 
+/* ---------- Mode cuisine (D22, js/cookMode.js) ---------- */
+/* Fenêtre qui couvre tout l'écran : on annule les marges et tailles maximales du <dialog> natif. */
+.cook-mode {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: var(--space-6);
+    border: none;
+    background: var(--paper);
+    color: var(--ink);
+}
+
+.cook-mode[open] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+}
+
+.cook-mode__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3);
+}
+
+.cook-mode__header h2 {
+    margin: 0;
+    font-size: var(--text-xl);
+}
+
+.cook-mode__eyebrow {
+    margin: 0;
+    color: var(--ink-soft);
+    font-weight: 600;
+}
+
+/* Étape à gauche, outils à droite ; les outils passent dessous quand la place manque. Seul ce bloc défile. */
+.cook-mode__layout {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-5);
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.cook-mode__step {
+    display: flex;
+    flex: 999 1 28rem;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.cook-mode__progress {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: var(--text-l);
+    font-weight: 800;
+}
+
+/* Lisible à bout de bras. */
+.cook-mode__text {
+    margin: 0;
+    font-size: var(--text-xxl);
+    line-height: 1.35;
+}
+
+.cook-mode__tools {
+    display: flex;
+    flex: 1 1 18rem;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.cook-mode__tools > .box {
+    margin: 0;
+}
+
+.cook-mode__ingredients summary {
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.cook-mode__ingredients ul {
+    margin: var(--space-3) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cook-mode__ingredients li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-1) 0;
+    border-bottom: var(--border-soft);
+}
+
+.cook-mode__quantity {
+    font-family: var(--font-numbers);
+    font-size: var(--text-s);
+    white-space: nowrap;
+}
+
+/* Grandes cibles : on appuie du bout du doigt (ou du coude). */
+.cook-mode__nav {
+    display: flex;
+    gap: var(--space-3);
+}
+
+.cook-mode__nav .button {
+    flex: 1;
+    min-height: 3.5rem;
+    font-size: var(--text-l);
+}
+
+.cook-timer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.cook-timer h3 {
+    margin: 0;
+}
+
+.cook-timer__fields {
+    display: flex;
+    gap: var(--space-3);
+}
+
+.cook-timer__fields input {
+    width: 6rem;
+}
+
+.cook-timer__display {
+    font-family: var(--font-numbers);
+    font-size: var(--text-xxl);
+    font-weight: 700;
+}
+
+.cook-timer__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+/* Toujours affichée, même vide : masquée, la région role="alert" sortirait de l'arbre d'accessibilité
+   et l'annonce de « Temps écoulé ! » dépendrait du lecteur d'écran. Vide, elle ne coûte qu'un écart. */
+.cook-timer__message {
+    margin: 0;
+    color: var(--tomato-dark);
+    font-weight: 700;
+}
+
+/* Fin du minuteur : cadre et chiffres tomate foncé (couleur jamais seule : « Temps écoulé ! » est écrit). */
+.cook-timer--done {
+    border-color: var(--tomato-dark);
+    box-shadow: 3px 3px 0 var(--tomato-dark); /* comme .button--danger, en tomate foncé */
+}
+
+.cook-timer--done .cook-timer__display {
+    color: var(--tomato-dark);
+    animation: cook-timer-blink 1s step-end 4;
+}
+
+@keyframes cook-timer-blink {
+    50% {
+        opacity: 0;
+    }
+}
+
+@media (max-width: 760px) {
+    .cook-mode {
+        padding: var(--space-4);
+    }
+
+    .cook-mode__text {
+        font-size: var(--text-xl);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cook-timer--done .cook-timer__display {
+        animation: none;
+    }
+}
+
 /* ---------- Bouton icône sans cadre (× de la fenêtre de choix et des créneaux) ---------- */
 .icon-button {
     flex: none;
@@ -1930,6 +2306,23 @@ textarea:focus-visible {
 
 .icon-button:hover {
     background: var(--butter-light);
+}
+
+/* Cœur des favoris (D20) */
+.favorite-button {
+    color: var(--tomato-dark);
+}
+
+/* Sur le beurre du bandeau de la fiche : même fond clair que le retour. */
+.recipe-hero .favorite-button {
+    width: 2.5rem;
+    height: 2.5rem;
+    border: var(--border);
+    background: var(--card);
+}
+
+.favorite-button[aria-busy="true"] {
+    cursor: progress;
 }
 
 /* ---------- Fenêtre de choix de recette (pickRecipe, D10) ---------- */
@@ -2194,6 +2587,7 @@ textarea:focus-visible {
 
 .home-meal {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--space-3);
     padding: var(--space-4);
@@ -2243,6 +2637,14 @@ textarea:focus-visible {
 .home-meal__add {
     flex: none;
     padding: 0 var(--space-4);
+}
+
+/* « Changer » et « Retirer » (D24) : ligne pleine largeur sous l'assiette, le texte et le prix,
+   les deux boutons côte à côte. */
+.home-meal__actions {
+    display: flex;
+    flex-basis: 100%;
+    gap: var(--space-2);
 }
 
 .home-meal__price {
@@ -2568,7 +2970,7 @@ textarea:focus-visible {
 
 
     .aisle-grid {
-        grid-template-columns: minmax(0, 1fr);
+        columns: 1;
     }
 
     .filter-panel {
@@ -2578,7 +2980,7 @@ textarea:focus-visible {
 
 @media (min-width: 1440px) {
     .aisle-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        columns: 3;
     }
 }
 

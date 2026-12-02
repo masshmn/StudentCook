@@ -13,19 +13,16 @@ use StudentCook\Domain\Exceptions\ValidationException;
  */
 final class RecipeFilterValidator
 {
-    // Un régime actif s'écrit « is_halal=1 » : mêmes noms que les champs JSON des recettes.
-    private const ACTIVE_DIET_VALUE = '1';
+    // Un régime actif s'écrit « is_halal=1 » (mêmes noms que les champs JSON des recettes), le filtre D20 « favorites=1 ».
+    private const ACTIVE_FILTER_VALUE = '1';
     // 9 chiffres tiennent dans un int PHP sans débordement (soit 9 999 999,99 € au plus).
     private const MAX_DIGITS = 9;
-    // Recherche par nom (D17) : aucun nom de recette n'approche cette taille, la limite évite
-    // seulement de comparer un texte démesuré à chaque recette.
-    private const MAX_SEARCH_LENGTH = 100;
 
     /**
      * Toutes les erreurs sont renvoyées d'un coup (un message par champ).
      *
      * @param array<string, mixed> $query paramètres de l'URL ($_GET)
-     * @return array{diets: list<string>, max_cost_cents: int|null, max_prep_time: int|null, search: string|null}
+     * @return array{diets: list<string>, max_cost_cents: int|null, max_prep_time: int|null, search: string|null, favorites: bool}
      *     forme reprise telle quelle par RecipeFilterService::apply()
      * @throws ValidationException
      */
@@ -39,7 +36,7 @@ final class RecipeFilterValidator
             if ($value === '') {
                 continue;
             }
-            if ($value !== self::ACTIVE_DIET_VALUE) {
+            if ($value !== self::ACTIVE_FILTER_VALUE) {
                 $errors['diets'] = 'Valeur de régime invalide.';
                 continue;
             }
@@ -58,16 +55,17 @@ final class RecipeFilterValidator
             $errors['max_prep_time'] = 'Temps invalide : indique un nombre entier de minutes positif.';
         }
 
+        $favorites = $query['favorites'] ?? '';
+        if ($favorites !== '' && $favorites !== self::ACTIVE_FILTER_VALUE) {
+            $errors['favorites'] = 'Valeur du filtre « Mes favoris » invalide.';
+        }
+
+        // Toutes les erreurs sont renvoyées d'un coup : celle de q rejoint les autres.
         $search = null;
-        $rawSearch = $query['q'] ?? '';
-        if (!is_string($rawSearch)) {
-            // « q[]=a » : un tableau n'est pas un texte à chercher.
-            $errors['q'] = 'Recherche invalide : indique un texte.';
-        } else {
-            $search = $this->optionalSearch($rawSearch);
-            if ($search === false) {
-                $errors['q'] = 'Recherche trop longue : ' . self::MAX_SEARCH_LENGTH . ' caractères au plus.';
-            }
+        try {
+            $search = (new SearchValidator())->validate($query);
+        } catch (ValidationException $exception) {
+            $errors += $exception->getErrors();
         }
 
         if ($errors !== []) {
@@ -79,22 +77,8 @@ final class RecipeFilterValidator
             'max_cost_cents' => $maxCostCents,
             'max_prep_time' => $maxPrepTime,
             'search' => $search,
+            'favorites' => $favorites === self::ACTIVE_FILTER_VALUE,
         ];
-    }
-
-    /**
-     * Texte cherché dans le nom des recettes (D17). Un texte vide ou fait seulement d'espaces désactive
-     * le filtre ; la longueur est comptée après avoir retiré les espaces de début et de fin.
-     *
-     * @return string|null|false null si absent (filtre inactif), false si trop long
-     */
-    private function optionalSearch(string $value): string|null|false
-    {
-        $text = trim($value);
-        if ($text === '') {
-            return null;
-        }
-        return mb_strlen($text, 'UTF-8') > self::MAX_SEARCH_LENGTH ? false : $text;
     }
 
     /**

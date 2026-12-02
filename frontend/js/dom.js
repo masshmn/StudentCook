@@ -1,4 +1,5 @@
 // Helpers DOM : tout passe par createElement / textContent, jamais innerHTML (XSS).
+import { ApiError } from './api.js';
 
 // Attributs qui contiennent une URL : seuls #, chemins relatifs, http(s) et mailto sont acceptés.
 const URL_ATTRIBUTES = new Set(['href', 'src', 'action', 'formaction', 'xlink:href']);
@@ -104,6 +105,25 @@ export function showErrors(container, errors) {
         : el('ul', {}, messages.map((message) => el('li', {}, message)))));
 }
 
+/**
+ * Appel d'API dont l'erreur (serveur injoignable, 422…) s'affiche en haut du conteneur au lieu de
+ * remonter : un clic ne doit jamais laisser l'écran à moitié à jour.
+ * @param {HTMLElement} container écran qui affiche le bandeau d'erreurs
+ * @param {() => Promise<unknown>} call
+ * @returns {Promise<unknown>} la réponse, ou undefined après une erreur affichée
+ */
+export async function tryApi(container, call) {
+    try {
+        return await call();
+    } catch (error) {
+        if (!(error instanceof ApiError)) {
+            throw error;
+        }
+        showErrors(container, error.errors);
+        return undefined;
+    }
+}
+
 // Un succès se relit sans perte : il part seul. Une erreur reste jusqu'au « × » (WCAG 2.2.1).
 const SUCCESS_DURATION_MS = 5000;
 
@@ -146,6 +166,18 @@ export function showPendingNotice(container) {
     }
     const { type, message } = pendingNotice;
     pendingNotice = null;
+    showNotice(container, type, message);
+}
+
+/**
+ * Affiche tout de suite un message en haut du conteneur (ex. « Liste copiée. », D19), annoncé aux
+ * lecteurs d'écran. Remplace le message du même type déjà affiché : deux clics n'empilent rien.
+ * @param {HTMLElement} container
+ * @param {'success' | 'error'} type
+ * @param {string} message
+ */
+export function showNotice(container, type, message) {
+    container.querySelectorAll(`:scope > .notification--${type}`).forEach((node) => node.remove());
     const text = el('p');
     container.prepend(notification(type, text));
     // Région live insérée vide puis remplie : déjà pleine, beaucoup de lecteurs d'écran ne la lisent pas.
@@ -263,7 +295,8 @@ export function formatEuros(cents) {
 
 /**
  * Image locale de frontend/img/ (D12), décorative : le nom est toujours écrit à côté, d'où alt="".
- * @param {'recipes'|'ingredients'} folder
+ * Les plats passent par l'API (photoUrl() de recipe.js, D21) : seuls les ingrédients restent ici.
+ * @param {'ingredients'} folder
  * @param {string} file nom venu de la base (CHECK : nom simple), encodé par précaution
  * @param {Object} attributes attributs de el(), dont onError : le repli si l'image ne charge pas
  * @returns {HTMLImageElement}

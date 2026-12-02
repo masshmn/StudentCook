@@ -1,6 +1,6 @@
 # Cas de test — Student Cook
 
-> 18 cas à vérifier manuellement avant la soutenance : 11 normaux, 6 limites, 1 piège.
+> 26 cas à vérifier manuellement avant la soutenance : 18 normaux, 7 limites, 1 piège.
 > **Ces cas sont figés avant de coder. Toute modification doit être justifiée et versionnée.**
 >
 > **v2.1 (15/11/2026)** — alignement sur SPEC v2.1 :
@@ -35,10 +35,34 @@
 >
 > **v2.9 (01/12/2026)** — justifié par la décision D17 (recherche par nom, dépassement #41) :
 > - Ajout de CN11 (recherche sans accent combinée à un régime, réinitialisation, fenêtre de choix et compteur de répétitions).
+>
+> **v2.10 (02/12/2026)** — justifié par la décision D18 (recherche d'ingrédients par nom, dépassement #42) :
+> - Ajout de CN12 (recherche sans accent à l'écran Ingrédients et dans le formulaire de recette, aucun résultat, 422 au `curl`).
+>
+> **v2.11 (02/12/2026)** — justifié par la décision D19 (copier / imprimer la liste de courses, dépassement #70) :
+> - Ajout de CN13 (texte copié comparé à l'écran, « (pris) », repli, impression, boutons désactivés sur liste vide).
+>
+> **v2.12 (02/12/2026)** — justifié par la décision D20 (recettes favorites, dépassement #67) :
+> - Ajout de CN14 (2 favoris, « Mes favoris » combiné à un régime, rechargement, réinitialisation, modification et suppression, 404 au `curl`).
+>
+> **v2.13 (02/12/2026)** — justifié par la décision D21 (photo d'une recette envoyée, dépassement #45) :
+> - Ajout de CN15 (ajouter, voir, remplacer et retirer une photo) et de CL7 (fichiers refusés, recette inexistante, suppression de la recette, `--reset`). Limites : 8 Mo, 16 Mpx, sortie en 384 px (revues le même jour, voir D21).
+>
+> **v2.14 (02/12/2026)** — justifié par la décision D22 (mode cuisine, dépassement #69) :
+> - Ajout de CN16 (étapes une à une, clavier, ingrédients, minuteur de 5 s, Échap, minuteur arrêté en changeant d'écran).
+>
+> **v2.15 (02/12/2026)** — justifié par la décision D23 (budget de la semaine ou du mois, dépassement #68) :
+> - Ajout de CN17 (budget de la semaine, alerte de dépassement, égalité avec la liste de courses, saisies refusées) et CN18 (budget du mois indépendant des semaines).
+>
+> **v2.16 (02/12/2026)** — justifié par les ajustements UX de D23 (essai à l'écran) :
+> - CN17 et CN18 : sans budget, le coût de la semaine s'affiche (« Pas de budget ») au lieu de rien ; bouton « Enregistrer » renommé « OK » ; pourcentage attendu dans les chiffres de la jauge.
+>
+> **v2.17 (02/12/2026)** — justifié par la décision D24 (Accueil : changer ou retirer le repas du jour) :
+> - CN8 : étape 5 ajoutée (« Changer » puis « Retirer » depuis l'Accueil).
 
 ---
 
-## Cas normaux (11)
+## Cas normaux (18)
 
 ### CN1 — Créer une recette complète et la voir dans le catalogue
 
@@ -191,12 +215,14 @@
 2. Dans « Aujourd'hui », sur le Midi, cliquer sur « + Choisir une recette » et choisir « Pâtes au pesto »
 3. Dans « Créneaux libres », cliquer sur « + » d'un autre jour de la semaine et choisir « Salade de pâtes »
 4. Ouvrir l'écran Courses (« Semaine »), puis revenir à l'Accueil par le logo
+5. Dans « Aujourd'hui », sur le Midi, cliquer sur « Changer » et choisir « Salade de pâtes », puis cliquer sur « Retirer »
 
 **Résultat attendu** :
 - Étape 1 : l'Accueil s'affiche ; « Ma semaine » indique 0 / 14 et un message au lieu d'un total ; « Créneaux libres » liste les créneaux d'aujourd'hui à dimanche, sans les jours passés ; « Les moins chères » montre 5 recettes par coût croissant
 - Étape 2 : « Pâtes au pesto » apparaît au Midi d'aujourd'hui (nom cliquable vers la fiche) et le créneau disparaît des « Créneaux libres »
 - Étape 3 : « Ma semaine » indique 2 / 14
 - Étape 4 : le total de « Ma semaine » est **exactement** celui de l'écran Courses de la semaine
+- Étape 5 : après « Changer », « Salade de pâtes » remplace « Pâtes au pesto » et « Ma semaine » reste à 2 / 14 (remplacée, pas ajoutée) ; après « Retirer », le Midi affiche « Rien de prévu », « Ma semaine » indique 1 / 14, le créneau revient dans « Créneaux libres » et le focus est sur « + Choisir une recette » ; le Planning (vue Jour) montre le même état
 
 ---
 
@@ -262,9 +288,177 @@
 
 **Justification** : la recherche doit ignorer les accents (`COLLATE NOCASE` ne les gère pas), se combiner aux autres filtres et se réinitialiser avec eux ; le compteur doit suivre la semaine du créneau choisi, pas la semaine courante.
 
+### CN12 — Rechercher un ingrédient par nom (dépassement, D18)
+
+**Pré-requis** : Base réinitialisée (seed : 44 ingrédients ; « oeuf » est contenu dans « Œufs » et « Bœuf haché », sans accent).
+
+**Actions** :
+1. Aller sur l'écran Ingrédients, saisir « OEUF » dans « Rechercher un ingrédient »
+2. Remplacer par trois espaces
+3. Saisir « zzz », puis cliquer sur « Vider la recherche »
+4. Créer une recette : sur la première ligne d'ingrédient, saisir « riz » dans la recherche, choisir « Riz », quantité 200 ; sur cette même ligne, saisir ensuite « zzz »
+5. Compléter le reste (nom, temps, personnes, une étape) et enregistrer
+6. Via `curl`, `GET /api/ingredients?q=oeuf`, puis `?q=` suivi de 101 lettres, puis `POST /api/recipes` avec un `ingredient_id` inexistant (CL1)
+
+**Résultat attendu** :
+- Étape 1 : seuls « Œufs » (rayon Frais) et « Bœuf haché » (rayon Viandes & Poissons) restent ; les 4 autres rayons sont masqués ; chaque carte affiche « 1 ingrédient » ; le compteur annonce « 2 ingrédients sur 44 »
+- Étape 2 : les 44 ingrédients et les 6 rayons (filtre inactif)
+- Étape 3 : « Aucun ingrédient ne correspond. » ; après le clic, le champ est vide et les 44 ingrédients sont réaffichés
+- Étape 4 : la liste déroulante ne propose que les ingrédients contenant « riz » ; avec « zzz », elle garde « Riz » (déjà choisi) et l'indique « Aucun autre ingrédient ne correspond »
+- Étape 5 : la recette est enregistrée avec « Riz, 200 g » (la recherche ne change pas la valeur envoyée)
+- Étape 6 : les 2 ingrédients de l'étape 1 ; code 422 et `{"errors": {"q": "Recherche trop longue : 100 caractères au plus."}}` ; code 422 sur `ingredients` (CL1 inchangé)
+
+**Justification** : même règle des accents que la recherche de recettes (D17), appliquée par le serveur ; dans le formulaire, filtrer ne doit jamais faire perdre ni modifier l'ingrédient choisi.
+
 ---
 
-## Cas limites (6)
+### CN13 — Copier et imprimer la liste de courses (dépassement, D19)
+
+**Pré-requis** : Base réinitialisée, planning vide.
+
+**Actions** :
+1. Aller sur l'écran Courses, période « Semaine »
+2. Planifier dans la semaine courante « Pâtes au pesto », « Salade de pâtes » et « Gratin dauphinois », revenir sur Courses (« Semaine »), cocher un ingrédient
+3. Cliquer sur « Copier la liste », coller le texte dans un éditeur
+4. Cliquer sur « Imprimer » et regarder l'aperçu (sans imprimer)
+5. Dans la console du navigateur, rendre la copie impossible (`navigator.clipboard.writeText = () => Promise.reject(new Error('refus'))`), puis cliquer de nouveau sur « Copier la liste »
+
+**Résultat attendu** :
+- Étape 1 : « Copier la liste » et « Imprimer » sont désactivés (liste vide)
+- Étape 3 : « Liste copiée. » s'affiche ; le texte commence par « Liste de courses · » suivi de la période et du nombre de repas (« 3 repas ») ; les rayons sont dans l'ordre de l'écran ; chaque ligne reprend la quantité affichée (pièces arrondies au supérieur) puis le nom ; l'ingrédient coché est suivi de « (pris) » ; la dernière ligne « Total estimé : … » est égale au total du ticket
+- Étape 4 : l'aperçu n'a ni menu, ni boutons, ni sélecteur de période ; les cases sont vides, la ligne cochée est barrée ; aucun rayon n'est coupé entre deux pages
+- Étape 5 : un champ « Copie impossible… » affiche le même texte, déjà sélectionné
+
+**Justification** : le texte et l'impression doivent reprendre exactement l'écran (mêmes données, aucune seconde formule) et rester utilisables quand le presse-papiers est refusé.
+
+---
+
+### CN14 — Recettes favorites et filtre « Mes favoris » (dépassement, D20)
+
+**Pré-requis** : Base réinitialisée (schéma v6, aucun favori). Dans le seed, « Dahl de lentilles corail » est végétarien, « Riz cantonais » ne l'est pas ; aucune des deux n'est planifiée.
+
+**Actions** :
+1. Au catalogue, cliquer sur le cœur de « Dahl de lentilles corail » puis sur celui de « Riz cantonais »
+2. Cocher « Mes favoris », puis activer « Végétarien »
+3. Recharger la page (F5)
+4. Décocher « Végétarien », puis retirer le cœur de « Riz cantonais »
+5. Cliquer sur « Réinitialiser les filtres »
+6. Ouvrir la fiche du Dahl : le cœur est plein ; modifier la recette (temps 35 min) et enregistrer
+7. Remettre le cœur du Riz cantonais (depuis sa fiche), puis supprimer cette recette
+8. Via `curl`, `PUT /api/recipes/9999/favorite` (corps `{}`), puis deux fois `PUT /api/recipes/3/favorite`, puis `GET /api/recipes?favorites=oui`
+9. Au clavier : Tab jusqu'au cœur d'une carte, Entrée ; double-cliquer très vite sur un cœur, puis recharger
+
+**Résultat attendu** :
+- Étape 1 : les deux cœurs sont pleins ; le clic n'ouvre pas la fiche
+- Étape 2 : « 2 recettes » (Dahl et Riz cantonais), puis « 1 recette » (Dahl) ; l'adresse devient `#/recipes?favorites=1`
+- Étape 3 : « Mes favoris » est toujours coché, les deux cœurs sont pleins ; « Végétarien » n'est plus actif (seule la case est gardée) : « 2 recettes »
+- Étape 4 : la carte du Riz cantonais disparaît tout de suite : « 1 recette »
+- Étape 5 : « Mes favoris » est décoché, l'adresse redevient `#/recipes`, les 25 recettes sont affichées (cœur plein seulement sur le Dahl)
+- Étape 6 : après l'enregistrement, le Dahl est toujours favori (fiche et catalogue)
+- Étape 7 : la recette est supprimée ; `GET /api/recipes?favorites=1` ne renvoie que le Dahl (aucun favori orphelin)
+- Étape 8 : code 404 et `{"errors": {"recipe": "Recette introuvable."}}` ; deux fois 200 `{"id": 3, "is_favorite": true}` ; code 422 et `{"errors": {"favorites": "Valeur du filtre « Mes favoris » invalide."}}`
+- Étape 9 : le lecteur d'écran annonce « … en favori, bouton bascule » avec son état (enfoncé ou non) ; la fiche ne s'ouvre pas ; après le double clic, l'état affiché avant et après rechargement est le même
+
+**Justification** : le favori est une donnée de la recette (supprimé avec elle, gardé à la modification) ; le filtre suit la règle ET de F2 et la case survit au rechargement grâce à l'adresse.
+
+---
+
+### CN15 — Ajouter, remplacer et retirer la photo d'un plat (dépassement, D21)
+
+**Pré-requis** : Base réinitialisée. Une photo de téléphone en JPEG de 12 Mpx et de moins de 8 Mo (avec position GPS si possible) et une deuxième image PNG ou WebP.
+
+**Actions** :
+1. Créer une recette (comme en CN1) en choisissant la photo JPEG, **prise en portrait**, dans « Photo du plat » ; regarder l'aperçu, puis enregistrer
+2. Ouvrir le catalogue, puis planifier la recette aujourd'hui (fenêtre de choix) et ouvrir l'Accueil et le Planning
+3. Via `curl -D - -o photo.webp http://localhost:8000/api/recipes/{id}/photo`, lire les en-têtes et ouvrir le fichier téléchargé
+4. Modifier la recette, choisir la deuxième image, enregistrer
+5. Modifier la recette, cliquer sur « Retirer la photo », enregistrer
+6. Modifier « Shakshuka » (recette du seed), cliquer sur « Retirer la photo », enregistrer
+
+**Résultat attendu** :
+- Étape 1 : l'aperçu montre la photo dans l'assiette avant l'envoi ; la fiche affiche la photo dans la grande assiette, **à l'endroit** (pas tournée de 90°)
+- Étape 2 : la photo remplace l'initiale dans le catalogue, la fenêtre de choix, l'Accueil et le Planning
+- Étape 3 : `Content-Type: image/webp`, `X-Content-Type-Options: nosniff` ; image de 384 px au plus de côté (une quinzaine de Ko), sans métadonnées (`exiftool` ou les propriétés du fichier ne montrent ni appareil ni position GPS)
+- Étape 4 : la nouvelle image s'affiche tout de suite (sans vider le cache) ; `database/data/photos/` compte toujours un seul fichier pour cette recette (l'ancien est supprimé)
+- Étape 5 : l'assiette affiche de nouveau l'initiale ; le fichier est supprimé du dossier
+- Étape 6 : « Shakshuka » affiche l'initiale ; `frontend/img/recipes/shakshuka.webp` est toujours dans le dépôt (`git status` propre)
+
+**Justification** : la photo est stockée hors de la base (fichier non transactionnel) ; chaque remplacement ou retrait doit laisser un fichier et un seul, et jamais toucher aux images du dépôt.
+
+---
+
+### CN16 — Cuisiner une recette étape par étape avec un minuteur (dépassement, D22)
+
+**Pré-requis** : Base réinitialisée (seed : « Gratin dauphinois », 4 étapes, pour 3 personnes).
+
+**Actions** :
+1. Ouvrir la fiche « Gratin dauphinois », faire défiler jusqu'aux étapes, cliquer sur « Cuisiner »
+2. Cliquer sur « Suivant » jusqu'à la dernière étape, puis appuyer sur ← et → ; revenir à l'étape 2
+3. Ouvrir le panneau « Ingrédients »
+4. Saisir 0 min 0 s et cliquer sur « Démarrer » ; puis 0 min 5 s, « Démarrer », « Pause » au bout de 2 s, attendre 3 s, « Reprendre » ; laisser finir
+5. Relancer 0 min 30 s, passer à un autre onglet du navigateur 10 s, revenir
+6. Appuyer sur Échap
+7. Rouvrir « Cuisiner », lancer 0 min 5 s, puis cliquer sur « Planning » dans le menu avant la fin et attendre 10 s
+
+**Résultat attendu** :
+- Étape 1 : la fenêtre couvre l'écran ; « Étape 1 sur 4 » ; « Précédent » désactivé ; aucune requête réseau à l'ouverture (onglet Réseau des outils de développement)
+- Étape 2 : « Étape 4 sur 4 » et « Terminer » à la place de « Suivant » ; ← et → changent d'étape
+- Étape 3 : les ingrédients et quantités de la fiche (pour 3 personnes)
+- Étape 4 : 0 s refusé avec un message sous les champs ; la pause fige l'affichage, « Reprendre » repart de la valeur figée ; à 00:00, « Temps écoulé ! » est affiché et mis en évidence, avec un bip si le son est permis
+- Étape 5 : au retour, le temps restant a avancé d'environ 10 s (pas de retard)
+- Étape 6 : la fiche est réaffichée à la même position ; le focus est sur « Cuisiner »
+- Étape 7 : l'écran Planning s'affiche ; ni message ni bip 10 s plus tard
+
+**Justification** : le mode cuisine ne doit rien recharger, le minuteur doit rester juste en arrière-plan et s'arrêter avec la fenêtre (vigilance de l'issue #69).
+
+---
+
+### CN17 — Budget de la semaine et alerte de dépassement (dépassement, D23)
+
+**Pré-requis** : Base réinitialisée, planning vide.
+
+**Actions** :
+1. Aller sur Planning, vue Semaine (semaine courante)
+2. Saisir « 20 » dans « Budget de la semaine », cliquer sur « OK »
+3. Planifier des repas dans la semaine jusqu'à un total compris entre 15 et 20 € (noter le total de l'écran Courses, période « Semaine »)
+4. Ajouter un repas qui fait passer le total au-dessus de 20 €
+5. Recharger la page ; passer en vue Jour ; revenir en vue Semaine ; cliquer sur ▶ (semaine suivante, vide)
+6. Revenir à la semaine courante, saisir successivement « -5 », « 0 », « abc », « 12,345 » et « 1000,01 » puis « OK »
+7. Cliquer sur « Retirer »
+
+**Résultat attendu** :
+- Étape 1 : pas de barre ; « Coût de la semaine : 0,00 € · Pas de budget » ; pas de bouton « Retirer »
+- Étape 2 : la jauge apparaît, « 0,00 € sur 20,00 € · 0 % · Reste 20,00 € », aucune alerte
+- Étape 3 : le coût de la jauge est **égal** au total de l'écran Courses (« Semaine »), pas d'alerte
+- Étape 4 : « ⚠ Budget dépassé de x,xx € » (x,xx = total − 20,00 €), jauge mise en évidence
+- Étape 5 : le budget est conservé après rechargement ; aucune jauge en vue Jour ; semaine suivante : 0,00 €, pas d'alerte
+- Étape 6 : chaque saisie est refusée avec un message sous le champ (422 au `curl` : `PUT /api/budget/week` avec `{"amount": "-5"}`) ; le budget enregistré reste 20,00 €
+- Étape 7 : la barre et le message disparaissent, « Coût de la semaine : x,xx € · Pas de budget » reste ; le champ est vide
+
+**Justification** : l'alerte n'a de sens que si son coût est exactement celui de la liste de courses (D15) et si une saisie invalide ne change rien.
+
+---
+
+### CN18 — Budget du mois indépendant des semaines (dépassement, D23)
+
+**Pré-requis** : Base réinitialisée, planning vide, aucun budget de la semaine.
+
+**Actions** :
+1. Planning, vue Mois (mois courant) : saisir un budget du mois juste au-dessus du coût d'une semaine chargée, par exemple 15 €
+2. Planifier une semaine coûteuse (environ 12 €) : vérifier la jauge du mois, puis passer en vue Semaine
+3. Planifier, dans une autre semaine du même mois, des repas qui font passer le total du mois au-dessus de 15 €
+4. Revenir en vue Mois ; passer au mois suivant (▶)
+
+**Résultat attendu** :
+- Étape 2 : jauge du mois sans alerte ; en vue Semaine, pas de barre ni d'alerte, seulement « Coût de la semaine : x,xx € · Pas de budget »
+- Étape 3 : aucune alerte en vue Semaine
+- Étape 4 : « ⚠ Budget dépassé de x,xx € » en vue Mois seulement, x,xx = total du mois − 15,00 € ; mois suivant vide : 0,00 €, pas d'alerte
+
+**Justification** : celui qui fait ses courses au mois ne doit être prévenu que par le total du mois (issue #68).
+
+---
+
+## Cas limites (7)
 
 ### CL1 — Envoyer à l'API un ingrédient hors référentiel
 
@@ -370,6 +564,29 @@
 
 ---
 
+### CL7 — Photos refusées et nettoyage des fichiers (dépassement, D21)
+
+**Pré-requis** : Base réinitialisée. Une recette « Test photo » créée (id noté `{id}`). Un fichier texte renommé `faux.jpg`, une image JPEG de 9 Mo, une image JPEG de 5000 × 4000 px (20 Mpx) de moins de 8 Mo.
+
+**Actions** :
+1. Dans le formulaire de « Test photo », choisir `faux.jpg` puis enregistrer ; recommencer avec l'image de 9 Mo
+2. Via `curl -X PUT --data-binary @… http://localhost:8000/api/recipes/{id}/photo` : le JPEG de 20 Mpx, puis un corps vide
+3. `curl -X PUT --data-binary @photo.jpg …/api/recipes/9999/photo`
+4. Ajouter une photo valide à « Test photo », noter le nom du fichier (`image` de `GET /api/recipes/{id}`), puis supprimer la recette depuis sa fiche
+5. Ajouter une photo à une autre recette, puis `php database/init.php --reset` (Docker : `docker compose exec app php database/init.php --reset`)
+
+**Résultat attendu** :
+- Étape 1 : message sous le champ « Type de fichier non accepté : JPEG, PNG ou WebP. », puis « Photo trop lourde : 8 Mo au plus. » ; la recette garde l'initiale
+- Étape 2 : 422 `{"errors": {"photo": "Image trop grande : 16 mégapixels au plus."}}`, puis `{"errors": {"photo": "Fichier vide : choisissez une photo."}}`
+- Étape 3 : 404 `{"errors": {"recipe": "Recette introuvable."}}`
+- Étapes 1 à 3 : le nombre de fichiers de `database/data/photos/` ne change pas (rien n'est enregistré)
+- Étape 4 : le fichier noté n'existe plus dans `database/data/photos/`
+- Étape 5 : le dossier ne contient plus que les 25 images du seed
+
+**Justification** : le type se vérifie sur le contenu (jamais l'extension) ; une erreur ne doit laisser ni fichier orphelin ni base qui pointe vers un fichier absent.
+
+---
+
 ## Cas piège (1)
 
 ### CP1 — Liste du mois courant et frontière de mois
@@ -429,7 +646,7 @@ Les cas ont été écrits **avant** le code de chaque fonctionnalité, puis fig�
 ## Checklist de vérification finale
 
 Avant la soutenance, vérifier que :
-- [ ] Les 18 cas passent sur une base réinitialisée (`php database/init.php --reset`)
+- [ ] Les 26 cas passent sur une base réinitialisée (`php database/init.php --reset`)
 - [ ] Tous les messages d'erreur sont en français
 - [ ] Les montants sont affichés en euros avec 2 décimales
 - [ ] Les codes HTTP sont corrects (422, 404, 409)

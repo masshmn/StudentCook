@@ -1,9 +1,9 @@
 // Fenêtre de choix de recette (D10), partagée par le Planning et l'Accueil (F5).
-import { ApiError, get } from './api.js';
+import { get } from './api.js';
 import { slotLabel } from './dates.js';
-import { clearErrors, el, openModal, showErrors } from './dom.js';
-import { countLabel, dietDots, plate, pricePerServing } from './recipe.js';
-import { recipeSearchField } from './recipeSearch.js';
+import { el, openModal } from './dom.js';
+import { RECIPE_SEARCH, countLabel, dietDots, plate, pricePerServing } from './recipe.js';
+import { latestSearch, searchField, searchPath } from './searchField.js';
 
 // Toute la ligne est cliquable : le bouton du nom s'étend dessus (voir .picker__option dans components.css).
 // Le bouton ne contient que le nom : la liste des régimes (<ul>) n'a pas le droit d'être dans un <button>.
@@ -36,13 +36,23 @@ function option(recipe, repeatCount, onChoose) {
  * La fenêtre charge elle-même ses données : un écran appelant ne peut plus oublier les répétitions (D17).
  * @param {{ date: string, slot: string }} options créneau à remplir (AAAA-MM-JJ, « Midi » ou « Soir »)
  * @returns {Promise<Record<string, unknown> | null>} la recette choisie, null si la fenêtre est fermée
+ *   ou si l'utilisateur a changé d'écran pendant le chargement
  * @throws {ApiError} si les recettes ou les répétitions ne se chargent pas (la fenêtre ne s'ouvre pas)
  */
 export async function pickRecipe({ date, slot }) {
     // Relues à chaque ouverture : une recette créée ou supprimée dans un autre onglet est à jour.
     // recipes : du moins cher au plus cher (ordre de GET /api/recipes, F2) ;
     // repetitions : nombre de repas par id de recette dans la semaine du créneau.
-    const [recipes, repetitions] = await Promise.all([get('/recipes'), get(`/planning/counts?date=${date}`)]);
+    // openModal ne surveille la navigation qu'une fois ouverte : un changement d'écran pendant le chargement
+    // ouvrirait sinon la fenêtre sur le nouvel écran, pour un créneau qu'on a quitté.
+    const hashAtOpening = window.location.hash;
+    const [recipes, repetitions] = await Promise.all([
+        get('/recipes'),
+        get(`/planning/counts?${new URLSearchParams({ date })}`),
+    ]);
+    if (window.location.hash !== hashAtOpening) {
+        return null;
+    }
     let chosen = null;
 
     const dialog = el('dialog', { class: 'dialog picker', 'aria-labelledby': 'picker-title' });
@@ -51,58 +61,21 @@ export async function pickRecipe({ date, slot }) {
         dialog.close();
     };
 
-    const search = recipeSearchField({ id: 'picker-search', onChange: () => update() });
+    const search = searchField({ ...RECIPE_SEARCH, onChange: () => update() });
     // Annonce le nombre de résultats aux lecteurs d'écran à chaque recherche.
     const status = el('p', { class: 'visually-hidden', role: 'status' });
     const emptyMessage = el('p', { class: 'picker__empty', hidden: true });
     // Reste l'enfant direct du formulaire : c'est elle qui défile (components.css).
     const list = el('ul', { class: 'picker__list' });
 
-    function show(shownRecipes) {
+    function show(shownRecipes, text) {
         status.textContent = countLabel(shownRecipes.length);
         list.replaceChildren(...shownRecipes.map((recipe) => option(recipe, repetitions[recipe.id] ?? 0, choose)));
         list.hidden = shownRecipes.length === 0;
         emptyMessage.hidden = shownRecipes.length > 0;
-        emptyMessage.textContent = search.value() === ''
+        emptyMessage.textContent = text === ''
             ? 'Aucune recette dans le catalogue.'
             : 'Aucune recette ne correspond à ta recherche.';
-    }
-
-    // Frappes rapprochées : seule la réponse de la dernière requête est affichée (comme le catalogue).
-    let lastRequest = 0;
-
-    async function update() {
-        const request = ++lastRequest;
-        const text = search.value();
-        let found;
-        try {
-            found = await get(text === '' ? '/recipes' : `/recipes?${new URLSearchParams({ q: text })}`);
-        } catch (error) {
-            if (!(error instanceof ApiError)) {
-                throw error;
-            }
-            // Fenêtre fermée ou réponse périmée : rien à afficher.
-            if (request !== lastRequest || !dialog.isConnected) {
-                return;
-            }
-            // Pas de liste sous une recherche refusée : elle ne lui correspondrait pas.
-            list.replaceChildren();
-            list.hidden = true;
-            emptyMessage.hidden = true;
-            status.textContent = '';
-            const { q: searchError, ...otherErrors } = error.errors;
-            clearErrors(form);
-            if (searchError !== undefined) {
-                search.showError(searchError);
-            }
-            showErrors(form, otherErrors);
-            return;
-        }
-        if (request !== lastRequest || !dialog.isConnected) {
-            return;
-        }
-        clearErrors(form);
-        show(found);
     }
 
     // method="dialog" : les boutons « submit » ferment la fenêtre sans envoyer de requête.
@@ -122,7 +95,23 @@ export async function pickRecipe({ date, slot }) {
         el('button', { type: 'submit', class: 'button button--outline picker__cancel' }, 'Annuler'),
     );
     dialog.append(form);
-    show(recipes);
+
+    // Fenêtre fermée (errorBox hors de la page) ou réponse périmée : rien n'est affiché.
+    const update = latestSearch({
+        search,
+        errorBox: form,
+        load: (text) => get(searchPath('/recipes', text)),
+        onResult: show,
+        // Pas de liste sous une recherche refusée : elle ne lui correspondrait pas.
+        onFailure: () => {
+            list.replaceChildren();
+            list.hidden = true;
+            emptyMessage.hidden = true;
+            status.textContent = '';
+        },
+    });
+
+    show(recipes, '');
 
     // Focus sur la 1re recette (la moins chère) plutôt que sur la croix : un Tab de moins.
     // Aucune recette : le champ de recherche.
