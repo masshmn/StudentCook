@@ -1,4 +1,4 @@
-# Checklist de revue critique — Student Cook
+# Checklist de relecture des pull requests — Student Cook
 
 > À utiliser lors de la relecture des pull requests et avant la soutenance.
 
