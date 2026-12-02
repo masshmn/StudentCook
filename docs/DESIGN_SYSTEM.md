@@ -475,7 +475,7 @@ La couleur est définie une seule fois : tout élément `[data-aisle]` reçoit `
 ### Référentiel d'ingrédients : carte de rayon et tableau
 
 ```html
-<div class="aisle-grid">  <!-- 3 colonnes ≥ 1440 px, 2 sur ordinateur, 1 sur mobile -->
+<div class="aisle-grid">  <!-- colonnes CSS (D24) : 3 ≥ 1440 px, 2 sur ordinateur, 1 sur mobile -->
 <section class="box aisle-card" data-aisle="Épicerie" aria-labelledby="aisle-title-2">
   <h2 class="aisle-card__title" id="aisle-title-2">
     <span class="aisle-dot" aria-hidden="true"></span>Épicerie

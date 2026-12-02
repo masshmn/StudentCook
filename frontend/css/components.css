@@ -1380,15 +1380,16 @@ button.badge[aria-pressed="true"]::before {
 /* ---------- Carte de rayon (référentiel d'ingrédients) ---------- */
 /*
  * 2 colonnes sur ordinateur, 3 sur très grand écran, 1 sur mobile (@media en fin de fichier).
- * align-items: start : une carte repliée ne s'étire pas à la hauteur de sa voisine.
+ * Colonnes de texte (D24) et non grille : une grille aligne ses lignes sur la carte la plus
+ * haute (trous sous les cartes courtes) ; ici chaque carte suit la précédente de sa colonne,
+ * et le contenu remonte quand on replie un rayon. L'ordre du DOM (clavier, lecteur d'écran)
+ * ne change pas : on lit la 1re colonne de haut en bas, puis la suivante.
  * Un seul pas (--space-4) pour l'écart entre cartes, leur marge intérieure (.box)
  * et l'espace sous l'en-tête : le blanc paraît égal partout.
  */
 .aisle-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-    gap: var(--space-4);
+    columns: 2;
+    column-gap: var(--space-4);
 }
 
 /* Le titre (h2) précède le <details> dans le HTML (accessibilité) mais s'affiche sur la ligne
@@ -1397,7 +1398,13 @@ button.badge[aria-pressed="true"]::before {
     position: relative;
 }
 
-/* L'écart vient du gap de la grille : sans ça, .box + .box décale toutes les cartes sauf la 1re. */
+/* Une carte n'est jamais coupée entre deux colonnes. L'écart vertical est la marge du bas
+   (les colonnes n'ont pas de gap vertical) ; .box + .box décalerait toutes les cartes sauf la 1re. */
+.aisle-grid > .aisle-card {
+    break-inside: avoid;
+    margin-bottom: var(--space-4);
+}
+
 .aisle-grid > .box + .box {
     margin-top: 0;
 }
@@ -2271,6 +2278,7 @@ textarea:focus-visible {
 
 .home-meal {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--space-3);
     padding: var(--space-4);
@@ -2320,6 +2328,14 @@ textarea:focus-visible {
 .home-meal__add {
     flex: none;
     padding: 0 var(--space-4);
+}
+
+/* « Changer » et « Retirer » (D24) : ligne pleine largeur sous l'assiette, le texte et le prix,
+   les deux boutons côte à côte. */
+.home-meal__actions {
+    display: flex;
+    flex-basis: 100%;
+    gap: var(--space-2);
 }
 
 .home-meal__price {
@@ -2645,7 +2661,7 @@ textarea:focus-visible {
 
 
     .aisle-grid {
-        grid-template-columns: minmax(0, 1fr);
+        columns: 1;
     }
 
     .filter-panel {
@@ -2655,7 +2671,7 @@ textarea:focus-visible {
 
 @media (min-width: 1440px) {
     .aisle-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        columns: 3;
     }
 }
 
