@@ -1,6 +1,7 @@
 # Spécification fonctionnelle — Student Cook
 
-> Version 2.13 — 2 décembre 2026
+> Version 2.13.1 — 2 décembre 2026
+> Changements v2.13.1 (D23, ajustements UX) : panneau du budget resserré (champ et boutons sur une ligne, jauge plus épaisse avec pourcentage) ; sans budget, le coût de la période s'affiche seul (« Pas de budget »), sans jauge.
 > Changements v2.13 (D23, dépassement #68) : planning (F3), budget de la semaine et budget du mois, chacun avec sa jauge et une alerte de dépassement. La version 2.12 revient à la PR #77 (mode cuisine).
 > Changements v2.11 (D21, dépassement #45) : photo du plat facultative dans le formulaire de recette (F1) : ajouter, remplacer ou retirer, aussi pour un plat du seed ; affichée partout où l'assiette l'est.
 > Changements v2.10 (D20, dépassement #67) : recettes favorites (cœur sur le catalogue et la fiche, filtre « Mes favoris » gardé dans l'adresse).
@@ -227,7 +228,7 @@ Chaque repas planifié est rattaché à une **date** (AAAA-MM-JJ) et à un **cr�
 - [ ] Budget (dépassement, D23) : en vue Semaine, « Budget de la semaine » ; en vue Mois, « Budget du mois » ; chacun est conservé après rechargement, et vider le champ ou « Retirer » le supprime
 - [ ] La jauge compare au budget le total de la liste de courses de la semaine ou du mois **affiché** (même calcul que F4) et affiche le reste ; elle se met à jour après chaque ajout, remplacement, retrait, changement de portions ou de période
 - [ ] Le budget du mois n'alerte que sur le total du mois, jamais sur une semaine ; le budget de la semaine n'est jamais comparé au mois
-- [ ] Au-dessus du budget : « ⚠ Budget dépassé de x,xx € », pas seulement une couleur ; sans budget, pas de jauge ni de message ; période vide : 0,00 €, pas d'alerte
+- [ ] Au-dessus du budget : « ⚠ Budget dépassé de x,xx € », pas seulement une couleur ; sans budget, pas de jauge ni d'alerte, seulement le coût de la période et « Pas de budget » ; période vide : 0,00 €, pas d'alerte
 - [ ] Un budget négatif, nul, non numérique, avec plus de 2 décimales ou au-delà de 1 000 € est refusé (422) avec un message sous le champ
 
 **Hors périmètre** : Drag & drop (V2), copier/coller de semaine ou de jour, historique des plannings, vue année, compteur de répétitions et recherche dans la fenêtre de choix (`humain/DEPASSEMENT.md`, piste 10), budget par jour, répartition d'un budget du mois en semaines (ou l'inverse), historique des dépenses (D23).

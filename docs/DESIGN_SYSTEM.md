@@ -256,26 +256,26 @@ Grande assiette du bandeau : 12 rem (7 rem sur téléphone), à cheval sur le ba
 ```html
 <section class="box budget budget--over" aria-label="Budget">
   <form class="budget__form" novalidate>
-    <div class="field budget__field">
-      <label for="budget-amount">Budget de la semaine</label>
-      <div class="budget__input"><input id="budget-amount" name="amount" type="text" inputmode="decimal"> <span aria-hidden="true">€</span></div>
-      <span class="field__help" id="budget-help">De 0,01 € à 1 000 €. Vide : pas de budget.</span>
-    </div>
-    <div class="budget__actions"><button class="button">Enregistrer</button> <button class="button button--outline">Retirer</button></div>
+    <label class="budget__label" for="budget-amount">Budget de la semaine</label>
+    <input id="budget-amount" name="amount" type="text" inputmode="decimal" placeholder="ex. 50" aria-describedby="budget-help">
+    <span class="budget__unit" aria-hidden="true">€</span>
+    <button class="button button--small">OK</button> <button class="button button--outline button--small">Retirer</button>
+    <span class="visually-hidden" id="budget-help">De 0,01 € à 1 000 €. Vide : pas de budget.</span>
   </form>
   <div class="budget__gauge">
     <meter class="budget__meter" min="0" max="2000" value="2000" aria-label="Coût de la semaine par rapport au budget"></meter>
-    <p class="budget__figures"><span class="price">22,00 €</span> sur 20,00 €</p>
+    <p class="budget__figures"><span class="price">22,00 €</span> sur 20,00 € · 110 %</p>
   </div>
   <p class="budget__alert" role="status">⚠ Budget dépassé de 2,00 €</p>
 </section>
 ```
 
-- Entre la barre de vues et le planning, en pleine largeur. Vue Semaine : « Budget de la semaine » ; vue Mois : « Budget du mois » ; vue Jour : panneau masqué.
-- Sans budget : le champ seul (pas de jauge, pas de « Retirer »). Avec budget : jauge beurre, « 18,00 € sur 20,00 € · Reste 2,00 € ».
+- Entre la barre de vues et le planning, en pleine largeur, **une ligne sur ordinateur** : le formulaire à gauche, la jauge et ses chiffres sur la place restante ; l'un sous l'autre sur téléphone (`flex-wrap`). Chiffres dans la police du texte, montants en `.price`, « Pas de budget » en `--ink-soft`. Vue Semaine : « Budget de la semaine » ; vue Mois : « Budget du mois » ; vue Jour : panneau masqué.
+- Sans budget : pas de barre ni de « Retirer », seulement « Coût de la semaine : 12,40 € · Pas de budget » (`.budget__figures`). Avec budget : jauge beurre de 1,5 rem bordée d'encre, « 18,00 € sur 20,00 € · 90 % · Reste 2,00 € ».
+- L'aide du champ est en `.visually-hidden` (lue par les lecteurs d'écran) ; un refus affiche le message complet sur sa propre ligne (`.field-error`, `order: 1`).
 - Dépassement (`.budget--over`) : jauge tomate, bordure et ombre tomate foncé, message « ⚠ Budget dépassé de … » en `--error`. Le texte porte l'information, la couleur la souligne.
 - `<meter>` redessiné avec les variables (`appearance: none`, pseudo-éléments WebKit et Firefox) : l'aspect natif varie selon le navigateur.
-- `.budget__alert` n'est jamais en `display: none`, même vide : c'est une région live.
+- `.budget__alert` n'est jamais en `display: none`, même vide : c'est une région live (vide, une marge négative annule l'écart du flex).
 
 ### Planning : tableau de la semaine (maquette V1)
 

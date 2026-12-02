@@ -17,23 +17,22 @@ function amountText(cents) {
  *   refresh : à appeler après chaque chargement d'une période du planning (date : un jour de la période)
  */
 export function createBudgetPanel() {
-    const label = el('label', { for: 'budget-amount' });
+    const label = el('label', { class: 'budget__label', for: 'budget-amount' });
     const input = el('input', {
         type: 'text', id: 'budget-amount', name: 'amount', inputmode: 'decimal', autocomplete: 'off',
-        'aria-describedby': 'budget-help',
+        placeholder: 'ex. 50', 'aria-describedby': 'budget-help',
     });
-    const removeButton = el('button', { type: 'button', class: 'button button--outline', onClick: () => clearBudget() },
-        'Retirer');
+    const removeButton = el('button', {
+        type: 'button', class: 'button button--outline button--small', onClick: () => clearBudget(),
+    }, 'Retirer');
+    // Une seule ligne ; l'aide reste lue par les lecteurs d'écran, et un refus affiche le message complet.
     const form = el('form', { class: 'budget__form', novalidate: true },
-        el('div', { class: 'field budget__field' },
-            label,
-            el('div', { class: 'budget__input' }, input, el('span', { 'aria-hidden': 'true' }, '€')),
-            el('span', { class: 'field__help', id: 'budget-help' }, 'De 0,01 € à 1 000 €. Vide : pas de budget.'),
-        ),
-        el('div', { class: 'budget__actions' },
-            el('button', { type: 'submit', class: 'button' }, 'Enregistrer'),
-            removeButton,
-        ),
+        label,
+        input,
+        el('span', { class: 'budget__unit', 'aria-hidden': 'true' }, '€'),
+        el('button', { type: 'submit', class: 'button button--small' }, 'OK'),
+        removeButton,
+        el('span', { class: 'visually-hidden', id: 'budget-help' }, 'De 0,01 € à 1 000 €. Vide : pas de budget.'),
     );
     const meter = el('meter', { class: 'budget__meter', min: 0, 'aria-describedby': 'budget-figures' });
     const figures = el('p', { class: 'budget__figures', id: 'budget-figures' });
@@ -59,19 +58,28 @@ export function createBudgetPanel() {
         label.textContent = LABELS[view];
         removeButton.hidden = budgetCents === null;
 
-        gauge.hidden = state === null;
-        const isOver = state !== null && state.remaining_cents < 0;
+        const hasBudget = state.budget_cents !== null;
+        const isOver = hasBudget && state.remaining_cents < 0;
         panel.classList.toggle('budget--over', isOver);
         alert.textContent = isOver ? `⚠ Budget dépassé de ${formatEuros(-state.remaining_cents)}` : '';
-        if (state === null) {
+        // Sans budget, une barre vide ne voudrait rien dire : le coût seul aide à choisir un montant.
+        meter.hidden = !hasBudget;
+        if (!hasBudget) {
+            figures.replaceChildren(
+                `${SPENT_LABELS[view]} : `,
+                el('span', { class: 'price' }, formatEuros(state.total_cents)),
+                el('span', { class: 'budget__none' }, ' · Pas de budget'),
+            );
             return;
         }
         meter.max = state.budget_cents;
         meter.value = Math.min(state.total_cents, state.budget_cents);
         meter.setAttribute('aria-label', `${SPENT_LABELS[view]} par rapport au budget`);
+        // Arrondi vers le bas : « 100 % » seulement quand le budget est atteint.
+        const percent = Math.floor((state.total_cents * 100) / state.budget_cents);
         figures.replaceChildren(
             el('span', { class: 'price' }, formatEuros(state.total_cents)),
-            ` sur ${formatEuros(state.budget_cents)}`,
+            ` sur ${formatEuros(state.budget_cents)} · ${percent} %`,
             isOver ? '' : ` · Reste ${formatEuros(state.remaining_cents)}`,
         );
     }
@@ -108,9 +116,8 @@ export function createBudgetPanel() {
 
     async function save(request) {
         clearErrors(panel);
-        const { view, date } = current;
         try {
-            await request(view);
+            await request(current.view);
         } catch (error) {
             if (error instanceof ApiError && error.status === 422) {
                 showFieldErrors(form, error.errors);
@@ -119,9 +126,10 @@ export function createBudgetPanel() {
             showApiError(error);
             return;
         }
-        // Champ réécrit avec la valeur enregistrée (« 49,9 » devient « 49,90 »).
+        // Champ réécrit avec la valeur enregistrée (« 49,9 » devient « 49,90 »). Période relue après l'await :
+        // si ◀ ▶ a été cliqué pendant l'enregistrement, la jauge suit la période affichée, pas l'ancienne.
         fieldState = null;
-        await refresh(view, date);
+        await refresh(current.view, current.date);
     }
 
     async function clearBudget() {

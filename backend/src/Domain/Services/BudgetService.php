@@ -28,22 +28,24 @@ final class BudgetService
      * @param string|null $date AAAA-MM-JJ déjà validée ; null = aujourd'hui
      * @return array{
      *     budgets: array{week: int|null, month: int|null},
-     *     gauge: array{period: string, start: string, end: string, budget_cents: int, total_cents: int,
-     *         remaining_cents: int}|null
-     * } remaining_cents négatif = dépassement ; gauge null en vue Jour ou sans budget pour cette période
+     *     gauge: array{period: string, start: string, end: string, total_cents: int, budget_cents: int|null,
+     *         remaining_cents: int|null}|null
+     * } gauge null en vue Jour ; budget_cents et remaining_cents null sans budget pour cette période ;
+     *   remaining_cents négatif = dépassement
      */
     public function forView(string $view, ?string $date): array
     {
         $budgets = $this->budgets->findAll();
-        $budgetCents = $budgets[$view] ?? null;
-        if ($budgetCents === null) {
+        if ($view !== 'week' && $view !== 'month') {
             return ['budgets' => $budgets, 'gauge' => null];
         }
 
         $day = $date ?? $this->periods->today();
         // Bornes de la période affichée (lundi → dimanche, 1er → dernier jour), pas de la période courante.
         $bounds = $view === 'week' ? $this->periods->week($day) : $this->periods->month($day);
+        // Coût renvoyé même sans budget : l'écran l'affiche pour aider à choisir un montant (ajustement UX de D23).
         $totalCents = $this->shopping->totalBetween($bounds['start'], $bounds['end']);
+        $budgetCents = $budgets[$view];
 
         return [
             'budgets' => $budgets,
@@ -51,9 +53,9 @@ final class BudgetService
                 'period' => $view,
                 'start' => $bounds['start'],
                 'end' => $bounds['end'],
-                'budget_cents' => $budgetCents,
                 'total_cents' => $totalCents,
-                'remaining_cents' => $budgetCents - $totalCents,
+                'budget_cents' => $budgetCents,
+                'remaining_cents' => $budgetCents === null ? null : $budgetCents - $totalCents,
             ],
         ];
     }

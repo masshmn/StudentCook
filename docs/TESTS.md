@@ -51,10 +51,13 @@
 > **v2.15 (02/12/2026)** — justifié par la décision D23 (budget de la semaine ou du mois, dépassement #68) :
 > - Ajout de CN17 (budget de la semaine, alerte de dépassement, égalité avec la liste de courses, saisies refusées) et CN18 (budget du mois indépendant des semaines).
 > - La version v2.14 et le cas CN16 reviennent à la PR #77 (mode cuisine).
+>
+> **v2.16 (02/12/2026)** — justifié par les ajustements UX de D23 (essai à l'écran) :
+> - CN17 et CN18 : sans budget, le coût de la semaine s'affiche (« Pas de budget ») au lieu de rien ; bouton « Enregistrer » renommé « OK » ; pourcentage attendu dans les chiffres de la jauge.
 
 ---
 
-## Cas normaux (15)
+## Cas normaux (17)
 
 ### CN1 — Créer une recette complète et la voir dans le catalogue
 
@@ -382,21 +385,22 @@
 **Pré-requis** : Base réinitialisée, planning vide.
 
 **Actions** :
-1. Aller sur Planning, vue Semaine (semaine courante) : aucune jauge
-2. Saisir « 20 » dans « Budget de la semaine », cliquer sur « Enregistrer »
+1. Aller sur Planning, vue Semaine (semaine courante)
+2. Saisir « 20 » dans « Budget de la semaine », cliquer sur « OK »
 3. Planifier des repas dans la semaine jusqu'à un total compris entre 15 et 20 € (noter le total de l'écran Courses, période « Semaine »)
 4. Ajouter un repas qui fait passer le total au-dessus de 20 €
 5. Recharger la page ; passer en vue Jour ; revenir en vue Semaine ; cliquer sur ▶ (semaine suivante, vide)
-6. Revenir à la semaine courante, saisir successivement « -5 », « 0 », « abc », « 12,345 » et « 1000,01 » puis « Enregistrer »
+6. Revenir à la semaine courante, saisir successivement « -5 », « 0 », « abc », « 12,345 » et « 1000,01 » puis « OK »
 7. Cliquer sur « Retirer »
 
 **Résultat attendu** :
-- Étape 2 : la jauge apparaît, « 0,00 € sur 20,00 € », « Reste 20,00 € », aucune alerte
+- Étape 1 : pas de barre ; « Coût de la semaine : 0,00 € · Pas de budget » ; pas de bouton « Retirer »
+- Étape 2 : la jauge apparaît, « 0,00 € sur 20,00 € · 0 % · Reste 20,00 € », aucune alerte
 - Étape 3 : le coût de la jauge est **égal** au total de l'écran Courses (« Semaine »), pas d'alerte
 - Étape 4 : « ⚠ Budget dépassé de x,xx € » (x,xx = total − 20,00 €), jauge mise en évidence
 - Étape 5 : le budget est conservé après rechargement ; aucune jauge en vue Jour ; semaine suivante : 0,00 €, pas d'alerte
 - Étape 6 : chaque saisie est refusée avec un message sous le champ (422 au `curl` : `PUT /api/budget/week` avec `{"amount": "-5"}`) ; le budget enregistré reste 20,00 €
-- Étape 7 : la jauge et le message disparaissent ; le champ est vide
+- Étape 7 : la barre et le message disparaissent, « Coût de la semaine : x,xx € · Pas de budget » reste ; le champ est vide
 
 **Justification** : l'alerte n'a de sens que si son coût est exactement celui de la liste de courses (D15) et si une saisie invalide ne change rien.
 
@@ -413,7 +417,7 @@
 4. Revenir en vue Mois ; passer au mois suivant (▶)
 
 **Résultat attendu** :
-- Étape 2 : jauge du mois sans alerte ; en vue Semaine, aucune jauge (pas de budget de la semaine) et aucun message
+- Étape 2 : jauge du mois sans alerte ; en vue Semaine, pas de barre ni d'alerte, seulement « Coût de la semaine : x,xx € · Pas de budget »
 - Étape 3 : aucune alerte en vue Semaine
 - Étape 4 : « ⚠ Budget dépassé de x,xx € » en vue Mois seulement, x,xx = total du mois − 15,00 € ; mois suivant vide : 0,00 €, pas d'alerte
 
