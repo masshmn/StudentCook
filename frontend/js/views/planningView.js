@@ -1,4 +1,5 @@
 import { get, put, remove } from '../api.js';
+import { createBudgetPanel } from '../budgetPanel.js';
 import { formatLongDay, formatPlanningPeriod, formatShortWeekday, slotLabel, toDate } from '../dates.js';
 import { clearErrors, el, formatEuros, tryApi } from '../dom.js';
 import { SLOTS, plate, pricePerServing } from '../recipe.js';
@@ -48,6 +49,8 @@ export async function render(container, params) {
     });
     const board = el('div', { class: 'planning-scroll' });
     const help = el('p', { class: 'planning__help' });
+    // Budget de la semaine ou du mois (D23) : rechargé après chaque période, sans bloquer le planning.
+    const budget = createBudgetPanel();
     // Maquette : grille de l'écran (components.css, .planning-screen). Ordinateur : « Aujourd'hui » et la liste
     // de courses en haut à droite ; mobile : « Aujourd'hui » à côté du titre, la liste en bas, pleine largeur.
     container.append(
@@ -86,6 +89,7 @@ export async function render(container, params) {
                     }),
                 ),
             ),
+            budget.element,
             board,
             help,
         ),
@@ -128,6 +132,8 @@ export async function render(container, params) {
         }
 
         shown = planning.period;
+        // Pas d'await : la jauge est facultative et gère ses erreurs (leçon de #41).
+        budget.refresh(shown.view, shown.start);
         // L'adresse suit la période sans recharger l'écran. replaceState pour ◀ ▶ et les vues (pas d'entrée
         // par clic) ; pushState pour un jour ouvert depuis le mois, que le retour arrière ramène au mois (D16).
         // Ce retour déclenche hashchange : le routeur redessine l'écran avec l'adresse du mois.

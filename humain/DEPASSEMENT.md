@@ -384,6 +384,32 @@ Un bouton « Cuisiner » sur la fiche recette ouvre les étapes une à une, en g
 
 ---
 
+## 16. Budget de la semaine ou du mois avec jauge (amélioration F3 / F4)
+
+### Description
+Dans le Planning, un budget de la semaine (vue Semaine) et un budget du mois (vue Mois), indépendants ; une jauge compare au budget le total de la liste de courses de la période affichée et signale le dépassement. Issue #68, décision D23. (La piste 15 revient à la PR #77, mode cuisine.)
+
+### Intérêt
+- Garder ses repas dans ses moyens avant d'aller au magasin, que l'on fasse ses courses à la semaine ou au mois
+- Apprentissage : réutiliser un calcul métier existant au lieu de le recopier, saisie d'un montant sans nombre à virgule, `<meter>` accessible
+
+### Contraintes
+- Un seul calcul de coût : celui de la liste de courses (D15)
+- Les deux budgets ne sont jamais déduits l'un de l'autre
+- Nouvelle table : la base doit être recréée une fois (`--reset`)
+- Pas de budget par jour, pas d'historique des dépenses
+
+### Fichiers concernés
+- `database/schema.sql`, `database/init.php`
+- `backend/src/Domain/Repositories/BudgetRepository.php`, `backend/src/Domain/Services/BudgetService.php`, `backend/src/Domain/Services/ShoppingListService.php`, `backend/src/Http/Validation/BudgetValidator.php`, `backend/src/Http/Controllers/BudgetController.php`, `backend/public/index.php`
+- `frontend/js/budgetPanel.js` (nouveau), `frontend/js/views/planningView.js`, `frontend/css/components.css`
+
+### Estimation
+- Temps : 4 à 5 h
+- Complexité : moyenne
+
+---
+
 ## Critères de priorisation
 
 Pour choisir une piste de dépassement :

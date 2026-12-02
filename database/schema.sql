@@ -105,3 +105,12 @@ CREATE TABLE shopping_check (
     PRIMARY KEY (period_type, period_start, ingredient_id),
     FOREIGN KEY (ingredient_id) REFERENCES ingredients(id) ON DELETE CASCADE
 );
+
+-- ---------------------------------------------------------------------------
+-- Budgets du planning (dépassement, D23) : semaine et mois, indépendants et facultatifs.
+-- Pas de ligne = pas de budget. Le coût comparé n'est pas stocké : c'est le total de la liste de courses.
+-- ---------------------------------------------------------------------------
+CREATE TABLE budgets (
+    period_type TEXT PRIMARY KEY CHECK(period_type IN ('semaine', 'mois')),
+    amount_cents INTEGER NOT NULL CHECK(amount_cents BETWEEN 1 AND 100000) -- 0,01 € à 1 000 €
+);

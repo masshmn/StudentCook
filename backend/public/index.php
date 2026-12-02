@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use StudentCook\Domain\Exceptions\AppException;
+use StudentCook\Http\Controllers\BudgetController;
 use StudentCook\Http\Controllers\ErrorController;
 use StudentCook\Http\Controllers\IngredientController;
 use StudentCook\Http\Controllers\PlanningController;
@@ -41,6 +42,9 @@ const API_ROUTES = [
     ['PUT', '/api/shopping/checks/{id}', ShoppingController::class, 'check'],
     ['DELETE', '/api/shopping/checks/{id}', ShoppingController::class, 'uncheck'],
     ['DELETE', '/api/shopping/checks', ShoppingController::class, 'reset'],
+    ['GET', '/api/budget', BudgetController::class, 'show'],
+    ['PUT', '/api/budget/{period}', BudgetController::class, 'update'],
+    ['DELETE', '/api/budget/{period}', BudgetController::class, 'destroy'],
 ];
 
 const JSON_BODY_METHODS = ['POST', 'PUT', 'PATCH'];

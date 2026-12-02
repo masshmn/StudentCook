@@ -190,6 +190,26 @@ CREATE TABLE shopping_check (
 
 ---
 
+### `budgets`
+
+Budget de la semaine et budget du mois (dépassement, D23), chacun facultatif. Vide après init.
+
+```sql
+CREATE TABLE budgets (
+    period_type TEXT PRIMARY KEY CHECK(period_type IN ('semaine', 'mois')),
+    amount_cents INTEGER NOT NULL CHECK(amount_cents BETWEEN 1 AND 100000) -- 0,01 € à 1 000 €
+);
+```
+
+**Règles** :
+- Une ligne par type de période au plus (clé primaire) ; pas de ligne = pas de budget, donc pas de jauge
+- Les deux budgets sont indépendants : aucun n'est calculé à partir de l'autre
+- L'API dit `week` / `month` ; `BudgetRepository` les traduit en `semaine` / `mois`, comme `shopping_check`
+- Le coût comparé n'est pas stocké : c'est le total de la liste de courses de la semaine ou du mois affiché (`ShoppingListService::totalBetween()`, D15)
+- Routes : `GET /api/budget?view=…&date=…`, `PUT /api/budget/{week|month}` (`INSERT … ON CONFLICT … DO UPDATE`), `DELETE /api/budget/{week|month}`
+
+---
+
 ## Requêtes importantes
 
 ### Coût d'une recette
