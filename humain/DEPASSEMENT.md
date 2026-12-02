@@ -336,6 +336,31 @@ Champ facultatif « Photo du plat » dans le formulaire de recette pour ajouter,
 
 ---
 
+## 15. Mode cuisine : étapes en plein écran avec minuteur (amélioration F1)
+
+### Description
+Un bouton « Cuisiner » sur la fiche recette ouvre les étapes une à une, en grand, avec les ingrédients à portée de main et un minuteur. Issue #69, décision D21.
+
+### Intérêt
+- Cuisiner sans faire défiler la fiche ni perdre sa place, les mains occupées
+- Apprentissage : minuteur fiable en arrière-plan (heure de fin), son généré par le navigateur, maintien de l'écran allumé
+
+### Contraintes
+- Aucun appel serveur : les étapes et les ingrédients sont déjà chargés par la fiche
+- Minuteur calculé à partir de l'heure de fin (`Date.now()`), jamais d'un compteur de `setInterval` ; arrêté en quittant
+- Son seulement après une action de l'utilisateur, avec un signal visible en repli ; `navigator.wakeLock` seulement s'il existe
+- Pas de commande vocale, de minuteurs multiples, de durée enregistrée en base ni de notification système
+
+### Fichiers concernés
+- `frontend/js/timer.js` et `frontend/js/cookMode.js` (nouveaux), `frontend/js/views/recipeDetailView.js`
+- `frontend/css/components.css`
+
+### Estimation
+- Temps : 3 à 4 h
+- Complexité : faible à moyenne
+
+---
+
 ## Critères de priorisation
 
 Pour choisir une piste de dépassement :

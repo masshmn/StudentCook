@@ -182,3 +182,20 @@
 **Raison** : Une règle, un endroit, un test ; le formulaire n'a rien à revalider puisque la valeur envoyée reste l'identifiant.
 **Coût assumé** : 1 paramètre d'API ; 1 requête par recherche dans une ligne du formulaire ; SPEC (v2.8) et cas de test (CN12, v2.10) mis à jour.
 **Écarté** : Tri par nom ou par prix (prévu par l'issue, retiré pour rester simple : les rayons gardent l'ordre de la SPEC, les noms l'ordre alphabétique) ; filtrer côté navigateur (deuxième règle des accents) ; `<input list>` + `<datalist>` (le navigateur filtre lui-même, sans ignorer les accents, et il faudrait retraduire un texte en identifiant) ; pagination (44 ingrédients).
+
+## D21 — Mode cuisine : étapes en plein écran avec minuteur (02/12/2026) — dépassement
+
+**Contexte** : Issue #69 (piste 15 de `humain/DEPASSEMENT.md`). En cuisinant, la fiche recette oblige à faire défiler la page avec les mains occupées, et rien ne permet de minuter une cuisson. Numérotation : D19 et D20 reviennent aux PR #75 (copier / imprimer, #70) et #76 (photo d'un plat, #45), ouvertes avant celle-ci.
+**Choix** :
+- **Fenêtre plein écran plutôt qu'une route** : « Cuisiner » ouvre un `<dialog>` modal par-dessus la fiche, avec le cycle de vie commun `openModal()` (Échap ferme, le focus revient au bouton, un changement d'écran ferme la fenêtre). La recette déjà chargée par la fiche est réutilisée : aucun appel serveur, et la fiche est retrouvée telle quelle, à la même position.
+- **Étapes** : une à la fois, en grand (`textContent`), « Étape 2 sur 4 » ; « Précédent » désactivé à la première ; « Suivant » devient « Terminer » à la dernière (ferme la fenêtre). Clavier : ← et → changent d'étape, sauf quand le focus est dans un champ du minuteur.
+- **Ingrédients** : panneau repliable (`<details>`) avec les quantités pour le nombre de portions de la recette, écrites comme sur la fiche.
+- **Minuteur** (un seul) : durée en minutes et secondes (1 s à 99 min 59 s, sinon message sous les champs), « Démarrer » / « Pause » / « Reprendre », « Remettre à zéro ». Le temps restant est recalculé à chaque affichage à partir de l'**heure de fin** (`Date.now()`) : pas de dérive quand l'onglet passe en arrière-plan. Module `frontend/js/timer.js` sans DOM.
+- **Fin du minuteur** : « Temps écoulé ! » annoncé (`role="alert"`) et affichage mis en évidence (sans animation si `prefers-reduced-motion`) ; bip court produit par le navigateur (Web Audio, aucun fichier son), préparé au clic sur « Démarrer » car les navigateurs bloquent le son sans action de l'utilisateur. Son refusé : le signal visible suffit.
+- **Écran allumé** : `navigator.wakeLock.request('screen')` à l'ouverture quand l'API existe ; refus ou absence ignorés.
+- **En quittant** (bouton « Quitter », Échap, « Terminer », changement d'écran) : minuteur arrêté, son et maintien de l'écran libérés ; rien ne peut sonner sur un autre écran.
+- **Recette sans étape** (impossible par l'API, F1) : bouton désactivé avec une explication.
+**Raison** : Tout est côté navigateur, sans dépendance ; la fenêtre réutilise un cycle de vie déjà testé (fenêtre de choix, confirmation) et garde la fiche intacte.
+**Coût assumé** : 2 modules front et un composant CSS ; SPEC (v2.11) et cas de test (CN15, v2.13) mis à jour.
+**Écarté** : Route `#/recipes/:id/cook` (rechargerait la recette, et la fiche serait reconstruite au retour) ; API Fullscreen (la fenêtre couvre déjà l'écran de l'application ; le plein écran du navigateur reste disponible) ; compteur de `setInterval` (dérive en arrière-plan) ; fichier son (une ressource de plus pour un bip) ; minuteurs multiples, commande vocale, durée par étape en base, notifications système (hors périmètre de l'issue).
+

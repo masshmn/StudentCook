@@ -1,6 +1,6 @@
 # Cas de test — Student Cook
 
-> 19 cas à vérifier manuellement avant la soutenance : 12 normaux, 6 limites, 1 piège.
+> 22 cas à vérifier manuellement avant la soutenance : 15 normaux, 6 limites, 1 piège.
 > **Ces cas sont figés avant de coder. Toute modification doit être justifiée et versionnée.**
 >
 > **v2.1 (15/11/2026)** — alignement sur SPEC v2.1 :
@@ -38,10 +38,13 @@
 >
 > **v2.10 (02/12/2026)** — justifié par la décision D18 (recherche d'ingrédients par nom, dépassement #42) :
 > - Ajout de CN12 (recherche sans accent à l'écran Ingrédients et dans le formulaire de recette, aucun résultat, 422 au `curl`).
+>
+> **v2.13 (02/12/2026)** — justifié par la décision D21 (mode cuisine, dépassement #69) ; v2.11 et v2.12 reviennent aux PR #75 (CN13) et #76 (CN14), d'où les compteurs à 22 cas et 15 normaux :
+> - Ajout de CN15 (étapes une à une, clavier, ingrédients, minuteur de 5 s, Échap, minuteur arrêté en changeant d'écran).
 
 ---
 
-## Cas normaux (12)
+## Cas normaux (15)
 
 ### CN1 — Créer une recette complète et la voir dans le catalogue
 
@@ -288,6 +291,32 @@
 - Étape 6 : les 2 ingrédients de l'étape 1 ; code 422 et `{"errors": {"q": "Recherche trop longue : 100 caractères au plus."}}` ; code 422 sur `ingredients` (CL1 inchangé)
 
 **Justification** : même règle des accents que la recherche de recettes (D17), appliquée par le serveur ; dans le formulaire, filtrer ne doit jamais faire perdre ni modifier l'ingrédient choisi.
+
+---
+
+### CN15 — Cuisiner une recette étape par étape avec un minuteur (dépassement, D21)
+
+**Pré-requis** : Base réinitialisée (seed : « Gratin dauphinois », 4 étapes, pour 3 personnes).
+
+**Actions** :
+1. Ouvrir la fiche « Gratin dauphinois », faire défiler jusqu'aux étapes, cliquer sur « Cuisiner »
+2. Cliquer sur « Suivant » jusqu'à la dernière étape, puis appuyer sur ← et → ; revenir à l'étape 2
+3. Ouvrir le panneau « Ingrédients »
+4. Saisir 0 min 0 s et cliquer sur « Démarrer » ; puis 0 min 5 s, « Démarrer », « Pause » au bout de 2 s, attendre 3 s, « Reprendre » ; laisser finir
+5. Relancer 0 min 30 s, passer à un autre onglet du navigateur 10 s, revenir
+6. Appuyer sur Échap
+7. Rouvrir « Cuisiner », lancer 0 min 5 s, puis cliquer sur « Planning » dans le menu avant la fin et attendre 10 s
+
+**Résultat attendu** :
+- Étape 1 : la fenêtre couvre l'écran ; « Étape 1 sur 4 » ; « Précédent » désactivé ; aucune requête réseau à l'ouverture (onglet Réseau des outils de développement)
+- Étape 2 : « Étape 4 sur 4 » et « Terminer » à la place de « Suivant » ; ← et → changent d'étape
+- Étape 3 : les ingrédients et quantités de la fiche (pour 3 personnes)
+- Étape 4 : 0 s refusé avec un message sous les champs ; la pause fige l'affichage, « Reprendre » repart de la valeur figée ; à 00:00, « Temps écoulé ! » est affiché et mis en évidence, avec un bip si le son est permis
+- Étape 5 : au retour, le temps restant a avancé d'environ 10 s (pas de retard)
+- Étape 6 : la fiche est réaffichée à la même position ; le focus est sur « Cuisiner »
+- Étape 7 : l'écran Planning s'affiche ; ni message ni bip 10 s plus tard
+
+**Justification** : le mode cuisine ne doit rien recharger, le minuteur doit rester juste en arrière-plan et s'arrêter avec la fenêtre (vigilance de l'issue #69).
 
 ---
 

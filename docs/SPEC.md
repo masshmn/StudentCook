@@ -1,6 +1,7 @@
 # Spécification fonctionnelle — Student Cook
 
-> Version 2.8 — 2 décembre 2026
+> Version 2.11 — 2 décembre 2026
+> Changements v2.11 (D21, dépassement #69) : fiche recette (F1), mode cuisine (étapes une à une en grand, ingrédients, minuteur). Les versions 2.9 et 2.10 reviennent aux PR #75 et #76.
 > Changements v2.8 (D18, dépassement #42) : recherche d'ingrédients par nom (F0, écran Ingrédients et liste déroulante du formulaire de recette).
 > Changements v2.7.1 : section « Version minimale livrable » écrite noir sur blanc (§2.0) ; jusque-là, elle n'existait que dans l'ordre du backlog (issues #4 → #17).
 > Changements v2.7 (D17, dépassement #41) : recherche de recettes par nom (F2, catalogue et fenêtre de choix), compteur « déjà n× cette semaine » dans la fenêtre de choix (F3).
@@ -34,7 +35,7 @@ Trois niveaux. On ne commence un niveau que lorsque le précédent fonctionne **
 |---|---|---|
 | **1. Noyau livrable** (ce qu'on s'engage à rendre) | Socle (Docker, base, routeur, `api.js`) · F0 référentiel en lecture · F1 CRUD des recettes · F3 planning en vue **Semaine** · F4 liste de courses de la **semaine**, agrégée par rayon, avec coût | C'est la chaîne complète du besoin : une recette → un repas planifié → une liste de courses chiffrée. Sans l'un des maillons, l'application ne rend pas service. |
 | **2. MVP complet** (la présente SPEC) | F2 filtres (régime, budget, temps) · F3 vues Jour et Mois · F4 cases cochées par période, jour et mois, « Reste à payer » · F5 Accueil | Confort d'usage. Chaque élément est indépendant et peut être coupé sans casser le niveau 1. |
-| **3. Dépassement** (hors MVP, décidé après le niveau 2) | Images des plats et des ingrédients (D12, #44) · recherche de recettes par nom (#41) · recherche d'ingrédients par nom (D18, #42) | Seulement une fois le niveau 2 terminé et testé (consigne : « on dépasse ce qui est fait »). |
+| **3. Dépassement** (hors MVP, décidé après le niveau 2) | Images des plats et des ingrédients (D12, #44) · recherche de recettes par nom (#41) · recherche d'ingrédients par nom (D18, #42) · mode cuisine (D21, #69) | Seulement une fois le niveau 2 terminé et testé (consigne : « on dépasse ce qui est fait »). |
 
 Ce qui est **exclu** quoi qu'il arrive : section 3 « Hors périmètre ».
 
@@ -96,6 +97,7 @@ Les ingrédients forment un **référentiel fixe** fourni par `database/seed.sql
 - Modifier une recette (remplacement complet des ingrédients et étapes)
 - Supprimer une recette, après confirmation, depuis sa fiche (refusée si elle est planifiée aujourd'hui ou plus tard ; ses repas passés sont supprimés avec elle — D11)
 - Voir le détail d'une recette
+- « Cuisiner » : suivre les étapes une à une en grand, avec les ingrédients et un minuteur — D21 (dépassement)
 
 **Critères d'acceptation** :
 - [ ] La liste affiche toutes les recettes avec leurs infos principales
@@ -107,6 +109,12 @@ Les ingrédients forment un **référentiel fixe** fourni par `database/seed.sql
 - [ ] La suppression d'une recette planifiée dans un repas à venir affiche un message d'erreur (409) ; une recette planifiée seulement dans le passé se supprime
 - [ ] Les drapeaux régime sont clairement visibles (icônes ou badges)
 - [ ] Une recette du seed affiche l'image de son plat (catalogue, fiche, planning, fenêtre de choix) ; une recette créée garde l'initiale, et la modifier ne change pas l'image (D12)
+- [ ] « Cuisiner » ouvre le mode cuisine sans appel serveur : une étape à la fois, « Étape 2 sur 4 », « Précédent » désactivé à la première, « Suivant » remplacé par « Terminer » à la dernière ; ← et → changent d'étape (D21)
+- [ ] Le panneau « Ingrédients » du mode cuisine donne les quantités pour le nombre de portions de la recette (D21)
+- [ ] Le minuteur accepte une durée en minutes et secondes, démarre, se met en pause, se remet à zéro ; à la fin, un signal visible (et sonore si le navigateur le permet) ; il ne dérive pas quand l'onglet est en arrière-plan (D21)
+- [ ] « Quitter » ou Échap ramène à la fiche, à la même position, et arrête le minuteur ; une recette sans étape a un bouton « Cuisiner » désactivé avec une explication (D21)
+
+**Hors périmètre** (mode cuisine, D21) : commande vocale, minuteurs multiples en parallèle, durée enregistrée par étape en base, notifications système.
 
 ---
 
