@@ -169,3 +169,16 @@
 **Raison** : Une règle, un endroit, un test ; le planning garde ses données (le catalogue ne connaît pas le planning), et le front n'a aucune date ni aucun calcul à faire.
 **Coût assumé** : 1 paramètre et 1 route d'API de plus, 1 requête de plus à l'ouverture de la fenêtre de choix ; SPEC (v2.7) et cas de test (CN11, v2.9) mis à jour.
 **Écarté** : Ajouter le compteur à `GET /api/recipes` (mélange catalogue et planning, et le catalogue serait recalculé pour une semaine) ; filtrer côté navigateur (deuxième implémentation de la règle, accents à gérer deux fois) ; `LIKE` en SQL (pas d'accents) ; recherche approchée et suggestions automatiques (hors périmètre de l'issue).
+
+## D18 — Recherche d'ingrédients par nom, sans tri (02/12/2026) — dépassement
+
+**Contexte** : Issue #42 (piste 4 de `humain/DEPASSEMENT.md`). Retrouver un ingrédient dans le référentiel (F0) et dans la liste déroulante du formulaire de recette (F1) demande de parcourir 44 lignes réparties en 6 rayons.
+**Choix** :
+- **Même règle que D17** : un ingrédient est gardé si son **nom contient** le texte saisi, sans tenir compte de la casse ni des accents (« oeuf » trouve « Œufs » et « Bœuf haché »). Paramètre `q` de `GET /api/ingredients`, comparé côté serveur avec `NameSorter` ; texte vide ou fait d'espaces = pas de filtre ; plus de 100 caractères → 422, même message que pour les recettes. La lecture de `q` est partagée par les deux routes (un seul validateur).
+- **Recherche côté serveur**, alors que la liste complète est déjà chargée : une seule implémentation de la règle des accents, validée et testable au `curl` (même raison que D17).
+- **Écran Ingrédients** : un champ de recherche au-dessus des cartes de rayon ; un rayon sans résultat disparaît, les comptes suivent ; aucun résultat → « Aucun ingrédient ne correspond. » et un bouton pour vider la recherche.
+- **Formulaire de recette** : chaque ligne garde son `<select>` (l'identifiant envoyé ne change pas : CL1 et le refus des doublons restent intacts) ; un champ de recherche au-dessus en filtre les options. L'ingrédient déjà choisi reste toujours dans la liste, même s'il ne correspond pas, pour ne pas perdre un choix sans prévenir.
+- **Champ** : celui de D17 (`searchField()`), même délai de 300 ms, Entrée lance la recherche sans envoyer le formulaire.
+**Raison** : Une règle, un endroit, un test ; le formulaire n'a rien à revalider puisque la valeur envoyée reste l'identifiant.
+**Coût assumé** : 1 paramètre d'API ; 1 requête par recherche dans une ligne du formulaire ; SPEC (v2.8) et cas de test (CN12, v2.10) mis à jour.
+**Écarté** : Tri par nom ou par prix (prévu par l'issue, retiré pour rester simple : les rayons gardent l'ordre de la SPEC, les noms l'ordre alphabétique) ; filtrer côté navigateur (deuxième règle des accents) ; `<input list>` + `<datalist>` (le navigateur filtre lui-même, sans ignorer les accents, et il faudrait retraduire un texte en identifiant) ; pagination (44 ingrédients).

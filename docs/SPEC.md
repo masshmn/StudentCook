@@ -1,6 +1,7 @@
 # Spécification fonctionnelle — Student Cook
 
-> Version 2.7.1 — 2 décembre 2026
+> Version 2.8 — 2 décembre 2026
+> Changements v2.8 (D18, dépassement #42) : recherche d'ingrédients par nom (F0, écran Ingrédients et liste déroulante du formulaire de recette).
 > Changements v2.7.1 : section « Version minimale livrable » écrite noir sur blanc (§2.0) ; jusque-là, elle n'existait que dans l'ordre du backlog (issues #4 → #17).
 > Changements v2.7 (D17, dépassement #41) : recherche de recettes par nom (F2, catalogue et fenêtre de choix), compteur « déjà n× cette semaine » dans la fenêtre de choix (F3).
 > Changements v2.6 (D12, dépassement #44) : image de chaque ingrédient (F0, fiche recette, liste de courses) et de chaque plat du seed (catalogue, fiche, planning, fenêtre de choix) ; une recette créée garde l'assiette avec l'initiale.
@@ -33,7 +34,7 @@ Trois niveaux. On ne commence un niveau que lorsque le précédent fonctionne **
 |---|---|---|
 | **1. Noyau livrable** (ce qu'on s'engage à rendre) | Socle (Docker, base, routeur, `api.js`) · F0 référentiel en lecture · F1 CRUD des recettes · F3 planning en vue **Semaine** · F4 liste de courses de la **semaine**, agrégée par rayon, avec coût | C'est la chaîne complète du besoin : une recette → un repas planifié → une liste de courses chiffrée. Sans l'un des maillons, l'application ne rend pas service. |
 | **2. MVP complet** (la présente SPEC) | F2 filtres (régime, budget, temps) · F3 vues Jour et Mois · F4 cases cochées par période, jour et mois, « Reste à payer » · F5 Accueil | Confort d'usage. Chaque élément est indépendant et peut être coupé sans casser le niveau 1. |
-| **3. Dépassement** (hors MVP, décidé après le niveau 2) | Images des plats et des ingrédients (D12, #44) · recherche par nom (#41) | Seulement une fois le niveau 2 terminé et testé (consigne : « on dépasse ce qui est fait »). |
+| **3. Dépassement** (hors MVP, décidé après le niveau 2) | Images des plats et des ingrédients (D12, #44) · recherche de recettes par nom (#41) · recherche d'ingrédients par nom (D18, #42) | Seulement une fois le niveau 2 terminé et testé (consigne : « on dépasse ce qui est fait »). |
 
 Ce qui est **exclu** quoi qu'il arrive : section 3 « Hors périmètre ».
 
@@ -55,14 +56,18 @@ Les ingrédients forment un **référentiel fixe** fourni par `database/seed.sql
 **Actions** :
 - Consulter la liste
 - Sélectionner un ingrédient dans le formulaire de recette (liste déroulante, voir F1)
+- Rechercher un ingrédient par nom, à l'écran et dans chaque ligne du formulaire de recette (dépassement, D18)
 
 **Critères d'acceptation** :
 - [ ] La liste affiche tous les ingrédients triés par rayon puis par nom
 - [ ] Les prix sont affichés en euros avec 2 décimales
 - [ ] Aucune action de création, modification ou suppression n'est proposée (ni à l'écran, ni dans l'API)
 - [ ] Chaque ingrédient affiche son image (40 px minimum) à côté de son nom ; une image qui ne charge pas disparaît, le nom reste (D12)
+- [ ] Recherche (D18) : seuls les ingrédients dont le nom contient le texte saisi restent, sans tenir compte de la casse ni des accents (« oeuf » trouve « Œufs ») ; un rayon sans résultat est masqué et les nombres d'ingrédients se mettent à jour ; aucun résultat → « Aucun ingrédient ne correspond. » et un bouton pour vider la recherche
+- [ ] Recherche dans le formulaire : elle filtre la liste déroulante de la ligne ; l'ingrédient déjà choisi reste proposé ; un identifiant inconnu ou un doublon restent refusés (422)
+- [ ] API : `GET /api/ingredients?q=…`, même règle que `GET /api/recipes?q=…` (D17) ; texte vide = tous les ingrédients ; plus de 100 caractères → 422 `{"errors": {"q": "Recherche trop longue : 100 caractères au plus."}}`
 
-**Hors périmètre** : Création, modification ou suppression d'ingrédient (depuis n'importe quel écran) ; image dans la liste déroulante du formulaire de recette.
+**Hors périmètre** : Création, modification ou suppression d'ingrédient (depuis n'importe quel écran) ; image dans la liste déroulante du formulaire de recette ; tri par nom ou par prix et pagination (D18).
 
 ---
 
