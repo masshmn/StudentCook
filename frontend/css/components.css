@@ -2092,6 +2092,196 @@ textarea:focus-visible {
     gap: var(--space-3);
 }
 
+/* ---------- Mode cuisine (D22, js/cookMode.js) ---------- */
+/* Fenêtre qui couvre tout l'écran : on annule les marges et tailles maximales du <dialog> natif. */
+.cook-mode {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: var(--space-6);
+    border: none;
+    background: var(--paper);
+    color: var(--ink);
+}
+
+.cook-mode[open] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+}
+
+.cook-mode__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3);
+}
+
+.cook-mode__header h2 {
+    margin: 0;
+    font-size: var(--text-xl);
+}
+
+.cook-mode__eyebrow {
+    margin: 0;
+    color: var(--ink-soft);
+    font-weight: 600;
+}
+
+/* Étape à gauche, outils à droite ; les outils passent dessous quand la place manque. Seul ce bloc défile. */
+.cook-mode__layout {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-5);
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.cook-mode__step {
+    display: flex;
+    flex: 999 1 28rem;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.cook-mode__progress {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: var(--text-l);
+    font-weight: 800;
+}
+
+/* Lisible à bout de bras. */
+.cook-mode__text {
+    margin: 0;
+    font-size: var(--text-xxl);
+    line-height: 1.35;
+}
+
+.cook-mode__tools {
+    display: flex;
+    flex: 1 1 18rem;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.cook-mode__tools > .box {
+    margin: 0;
+}
+
+.cook-mode__ingredients summary {
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.cook-mode__ingredients ul {
+    margin: var(--space-3) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cook-mode__ingredients li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-1) 0;
+    border-bottom: var(--border-soft);
+}
+
+.cook-mode__quantity {
+    font-family: var(--font-numbers);
+    font-size: var(--text-s);
+    white-space: nowrap;
+}
+
+/* Grandes cibles : on appuie du bout du doigt (ou du coude). */
+.cook-mode__nav {
+    display: flex;
+    gap: var(--space-3);
+}
+
+.cook-mode__nav .button {
+    flex: 1;
+    min-height: 3.5rem;
+    font-size: var(--text-l);
+}
+
+.cook-timer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.cook-timer h3 {
+    margin: 0;
+}
+
+.cook-timer__fields {
+    display: flex;
+    gap: var(--space-3);
+}
+
+.cook-timer__fields input {
+    width: 6rem;
+}
+
+.cook-timer__display {
+    font-family: var(--font-numbers);
+    font-size: var(--text-xxl);
+    font-weight: 700;
+}
+
+.cook-timer__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+/* Toujours affichée, même vide : masquée, la région role="alert" sortirait de l'arbre d'accessibilité
+   et l'annonce de « Temps écoulé ! » dépendrait du lecteur d'écran. Vide, elle ne coûte qu'un écart. */
+.cook-timer__message {
+    margin: 0;
+    color: var(--tomato-dark);
+    font-weight: 700;
+}
+
+/* Fin du minuteur : cadre et chiffres tomate foncé (couleur jamais seule : « Temps écoulé ! » est écrit). */
+.cook-timer--done {
+    border-color: var(--tomato-dark);
+    box-shadow: 3px 3px 0 var(--tomato-dark); /* comme .button--danger, en tomate foncé */
+}
+
+.cook-timer--done .cook-timer__display {
+    color: var(--tomato-dark);
+    animation: cook-timer-blink 1s step-end 4;
+}
+
+@keyframes cook-timer-blink {
+    50% {
+        opacity: 0;
+    }
+}
+
+@media (max-width: 760px) {
+    .cook-mode {
+        padding: var(--space-4);
+    }
+
+    .cook-mode__text {
+        font-size: var(--text-xl);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cook-timer--done .cook-timer__display {
+        animation: none;
+    }
+}
+
 /* ---------- Bouton icône sans cadre (× de la fenêtre de choix et des créneaux) ---------- */
 .icon-button {
     flex: none;

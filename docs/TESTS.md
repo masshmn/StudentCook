@@ -1,6 +1,6 @@
 # Cas de test — Student Cook
 
-> 25 cas à vérifier manuellement avant la soutenance : 17 normaux, 7 limites, 1 piège.
+> 26 cas à vérifier manuellement avant la soutenance : 18 normaux, 7 limites, 1 piège.
 > **Ces cas sont figés avant de coder. Toute modification doit être justifiée et versionnée.**
 >
 > **v2.1 (15/11/2026)** — alignement sur SPEC v2.1 :
@@ -48,16 +48,18 @@
 > **v2.13 (02/12/2026)** — justifié par la décision D21 (photo d'une recette envoyée, dépassement #45) :
 > - Ajout de CN15 (ajouter, voir, remplacer et retirer une photo) et de CL7 (fichiers refusés, recette inexistante, suppression de la recette, `--reset`). Limites : 8 Mo, 16 Mpx, sortie en 384 px (revues le même jour, voir D21).
 >
+> **v2.14 (02/12/2026)** — justifié par la décision D22 (mode cuisine, dépassement #69) :
+> - Ajout de CN16 (étapes une à une, clavier, ingrédients, minuteur de 5 s, Échap, minuteur arrêté en changeant d'écran).
+>
 > **v2.15 (02/12/2026)** — justifié par la décision D23 (budget de la semaine ou du mois, dépassement #68) :
 > - Ajout de CN17 (budget de la semaine, alerte de dépassement, égalité avec la liste de courses, saisies refusées) et CN18 (budget du mois indépendant des semaines).
-> - La version v2.14 et le cas CN16 reviennent à la PR #77 (mode cuisine).
 >
 > **v2.16 (02/12/2026)** — justifié par les ajustements UX de D23 (essai à l'écran) :
 > - CN17 et CN18 : sans budget, le coût de la semaine s'affiche (« Pas de budget ») au lieu de rien ; bouton « Enregistrer » renommé « OK » ; pourcentage attendu dans les chiffres de la jauge.
 
 ---
 
-## Cas normaux (17)
+## Cas normaux (18)
 
 ### CN1 — Créer une recette complète et la voir dans le catalogue
 
@@ -380,6 +382,32 @@
 
 ---
 
+### CN16 — Cuisiner une recette étape par étape avec un minuteur (dépassement, D22)
+
+**Pré-requis** : Base réinitialisée (seed : « Gratin dauphinois », 4 étapes, pour 3 personnes).
+
+**Actions** :
+1. Ouvrir la fiche « Gratin dauphinois », faire défiler jusqu'aux étapes, cliquer sur « Cuisiner »
+2. Cliquer sur « Suivant » jusqu'à la dernière étape, puis appuyer sur ← et → ; revenir à l'étape 2
+3. Ouvrir le panneau « Ingrédients »
+4. Saisir 0 min 0 s et cliquer sur « Démarrer » ; puis 0 min 5 s, « Démarrer », « Pause » au bout de 2 s, attendre 3 s, « Reprendre » ; laisser finir
+5. Relancer 0 min 30 s, passer à un autre onglet du navigateur 10 s, revenir
+6. Appuyer sur Échap
+7. Rouvrir « Cuisiner », lancer 0 min 5 s, puis cliquer sur « Planning » dans le menu avant la fin et attendre 10 s
+
+**Résultat attendu** :
+- Étape 1 : la fenêtre couvre l'écran ; « Étape 1 sur 4 » ; « Précédent » désactivé ; aucune requête réseau à l'ouverture (onglet Réseau des outils de développement)
+- Étape 2 : « Étape 4 sur 4 » et « Terminer » à la place de « Suivant » ; ← et → changent d'étape
+- Étape 3 : les ingrédients et quantités de la fiche (pour 3 personnes)
+- Étape 4 : 0 s refusé avec un message sous les champs ; la pause fige l'affichage, « Reprendre » repart de la valeur figée ; à 00:00, « Temps écoulé ! » est affiché et mis en évidence, avec un bip si le son est permis
+- Étape 5 : au retour, le temps restant a avancé d'environ 10 s (pas de retard)
+- Étape 6 : la fiche est réaffichée à la même position ; le focus est sur « Cuisiner »
+- Étape 7 : l'écran Planning s'affiche ; ni message ni bip 10 s plus tard
+
+**Justification** : le mode cuisine ne doit rien recharger, le minuteur doit rester juste en arrière-plan et s'arrêter avec la fenêtre (vigilance de l'issue #69).
+
+---
+
 ### CN17 — Budget de la semaine et alerte de dépassement (dépassement, D23)
 
 **Pré-requis** : Base réinitialisée, planning vide.
@@ -613,7 +641,7 @@ Les cas ont été écrits **avant** le code de chaque fonctionnalité, puis fig�
 ## Checklist de vérification finale
 
 Avant la soutenance, vérifier que :
-- [ ] Les 25 cas passent sur une base réinitialisée (`php database/init.php --reset`)
+- [ ] Les 26 cas passent sur une base réinitialisée (`php database/init.php --reset`)
 - [ ] Tous les messages d'erreur sont en français
 - [ ] Les montants sont affichés en euros avec 2 décimales
 - [ ] Les codes HTTP sont corrects (422, 404, 409)

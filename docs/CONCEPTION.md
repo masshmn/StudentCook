@@ -32,7 +32,7 @@ Sommaire des livrables demandés par la consigne (§6). Chaque ligne renvoie au 
 Trois états successifs servent à la comparaison :
 1. **Notes de départ** (30/09, capture ci-dessus) ;
 2. **Spécification v2** (06/10, Notion, rédigée avec l'IA : ses règles portent la mention « [proposition] ») ;
-3. **Spécification actuelle** (`docs/SPEC.md` v2.13, décisions D1 à D23).
+3. **Spécification actuelle** (`docs/SPEC.md` v2.13.1, décisions D1 à D23).
 
 ## Comparaison spec de départ ↔ spécification assistée (séance 3, phase 2)
 

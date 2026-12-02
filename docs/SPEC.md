@@ -2,7 +2,8 @@
 
 > Version 2.13.1 — 2 décembre 2026
 > Changements v2.13.1 (D23, ajustements UX) : panneau du budget resserré (champ et boutons sur une ligne, jauge plus épaisse avec pourcentage) ; sans budget, le coût de la période s'affiche seul (« Pas de budget »), sans jauge.
-> Changements v2.13 (D23, dépassement #68) : planning (F3), budget de la semaine et budget du mois, chacun avec sa jauge et une alerte de dépassement. La version 2.12 revient à la PR #77 (mode cuisine).
+> Changements v2.13 (D23, dépassement #68) : planning (F3), budget de la semaine et budget du mois, chacun avec sa jauge et une alerte de dépassement.
+> Changements v2.12 (D22, dépassement #69) : fiche recette (F1), mode cuisine (étapes une à une en grand, ingrédients, minuteur).
 > Changements v2.11 (D21, dépassement #45) : photo du plat facultative dans le formulaire de recette (F1) : ajouter, remplacer ou retirer, aussi pour un plat du seed ; affichée partout où l'assiette l'est.
 > Changements v2.10 (D20, dépassement #67) : recettes favorites (cœur sur le catalogue et la fiche, filtre « Mes favoris » gardé dans l'adresse).
 > Changements v2.9 (D19, dépassement #70) : liste de courses (F4), boutons « Copier la liste » (texte brut par rayon) et « Imprimer » (feuille d'impression dédiée).
@@ -39,7 +40,7 @@ Trois niveaux. On ne commence un niveau que lorsque le précédent fonctionne **
 |---|---|---|
 | **1. Noyau livrable** (ce qu'on s'engage à rendre) | Socle (Docker, base, routeur, `api.js`) · F0 référentiel en lecture · F1 CRUD des recettes · F3 planning en vue **Semaine** · F4 liste de courses de la **semaine**, agrégée par rayon, avec coût | C'est la chaîne complète du besoin : une recette → un repas planifié → une liste de courses chiffrée. Sans l'un des maillons, l'application ne rend pas service. |
 | **2. MVP complet** (la présente SPEC) | F2 filtres (régime, budget, temps) · F3 vues Jour et Mois · F4 cases cochées par période, jour et mois, « Reste à payer » · F5 Accueil | Confort d'usage. Chaque élément est indépendant et peut être coupé sans casser le niveau 1. |
-| **3. Dépassement** (hors MVP, décidé après le niveau 2) | Images des plats et des ingrédients (D12, #44) · recherche de recettes par nom (#41) · recherche d'ingrédients par nom (D18, #42) · copier / imprimer la liste de courses (D19, #70) · recettes favorites (D20, #67) · photo du plat envoyée (D21, #45) · budget de la semaine ou du mois (D23, #68) | Seulement une fois le niveau 2 terminé et testé (consigne : « on dépasse ce qui est fait »). |
+| **3. Dépassement** (hors MVP, décidé après le niveau 2) | Images des plats et des ingrédients (D12, #44) · recherche de recettes par nom (#41) · recherche d'ingrédients par nom (D18, #42) · copier / imprimer la liste de courses (D19, #70) · recettes favorites (D20, #67) · photo du plat envoyée (D21, #45) · mode cuisine (D22, #69) · budget de la semaine ou du mois (D23, #68) | Seulement une fois le niveau 2 terminé et testé (consigne : « on dépasse ce qui est fait »). |
 
 Ce qui est **exclu** quoi qu'il arrive : section 3 « Hors périmètre ».
 
@@ -102,6 +103,7 @@ Les ingrédients forment un **référentiel fixe** fourni par `database/seed.sql
 - Ajouter, remplacer ou retirer la **photo du plat**, facultative, depuis le formulaire de création ou de modification (D21)
 - Supprimer une recette, après confirmation, depuis sa fiche (refusée si elle est planifiée aujourd'hui ou plus tard ; ses repas passés sont supprimés avec elle — D11)
 - Voir le détail d'une recette
+- « Cuisiner » : suivre les étapes une à une en grand, avec les ingrédients et un minuteur — D22 (dépassement)
 
 **Critères d'acceptation** :
 - [ ] La liste affiche toutes les recettes avec leurs infos principales
@@ -118,6 +120,12 @@ Les ingrédients forment un **référentiel fixe** fourni par `database/seed.sql
 - [ ] Fichier vide, trop lourd, d'un autre type (vérifié sur le contenu, pas sur l'extension), illisible ou de plus de 16 mégapixels : 422 sur le champ `photo`, message en français, rien n'est enregistré (D21)
 - [ ] La photo est ré-encodée par le serveur (WebP, 384 px au plus, comme les plats du seed), à l'endroit même si le téléphone l'a enregistrée couchée : les métadonnées (dont la position GPS) ne sont pas gardées (D21)
 - [ ] Supprimer une recette supprime sa photo ; remplacer ou retirer une photo supprime l'ancien fichier ; `php database/init.php --reset` vide le dossier des photos (D21)
+- [ ] « Cuisiner » ouvre le mode cuisine sans appel serveur : une étape à la fois, « Étape 2 sur 4 », « Précédent » désactivé à la première, « Suivant » remplacé par « Terminer » à la dernière ; ← et → changent d'étape (D22)
+- [ ] Le panneau « Ingrédients » du mode cuisine donne les quantités pour le nombre de portions de la recette (D22)
+- [ ] Le minuteur accepte une durée en minutes et secondes, démarre, se met en pause, se remet à zéro ; à la fin, un signal visible (et sonore si le navigateur le permet) ; il ne dérive pas quand l'onglet est en arrière-plan (D22)
+- [ ] « Quitter » ou Échap ramène à la fiche, à la même position, et arrête le minuteur ; une recette sans étape a un bouton « Cuisiner » désactivé avec une explication (D22)
+
+**Hors périmètre** (mode cuisine, D22) : commande vocale, minuteurs multiples en parallèle, durée enregistrée par étape en base, notifications système.
 
 ---
 
