@@ -6,9 +6,11 @@ Un seul utilisateur, sans compte, sans connexion internet requise.
 
 ## Lancer l'application
 
-Prérequis : Docker.
+Prérequis : Git et Docker avec Compose v2 (Docker Desktop suffit). Vérifier : `docker compose version`.
 
 ```bash
+git clone https://github.com/masshmn/StudentCook.git
+cd StudentCook
 docker compose up --build
 ```
 
@@ -94,7 +96,11 @@ Le Controller reçoit les `{id}` en `int` (les autres paramètres en texte), pui
 
 ## Documentation
 
-- `docs/SPEC.md` : fonctionnalités et critères d'acceptation
-- `docs/DATA_MODEL.md` : schéma SQL
-- `docs/TESTS.md` : cas de test manuels
-- `AGENTS.md` : règles pour les agents IA
+Sommaire des livrables : **`docs/CONCEPTION.md`**.
+
+- `docs/SPEC.md` : fonctionnalités, version minimale livrable, hors périmètre, critères d'acceptation
+- `docs/DATA_MODEL.md` : schéma SQL, contraintes
+- `docs/TESTS.md` : cas de test manuels et leurs résultats
+- `docs/DECISIONS.md` : décisions datées (D1 à D16)
+- `AGENTS.md` : contexte projet pour les agents IA
+- `humain/JOURNAL_PROMPTS.md` : journal de prompts · `humain/REVUE_CRITIQUE.md` : revue critique

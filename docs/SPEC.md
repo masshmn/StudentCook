@@ -8,7 +8,8 @@
 > Changements v2.3 (D14) : liste de courses (F4), nombre de repas de la période sous le titre, sélecteur « Aujourd'hui | Semaine | Mois ».
 > Changements v2.2 (D10, écarts avec la maquette V1) : écran Accueil (F5, page de démarrage), fenêtre de choix de recette à la place du menu déroulant (F3), ajout au planning depuis la fiche recette (F3), « Dans le panier » et « Reste à payer » dans la liste de courses (F4).
 > Changements v2.1 : ingrédients en référentiel fixe (plus de création), filtre halal, planning en vues jour/semaine/mois, liste de courses par jour/semaine/mois courant.
-> Auteurs : [vos noms]
+> Changements v2.6.1 (02/12) : section « Version minimale livrable » écrite noir sur blanc (§2.0) ; jusque-là, elle n'existait que dans l'ordre du backlog (issues #4 → #17).
+> Auteurs : Iris et Mass (binôme)
 
 ## 1. Vision générale
 
@@ -23,6 +24,18 @@
 4. En ouvrant l'application, je vois d'un coup d'œil mes repas du jour, ma semaine et ce qu'il reste à planifier (Accueil)
 
 ## 2. Fonctionnalités du MVP
+
+### 2.0 Version minimale livrable
+
+Trois niveaux. On ne commence un niveau que lorsque le précédent fonctionne **de bout en bout** (écran → API → base), avec ses cas de `docs/TESTS.md`.
+
+| Niveau | Contenu | Pourquoi ce découpage |
+|---|---|---|
+| **1. Noyau livrable** (ce qu'on s'engage à rendre) | Socle (Docker, base, routeur, `api.js`) · F0 référentiel en lecture · F1 CRUD des recettes · F3 planning en vue **Semaine** · F4 liste de courses de la **semaine**, agrégée par rayon, avec coût | C'est la chaîne complète du besoin : une recette → un repas planifié → une liste de courses chiffrée. Sans l'un des maillons, l'application ne rend pas service. |
+| **2. MVP complet** (la présente SPEC) | F2 filtres (régime, budget, temps) · F3 vues Jour et Mois · F4 cases cochées par période, jour et mois, « Reste à payer » · F5 Accueil | Confort d'usage. Chaque élément est indépendant et peut être coupé sans casser le niveau 1. |
+| **3. Dépassement** (hors MVP, décidé après le niveau 2) | Images des plats et des ingrédients (D12, #44) · recherche par nom (#41) | Seulement une fois le niveau 2 terminé et testé (consigne : « on dépasse ce qui est fait »). |
+
+Ce qui est **exclu** quoi qu'il arrive : section 3 « Hors périmètre ».
 
 ### F0 — Référentiel d'ingrédients (lecture seule)
 

@@ -20,7 +20,7 @@ Implémente le code en respectant :
    - Montants en centimes
 4. **Validation** :
    - Côté serveur obligatoire
-   - Format erreur : `{"erreurs": {"champ": "message"}}`
+   - Format erreur : `{"errors": {"field": "message"}}`
    - Codes HTTP : 200/201/404/409/422
 5. **Qualité** :
    - Noms de variables explicites
@@ -55,7 +55,7 @@ php -l backend/src/[chemin]
 
 ## Exemple (partiel)
 ```php
-// backend/src/Repositories/RecipeRepository.php
+// backend/src/Domain/Repositories/RecipeRepository.php
 
 class RecipeRepository {
     private PDO $pdo;

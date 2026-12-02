@@ -57,8 +57,8 @@ cache/
 *.tmp
 *.bak
 
-# Humain (fichiers de travail personnel, non versionnés)
-humain/JOURNAL_PROMPTS.md
+# Humain (fichiers de travail personnel, non versionnés).
+# JOURNAL_PROMPTS.md est versionné depuis le 02/12 : c'est un livrable noté (consigne §6.3).
 humain/EVAL_PROMPT.md
 humain/notes_perso.md
 humain/.DS_Store
@@ -66,3 +66,12 @@ humain/.DS_Store
 
 # Originaux des images générées (~2,4 Mo chacun, écartés par D12) : seuls les WebP 256 px sont versionnés
 humain/images/originals/
+# Essais de génération d'images (D12) : locaux, trop lourds ; PROMPTS.md, README.md, convert.sh restent versionnés
+humain/images/*.jpeg
+humain/images/*.jpg
+humain/images/*.png
+humain/images/*.webp
+humain/archives/
+
+# Supports de cours et consignes (fournis par l'enseignant, non redistribués)
+/*.pdf

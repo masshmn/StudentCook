@@ -14,7 +14,7 @@
 3. **Plan** : le pilote propose un plan (fichiers à créer/modifier, approche), le relecteur valide
 4. **Implémentation** : le pilote code, avec ou sans IA selon la complexité
 5. **Vérification** : tester manuellement tous les critères de `TESTS.md` concernés
-6. **Pull request** : le pilote ouvre la PR, le relecteur relit avec `REVUE_CRITIQUE.md`
+6. **Pull request** : le pilote ouvre la PR, le relecteur relit avec `CHECKLIST_PR.md`
 7. **Merge** : après validation, merge sur `main`
 8. **Journal** : une ligne au tableau de suivi de `JOURNAL_PROMPTS.md` par session IA (+ une entrée détaillée si c'est une issue)
 

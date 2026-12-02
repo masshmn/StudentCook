@@ -1,7 +1,7 @@
 # Prompts — mode d'emploi
 
 > Comment on travaille avec l'IA sur Student Cook : quel prompt utiliser, à quel moment, et comment le remplir.
-> Les 9 templates de ce dossier sont **versionnés** (référence commune du binôme). Le journal (`../JOURNAL_PROMPTS.md`) et la grille d'évaluation (`../EVAL_PROMPT.md`) restent **locaux**.
+> Les 9 templates de ce dossier sont **versionnés** (référence commune du binôme). Le journal (`../JOURNAL_PROMPTS.md`) est versionné (livrable) ; la grille d'évaluation (`../EVAL_PROMPT.md`) reste **locale**.
 
 ---
 
@@ -105,7 +105,7 @@ Un prompt qui a bien marché plusieurs fois ? Proposez-le comme nouveau template
 
 ## 5. Tenir le journal
 
-Le journal `../JOURNAL_PROMPTS.md` (fichier local, non versionné) a deux niveaux :
+Le journal `../JOURNAL_PROMPTS.md` (versionné) a deux niveaux :
 
 1. **Tableau de suivi des sessions**, en haut du fichier : **une ligne par session IA**, ajoutée à la fin de la session (Claude le fait lui-même, voir `CLAUDE.md`).
 
@@ -130,7 +130,6 @@ C'est la matière de la soutenance : on doit pouvoir expliquer **chaque** ligne 
 
 ## ⚠️ À savoir sur les templates actuels
 
-Les templates 02 et 03 ont été écrits **avant** l'architecture Hybrid. Quand vous les utilisez, corrigez à la volée :
-- chemins : `backend/src/Domain/Repositories/`, `Domain/Services/`, `Http/Controllers/`, `Http/Validation/` (pas `backend/src/Repositories/`) ;
+Les templates 02 et 03 ont été écrits **avant** l'architecture Hybrid. Chemins et format d'erreur (`errors`) corrigés le 02/12 ; restent à adapter à la volée :
 - l'exemple de `RecipeRepository` (03) reçoit un `PDO` dans son constructeur : dans le projet, il **étend `AbstractRepository`** ;
 - l'exemple ne gère pas le drapeau **halal** ni la vérification des `ingredient_id`.
