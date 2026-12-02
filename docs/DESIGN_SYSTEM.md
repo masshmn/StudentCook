@@ -251,6 +251,32 @@ Grande assiette du bandeau : 12 rem (7 rem sur téléphone), à cheval sur le ba
 - Mobile : segments puis ‹ titre › en pleine largeur, l'un sous l'autre ; flèches de 3 rem, titre entre les deux.
 - Chevrons ‹ › dessinés en CSS (`::before`, couleur du texte) : le glyphe « ‹ » est minuscule dans nos polices. Le nom du bouton est dans son `aria-label`.
 
+### Budget du planning (D23, `createBudgetPanel()` dans `js/budgetPanel.js`)
+
+```html
+<section class="box budget budget--over" aria-label="Budget">
+  <form class="budget__form" novalidate>
+    <label class="budget__label" for="budget-amount">Budget de la semaine</label>
+    <input id="budget-amount" name="amount" type="text" inputmode="decimal" placeholder="ex. 50" aria-describedby="budget-help">
+    <span class="budget__unit" aria-hidden="true">€</span>
+    <button class="button button--small">OK</button> <button class="button button--outline button--small">Retirer</button>
+    <span class="visually-hidden" id="budget-help">De 0,01 € à 1 000 €. Vide : pas de budget.</span>
+  </form>
+  <div class="budget__gauge">
+    <meter class="budget__meter" min="0" max="2000" value="2000" aria-label="Coût de la semaine par rapport au budget"></meter>
+    <p class="budget__figures"><span class="price">22,00 €</span> sur 20,00 € · 110 %</p>
+  </div>
+  <p class="budget__alert" role="status">⚠ Budget dépassé de 2,00 €</p>
+</section>
+```
+
+- Entre la barre de vues et le planning, en pleine largeur, **une ligne sur ordinateur** : le formulaire à gauche, la jauge et ses chiffres sur la place restante ; l'un sous l'autre sur téléphone (`flex-wrap`). Chiffres dans la police du texte, montants en `.price`, « Pas de budget » en `--ink-soft`. Vue Semaine : « Budget de la semaine » ; vue Mois : « Budget du mois » ; vue Jour : panneau masqué.
+- Sans budget : pas de barre ni de « Retirer », seulement « Coût de la semaine : 12,40 € · Pas de budget » (`.budget__figures`). Avec budget : jauge beurre de 1,5 rem bordée d'encre, « 18,00 € sur 20,00 € · 90 % · Reste 2,00 € ».
+- L'aide du champ est en `.visually-hidden` (lue par les lecteurs d'écran) ; un refus affiche le message complet sur sa propre ligne (`.field-error`, `order: 1`).
+- Dépassement (`.budget--over`) : jauge tomate, bordure et ombre tomate foncé, message « ⚠ Budget dépassé de … » en `--error`. Le texte porte l'information, la couleur la souligne.
+- `<meter>` redessiné avec les variables (`appearance: none`, pseudo-éléments WebKit et Firefox) : l'aspect natif varie selon le navigateur.
+- `.budget__alert` n'est jamais en `display: none`, même vide : c'est une région live (vide, une marge négative annule l'écart du flex).
+
 ### Planning : tableau de la semaine (maquette V1)
 
 Un jour par ligne, Midi et Soir en colonnes ; la ligne du jour courant est surlignée en beurre (`.planning__today`).
@@ -353,6 +379,34 @@ Un jour par ligne, Midi et Soir en colonnes ; la ligne du jour courant est surli
 - Focus sur la 1re recette à l'ouverture ; Échap, la croix et « Annuler » ferment sans rien choisir ; le focus revient au bouton d'ouverture.
 - Recherche (D17) : le champ relit `GET /api/recipes?q=…` (même règle que le catalogue) ; le nombre de résultats est annoncé dans un `role="status"` masqué. Entrée n'est pas envoyée au formulaire (elle fermerait la fenêtre).
 - Compteur de répétitions (D17) : « déjà 2× cette semaine » (`.picker__repeat`, en encre et en gras) dans la ligne de détails, seulement si la recette est déjà planifiée dans la semaine du créneau choisi (lundi → dimanche, `GET /api/planning/counts?date=…`) ; il est lu avec les détails (`aria-describedby`). Ce nombre compte aussi le repas du créneau qu'on remplace avec « Changer ».
+
+### Mode cuisine (D22, `openCookMode()` dans `js/cookMode.js`)
+
+```html
+<dialog class="cook-mode" aria-labelledby="cook-title">
+  <div class="cook-mode__header">
+    <div><p class="cook-mode__eyebrow">Mode cuisine</p><h2 id="cook-title">Gratin dauphinois</h2></div>
+    <button type="button" class="button button--outline">Quitter</button>
+  </div>
+  <div class="cook-mode__layout">
+    <section class="cook-mode__step" aria-live="polite">
+      <p class="cook-mode__progress">Étape 2 sur 4</p>
+      <p class="cook-mode__text">Frotter le plat avec l'ail…</p>
+    </section>
+    <div class="cook-mode__tools">
+      <details class="box cook-mode__ingredients"><summary>Ingrédients · pour 3 personnes</summary><ul>…</ul></details>
+      <section class="box cook-timer" aria-labelledby="cook-timer-title">… <output class="cook-timer__display">04:59</output> …
+        <p class="cook-timer__message" role="alert"></p></section>
+    </div>
+  </div>
+  <div class="cook-mode__nav">
+    <button type="button" class="button button--outline">← Précédent</button>
+    <button type="button" class="button button--tomato">Suivant →</button>
+  </div>
+</dialog>
+```
+
+Ouvert par « Cuisiner » (`.button.button--tomato.button--small`), à droite du titre « Étapes » de la fiche. `<dialog>` modal plein écran (fond papier, sans bordure), même cycle de vie que les autres fenêtres (`openModal()` : Échap ferme, focus rendu à « Cuisiner »). Texte de l'étape en `--text-xxl` (`--text-xl` sur mobile) ; « Précédent » / « Suivant » pleine largeur, 3,5 rem de haut ; « Suivant » devient « Terminer ✓ » à la dernière étape. Seul `.cook-mode__layout` défile. Fin du minuteur : `.cook-timer--done` (cadre et chiffres `--tomato-dark`, clignotement bref retiré si `prefers-reduced-motion`) et « Temps écoulé ! » dans `.cook-timer__message` (`role="alert"`). Durée invalide : message sous le champ Minutes (`showFieldError()`).
 
 ### Planning : calendrier du mois
 

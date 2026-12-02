@@ -359,6 +359,55 @@ Deux boutons dans l'écran Courses : « Copier la liste » (texte brut par rayon
 - Temps : 2 à 3 h
 - Complexité : faible
 
+## 15. Mode cuisine : étapes en plein écran avec minuteur (amélioration F1)
+
+### Description
+Un bouton « Cuisiner » sur la fiche recette ouvre les étapes une à une, en grand, avec les ingrédients à portée de main et un minuteur. Issue #69, décision D22.
+
+### Intérêt
+- Cuisiner sans faire défiler la fiche ni perdre sa place, les mains occupées
+- Apprentissage : minuteur fiable en arrière-plan (heure de fin), son généré par le navigateur, maintien de l'écran allumé
+
+### Contraintes
+- Aucun appel serveur : les étapes et les ingrédients sont déjà chargés par la fiche
+- Minuteur calculé à partir de l'heure de fin (`Date.now()`), jamais d'un compteur de `setInterval` ; arrêté en quittant
+- Son seulement après une action de l'utilisateur, avec un signal visible en repli ; `navigator.wakeLock` seulement s'il existe
+- Pas de commande vocale, de minuteurs multiples, de durée enregistrée en base ni de notification système
+
+### Fichiers concernés
+- `frontend/js/timer.js` et `frontend/js/cookMode.js` (nouveaux), `frontend/js/views/recipeDetailView.js`
+- `frontend/css/components.css`
+
+### Estimation
+- Temps : 3 à 4 h
+- Complexité : faible à moyenne
+
+---
+
+## 16. Budget de la semaine ou du mois avec jauge (amélioration F3 / F4)
+
+### Description
+Dans le Planning, un budget de la semaine (vue Semaine) et un budget du mois (vue Mois), indépendants ; une jauge compare au budget le total de la liste de courses de la période affichée et signale le dépassement. Issue #68, décision D23. (La piste 15 revient à la PR #77, mode cuisine.)
+
+### Intérêt
+- Garder ses repas dans ses moyens avant d'aller au magasin, que l'on fasse ses courses à la semaine ou au mois
+- Apprentissage : réutiliser un calcul métier existant au lieu de le recopier, saisie d'un montant sans nombre à virgule, `<meter>` accessible
+
+### Contraintes
+- Un seul calcul de coût : celui de la liste de courses (D15)
+- Les deux budgets ne sont jamais déduits l'un de l'autre
+- Nouvelle table : la base doit être recréée une fois (`--reset`)
+- Pas de budget par jour, pas d'historique des dépenses
+
+### Fichiers concernés
+- `database/schema.sql`, `database/init.php`
+- `backend/src/Domain/Repositories/BudgetRepository.php`, `backend/src/Domain/Services/BudgetService.php`, `backend/src/Domain/Services/ShoppingListService.php`, `backend/src/Http/Validation/BudgetValidator.php`, `backend/src/Http/Controllers/BudgetController.php`, `backend/public/index.php`
+- `frontend/js/budgetPanel.js` (nouveau), `frontend/js/views/planningView.js`, `frontend/css/components.css`
+
+### Estimation
+- Temps : 4 à 5 h
+- Complexité : moyenne
+
 ---
 
 ## Critères de priorisation

@@ -5,6 +5,7 @@ import {
     SLOTS, dietDots, favoriteButton, formatPortions, formatQuantity, formatServings, backButton, plate, recipeNotFound,
 } from '../recipe.js';
 import { thumbnail } from '../ingredientCatalog.js';
+import { openCookMode } from '../cookMode.js';
 
 // Espaces insécables (typographie française) : « ? » et « » » ne passent jamais seuls à la ligne.
 const NBSP = ' ';
@@ -217,6 +218,27 @@ function ingredientRow(ingredient) {
 }
 
 /**
+ * « Cuisiner » (D22) : ouvre le mode cuisine avec la recette déjà chargée (aucun appel serveur).
+ * Sans étape (refusé par l'API, F1, mais on ne suppose rien) : désactivé, avec l'explication liée.
+ */
+function cookButton(recipe) {
+    if (recipe.steps.length === 0) {
+        return [
+            el('button', {
+                type: 'button', class: 'button button--small', disabled: true, 'aria-describedby': 'cook-unavailable',
+            }, 'Cuisiner'),
+            el('p', { class: 'field__help', id: 'cook-unavailable' }, 'Aucune étape à suivre pour cette recette.'),
+        ];
+    }
+    // Pas de garde contre le double clic : showModal() rend la fiche inerte dès le premier.
+    return el('button', {
+        type: 'button',
+        class: 'button button--tomato button--small',
+        onClick: () => openCookMode(recipe),
+    }, 'Cuisiner');
+}
+
+/**
  * @param {HTMLElement} container
  * @param {{ id: number }} params id de la recette, déjà validé par le routeur
  */
@@ -260,7 +282,7 @@ export async function render(container, params) {
             el('ul', { class: 'ingredient-rows' }, recipe.ingredients.map(ingredientRow)),
         ),
         el('section', { class: 'recipe-section' },
-            el('div', { class: 'recipe-section__title' }, el('h2', {}, 'Étapes')),
+            el('div', { class: 'recipe-section__title' }, el('h2', {}, 'Étapes'), cookButton(recipe)),
             el('ol', { class: 'steps' }, recipe.steps.map((step) => el('li', {}, step.description))),
         ),
     ];

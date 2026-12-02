@@ -24,7 +24,7 @@ require dirname(__DIR__) . '/backend/bootstrap.php';
 // Version du schéma, écrite dans PRAGMA user_version. À incrémenter à chaque modification
 // de schema.sql : une base plus ancienne est alors refusée au lieu de provoquer des 500.
 // 5 : images des plats copiées dans database/data/photos/ (D21), absentes d'une base plus ancienne.
-const SCHEMA_VERSION = 5; // 2 : colonne recipes.image ; 3 : colonne ingredients.image (D12) ; 4 : recipes.is_favorite (D20)
+const SCHEMA_VERSION = 6; // 2 : colonne recipes.image ; 3 : colonne ingredients.image (D12) ; 4 : recipes.is_favorite (D20) ; 6 : table budgets (D23)
 
 const SEED_IMAGE_DIRECTORY = __DIR__ . '/../frontend/img/recipes';
 
