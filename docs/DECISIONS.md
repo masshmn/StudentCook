@@ -182,3 +182,17 @@
 **Raison** : Une règle, un endroit, un test ; le formulaire n'a rien à revalider puisque la valeur envoyée reste l'identifiant.
 **Coût assumé** : 1 paramètre d'API ; 1 requête par recherche dans une ligne du formulaire ; SPEC (v2.8) et cas de test (CN12, v2.10) mis à jour.
 **Écarté** : Tri par nom ou par prix (prévu par l'issue, retiré pour rester simple : les rayons gardent l'ordre de la SPEC, les noms l'ordre alphabétique) ; filtrer côté navigateur (deuxième règle des accents) ; `<input list>` + `<datalist>` (le navigateur filtre lui-même, sans ignorer les accents, et il faudrait retraduire un texte en identifiant) ; pagination (44 ingrédients).
+
+## D19 — Copier et imprimer la liste de courses (02/12/2026) — dépassement
+
+**Contexte** : Issue #70 (piste 14 de `humain/DEPASSEMENT.md`). La liste de courses ne sort pas de l'application : impossible de l'envoyer par message ou de l'emporter sur papier. F4 excluait « export PDF, partage » ; cette décision précise l'exclusion sans l'annuler.
+**Choix** :
+- **« Copier la liste »** copie un texte brut : une ligne de titre (« Liste de courses · » + période et nombre de repas, comme le sous-titre de l'écran), puis un bloc par rayon dans l'ordre de l'écran (nom du rayon, puis une ligne par ingrédient « - quantité unité nom », quantité écrite comme à l'écran : « 400 g », « 250 mL », « × 3 » pour les pièces), puis « Total estimé : 12,34 € » en dernière ligne.
+- **Articles cochés** : gardés et suivis de « (pris) ». Le texte reprend exactement les lignes de l'écran et son total est celui du ticket.
+- **Une seule source** : le texte est construit à partir de la dernière réponse de `GET /api/shopping` (relue après chaque case), avec les fonctions d'affichage de l'écran (`formatPeriod`, `groupByAisle`, `formatQuantity`, `formatEuros`). Aucune seconde formule de quantité ou de coût. Module unique `frontend/js/shoppingText.js`, sans DOM.
+- **Copie** : `navigator.clipboard.writeText` (`localhost` est un contexte sécurisé). Message « Liste copiée. » annoncé aux lecteurs d'écran (`role="status"`). En cas d'échec (API absente, permission refusée), le texte s'affiche dans un champ en lecture seule, déjà sélectionné, avec la consigne de le copier à la main.
+- **« Imprimer »** ouvre l'impression du navigateur (`window.print()`) avec une feuille `@media print` : sans menu, boutons, sélecteur ni messages ; cases à cocher vides (à cocher au stylo), lignes déjà prises barrées comme à l'écran ; aucun fond de couleur indispensable ; un rayon n'est pas coupé entre deux pages.
+- **Liste vide, en chargement ou case en cours d'enregistrement** : les deux boutons sont désactivés (le texte ne correspondrait plus à l'écran).
+**Raison** : Aucun changement côté serveur, aucune dépendance ; le texte et l'impression ne peuvent pas diverger de l'écran puisqu'ils en reprennent les données et les fonctions.
+**Coût assumé** : 1 module front et une feuille d'impression ; SPEC (v2.9) et cas de test (CN13, v2.11) mis à jour.
+**Écarté** : `document.execCommand('copy')` (obsolète ; le champ sélectionnable suffit comme repli) ; PDF généré par le serveur (bibliothèque externe, hors périmètre) ; envoi direct par mail ou SMS et partage entre utilisateurs (hors périmètre) ; articles cochés retirés du texte (le dernier montant ne correspondrait plus au total de l'écran).
