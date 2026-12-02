@@ -362,6 +362,43 @@
 
 ---
 
+## Résultats
+
+Les cas ont été écrits **avant** le code de chaque fonctionnalité, puis figés (historique des versions en tête de fichier). On consigne ici chaque passage.
+
+**Légende** : ✅ passe · ❌ échoue (lien vers la correction) · ⏳ à jouer.
+**API** = partie serveur jouée au `curl` · **Écran** = partie navigateur jouée à la main.
+
+### Passage du 02/12/2026 — `develop` 4a6bce7, base réinitialisée, API au `curl`
+
+| Cas | API | Écran | Observé (API) |
+|---|---|---|---|
+| CN1 Créer une recette | ✅ | ⏳ | `POST /api/recipes` → 201 ; visible dans `GET /api/recipes` (26 recettes) |
+| CN2 Filtres régime | ✅ | ⏳ | 25 → 14 végétariennes → 13 végétariennes **et** halal ; budget ≤ 1 € : 1 ; temps ≤ 15 min : 3 (chaque filtre écarte au moins une recette) |
+| CN3 Planifier un repas | ✅ | ⏳ | `PUT /api/planning/2026-12-02/Midi` → 204 ; clavier, Échap et focus à vérifier à l'écran |
+| CN4 Liste jour / semaine / mois | ✅ | ⏳ | Pesto (1 portion) aujourd'hui + Salade (2 portions) jeudi → pâtes 350 g sur la semaine et le mois, 200 g sur le jour ; `meal_count` 2 / 1 / 2 |
+| CN5 Cases cochées par période | ⏳ | ⏳ | — |
+| CN6 Vues et navigation | ⏳ | ⏳ | Calcul des périodes couvert par CL6 ; navigation à l'écran |
+| CN7 Portions d'un repas | ✅ | ⏳ | `servings: 0` → 422 « Nombre de portions invalide : entier positif requis. » ; Salade à 1 portion → pâtes 75 g dans la liste du jour, la recette garde 2 portions |
+| CN8 Accueil | ⏳ | ⏳ | — |
+| CN9 Ajouter depuis la fiche | ✅ | ⏳ | `POST /api/planning` (Salade, ce soir, 1 portion) → 201 `{"meals":{"past":0,"upcoming":1}}` ; liste du jour : pâtes 75 g |
+| CN10 Images | ✅ | ⏳ | `verify.sh` : 25 recettes et 44 ingrédients avec image ; aucune URL externe dans `frontend/` |
+| CL1 Ingrédient hors référentiel | ✅ | — | 422 `{"ingredients":"Ingrédient inconnu."}` ; 26 recettes avant et après (rien écrit) |
+| CL2 Supprimer une recette planifiée | ✅ | ⏳ | 409 « Impossible de supprimer cette recette car elle est planifiée dans un repas à venir. » |
+| CL3 Liste avec planning vide | ⏳ | ⏳ | — |
+| CL4 Créneau déjà pris | ✅ | ⏳ | 409 « Ce créneau est déjà pris par « Pâtes au pesto »… » ; `2026-02-30` → 422 ; `Matin` → 422 |
+| CL5 Recette planifiée dans le passé | ✅ | ⏳ | Repas d'hier → `DELETE` 204, la vue Jour d'hier est vide ; 2ᵉ `DELETE` → 404 « Recette introuvable. » |
+| CL6 Bornes du calendrier | ✅ | ⏳ | `date=2026-02-30` → 422 ; `view=year` → 422 « Vue inconnue. » ; février 2028 → 200 |
+| CP1 Frontière de mois | ✅ | ⏳ | Pesto le 31/12 + Salade le 01/01 : la liste « Mois » de décembre ne compte pas le repas du 1er janvier |
+
+**Hors cas, vérifié le même jour** : corps vide → 422 avec un message par champ ; doublon de nom sans casse ni accents (`pates au PESTO`) → 409 ; sans `Content-Type` → 415 ; JSON cassé → 422 ; nom de 5 000 caractères → 422 ; `POST` / `DELETE /api/ingredients` → 404 ; `/../backend/bootstrap.php` → 404 ; en-têtes CSP et `nosniff` présents.
+
+**Installation sur un clone vierge** : `git clone` de `develop` dans un dossier neuf, puis `docker compose up --build` → conteneur démarré (PHP 8.3.37), front en 200, `GET /api/recipes` renvoie les 25 recettes du seed. Seul le port publié a été changé (8099), parce que le 8000 était occupé sur la machine de test.
+
+**Reste à faire avant la soutenance** : jouer toutes les colonnes ⏳ dans le navigateur sur une base réinitialisée (`docker compose exec app php database/init.php --reset`), puis ajouter un passage daté ci-dessous.
+
+---
+
 ## Checklist de vérification finale
 
 Avant la soutenance, vérifier que :
