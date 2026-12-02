@@ -59,12 +59,8 @@ final class ShoppingListService
         $items = [];
         $aisleTotals = [];
         $remainingCents = 0;
-        foreach ($this->aggregate($this->shopping->findIngredientLinesBetween($bounds['start'], $bounds['end'])) as $line) {
-            // Coût exact de la somme exacte (fraction numérateur / dénominateur), arrondi ici et nulle part ailleurs.
-            $costCents = (int) round(
-                $this->costs->lineCostThousandthsOfCent($line['numerator'], $line['price_per_unit'], $line['unit'])
-                    / $line['denominator'] / 1000
-            );
+        foreach ($this->linesBetween($bounds['start'], $bounds['end']) as $line) {
+            $costCents = $line['cost_cents'];
             $aisleTotals[$line['aisle']] = ($aisleTotals[$line['aisle']] ?? 0) + $costCents;
             $checked = isset($checkedIds[$line['ingredient_id']]);
             if (!$checked) {
@@ -92,6 +88,35 @@ final class ShoppingListService
             'total_cents' => array_sum($aisleTotals),
             'remaining_cents' => $remainingCents,
         ];
+    }
+
+    /**
+     * Total de la liste de courses entre deux dates (jauge de budget, D22) : même calcul que le ticket
+     * de forCurrentPeriod(), sur n'importe quelle période, pour que la jauge et l'écran Courses soient égaux.
+     *
+     * @param string $start AAAA-MM-JJ, inclus
+     * @param string $end AAAA-MM-JJ, inclus
+     */
+    public function totalBetween(string $start, string $end): int
+    {
+        return array_sum(array_column($this->linesBetween($start, $end), 'cost_cents'));
+    }
+
+    /**
+     * Une ligne par ingrédient avec son coût, arrondi une seule fois (D15) : seul endroit de ce calcul.
+     *
+     * @return list<array<string, int|string>> lignes de aggregate() avec 'cost_cents'
+     */
+    private function linesBetween(string $start, string $end): array
+    {
+        return array_map(function (array $line): array {
+            // Coût exact de la somme exacte (fraction numérateur / dénominateur), arrondi ici et nulle part ailleurs.
+            $line['cost_cents'] = (int) round(
+                $this->costs->lineCostThousandthsOfCent($line['numerator'], $line['price_per_unit'], $line['unit'])
+                    / $line['denominator'] / 1000
+            );
+            return $line;
+        }, $this->aggregate($this->shopping->findIngredientLinesBetween($start, $end)));
     }
 
     /**

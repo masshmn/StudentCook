@@ -1,6 +1,7 @@
 # Spécification fonctionnelle — Student Cook
 
-> Version 2.9 — 2 décembre 2026
+> Version 2.12 — 2 décembre 2026
+> Changements v2.12 (D22, dépassement #68) : planning (F3), budget de la semaine et budget du mois, chacun avec sa jauge et une alerte de dépassement. Les versions 2.10 et 2.11 reviennent aux PR #78 (favoris) et #77 (mode cuisine).
 > Changements v2.9 (D19, dépassement #70) : liste de courses (F4), boutons « Copier la liste » (texte brut par rayon) et « Imprimer » (feuille d'impression dédiée).
 > Changements v2.8 (D18, dépassement #42) : recherche d'ingrédients par nom (F0, écran Ingrédients et liste déroulante du formulaire de recette).
 > Changements v2.7.1 : section « Version minimale livrable » écrite noir sur blanc (§2.0) ; jusque-là, elle n'existait que dans l'ordre du backlog (issues #4 → #17).
@@ -35,7 +36,7 @@ Trois niveaux. On ne commence un niveau que lorsque le précédent fonctionne **
 |---|---|---|
 | **1. Noyau livrable** (ce qu'on s'engage à rendre) | Socle (Docker, base, routeur, `api.js`) · F0 référentiel en lecture · F1 CRUD des recettes · F3 planning en vue **Semaine** · F4 liste de courses de la **semaine**, agrégée par rayon, avec coût | C'est la chaîne complète du besoin : une recette → un repas planifié → une liste de courses chiffrée. Sans l'un des maillons, l'application ne rend pas service. |
 | **2. MVP complet** (la présente SPEC) | F2 filtres (régime, budget, temps) · F3 vues Jour et Mois · F4 cases cochées par période, jour et mois, « Reste à payer » · F5 Accueil | Confort d'usage. Chaque élément est indépendant et peut être coupé sans casser le niveau 1. |
-| **3. Dépassement** (hors MVP, décidé après le niveau 2) | Images des plats et des ingrédients (D12, #44) · recherche de recettes par nom (#41) · recherche d'ingrédients par nom (D18, #42) · copier / imprimer la liste de courses (D19, #70) | Seulement une fois le niveau 2 terminé et testé (consigne : « on dépasse ce qui est fait »). |
+| **3. Dépassement** (hors MVP, décidé après le niveau 2) | Images des plats et des ingrédients (D12, #44) · recherche de recettes par nom (#41) · recherche d'ingrédients par nom (D18, #42) · copier / imprimer la liste de courses (D19, #70) · budget de la semaine ou du mois (D22, #68) | Seulement une fois le niveau 2 terminé et testé (consigne : « on dépasse ce qui est fait »). |
 
 Ce qui est **exclu** quoi qu'il arrive : section 3 « Hors périmètre ».
 
@@ -176,6 +177,7 @@ Chaque repas planifié est rattaché à une **date** (AAAA-MM-JJ) et à un **cr�
 - Retirer une recette d'un créneau
 - Régler le nombre de portions du repas (− / +, minimum 1) ; par défaut, celui de la recette (D7)
 - Voir le détail d'une recette depuis le planning
+- Fixer un **budget de la semaine** (vue Semaine) ou un **budget du mois** (vue Mois), et voir une jauge « coût / budget » de la période affichée avec le reste disponible ; les deux budgets sont indépendants, aucun en vue Jour (dépassement, D22)
 - Dans la fenêtre de choix, voir « déjà 2× cette semaine » à côté d'une recette déjà planifiée dans la **semaine du créneau choisi** (lundi → dimanche), rien si elle n'y est pas (dépassement, D17)
 
 **Fenêtre de choix de recette** (D10, partagée par le Planning et l'Accueil) :
@@ -205,8 +207,13 @@ Chaque repas planifié est rattaché à une **date** (AAAA-MM-JJ) et à un **cr�
 - [ ] Depuis la fiche d'une recette, je peux l'ajouter à une date et un créneau avec un nombre de portions ; le repas apparaît ensuite dans le planning
 - [ ] Ajouter sur un créneau déjà occupé est refusé (409) avec le message « Ce créneau est déjà pris par « [nom de la recette] ». Retirez-la d'abord dans le planning. » ; le repas existant est inchangé
 - [ ] Une date invalide, un créneau autre que Midi / Soir ou des portions < 1 sont refusés (422)
+- [ ] Budget (dépassement, D22) : en vue Semaine, « Budget de la semaine » ; en vue Mois, « Budget du mois » ; chacun est conservé après rechargement, et vider le champ ou « Retirer » le supprime
+- [ ] La jauge compare au budget le total de la liste de courses de la semaine ou du mois **affiché** (même calcul que F4) et affiche le reste ; elle se met à jour après chaque ajout, remplacement, retrait, changement de portions ou de période
+- [ ] Le budget du mois n'alerte que sur le total du mois, jamais sur une semaine ; le budget de la semaine n'est jamais comparé au mois
+- [ ] Au-dessus du budget : « ⚠ Budget dépassé de x,xx € », pas seulement une couleur ; sans budget, pas de jauge ni de message ; période vide : 0,00 €, pas d'alerte
+- [ ] Un budget négatif, nul, non numérique, avec plus de 2 décimales ou au-delà de 1 000 € est refusé (422) avec un message sous le champ
 
-**Hors périmètre** : Drag & drop (V2), copier/coller de semaine ou de jour, historique des plannings, vue année, compteur de répétitions et recherche dans la fenêtre de choix (`humain/DEPASSEMENT.md`, piste 10).
+**Hors périmètre** : Drag & drop (V2), copier/coller de semaine ou de jour, historique des plannings, vue année, compteur de répétitions et recherche dans la fenêtre de choix (`humain/DEPASSEMENT.md`, piste 10), budget par jour, répartition d'un budget du mois en semaines (ou l'inverse), historique des dépenses (D22).
 
 ---
 

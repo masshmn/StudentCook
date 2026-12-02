@@ -1,6 +1,6 @@
 # Cas de test — Student Cook
 
-> 20 cas à vérifier manuellement avant la soutenance : 13 normaux, 6 limites, 1 piège.
+> 22 cas à vérifier manuellement avant la soutenance : 15 normaux, 6 limites, 1 piège.
 > **Ces cas sont figés avant de coder. Toute modification doit être justifiée et versionnée.**
 >
 > **v2.1 (15/11/2026)** — alignement sur SPEC v2.1 :
@@ -41,10 +41,14 @@
 >
 > **v2.11 (02/12/2026)** — justifié par la décision D19 (copier / imprimer la liste de courses, dépassement #70) :
 > - Ajout de CN13 (texte copié comparé à l'écran, « (pris) », repli, impression, boutons désactivés sur liste vide).
+>
+> **v2.14 (02/12/2026)** — justifié par la décision D22 (budget de la semaine ou du mois, dépassement #68) :
+> - Ajout de CN16 (budget de la semaine, alerte de dépassement, égalité avec la liste de courses, saisies refusées) et CN17 (budget du mois indépendant des semaines).
+> - Les versions v2.12 et v2.13 et les cas CN14 et CN15 reviennent aux PR #78 (favoris) et #77 (mode cuisine).
 
 ---
 
-## Cas normaux (13)
+## Cas normaux (15)
 
 ### CN1 — Créer une recette complète et la voir dans le catalogue
 
@@ -312,6 +316,50 @@
 - Étape 5 : un champ « Copie impossible… » affiche le même texte, déjà sélectionné
 
 **Justification** : le texte et l'impression doivent reprendre exactement l'écran (mêmes données, aucune seconde formule) et rester utilisables quand le presse-papiers est refusé.
+
+---
+
+### CN16 — Budget de la semaine et alerte de dépassement (dépassement, D22)
+
+**Pré-requis** : Base réinitialisée, planning vide.
+
+**Actions** :
+1. Aller sur Planning, vue Semaine (semaine courante) : aucune jauge
+2. Saisir « 20 » dans « Budget de la semaine », cliquer sur « Enregistrer »
+3. Planifier des repas dans la semaine jusqu'à un total compris entre 15 et 20 € (noter le total de l'écran Courses, période « Semaine »)
+4. Ajouter un repas qui fait passer le total au-dessus de 20 €
+5. Recharger la page ; passer en vue Jour ; revenir en vue Semaine ; cliquer sur ▶ (semaine suivante, vide)
+6. Revenir à la semaine courante, saisir successivement « -5 », « 0 », « abc », « 12,345 » et « 1000,01 » puis « Enregistrer »
+7. Cliquer sur « Retirer »
+
+**Résultat attendu** :
+- Étape 2 : la jauge apparaît, « 0,00 € sur 20,00 € », « Reste 20,00 € », aucune alerte
+- Étape 3 : le coût de la jauge est **égal** au total de l'écran Courses (« Semaine »), pas d'alerte
+- Étape 4 : « ⚠ Budget dépassé de x,xx € » (x,xx = total − 20,00 €), jauge mise en évidence
+- Étape 5 : le budget est conservé après rechargement ; aucune jauge en vue Jour ; semaine suivante : 0,00 €, pas d'alerte
+- Étape 6 : chaque saisie est refusée avec un message sous le champ (422 au `curl` : `PUT /api/budget/week` avec `{"amount": "-5"}`) ; le budget enregistré reste 20,00 €
+- Étape 7 : la jauge et le message disparaissent ; le champ est vide
+
+**Justification** : l'alerte n'a de sens que si son coût est exactement celui de la liste de courses (D15) et si une saisie invalide ne change rien.
+
+---
+
+### CN17 — Budget du mois indépendant des semaines (dépassement, D22)
+
+**Pré-requis** : Base réinitialisée, planning vide, aucun budget de la semaine.
+
+**Actions** :
+1. Planning, vue Mois (mois courant) : saisir un budget du mois juste au-dessus du coût d'une semaine chargée, par exemple 15 €
+2. Planifier une semaine coûteuse (environ 12 €) : vérifier la jauge du mois, puis passer en vue Semaine
+3. Planifier, dans une autre semaine du même mois, des repas qui font passer le total du mois au-dessus de 15 €
+4. Revenir en vue Mois ; passer au mois suivant (▶)
+
+**Résultat attendu** :
+- Étape 2 : jauge du mois sans alerte ; en vue Semaine, aucune jauge (pas de budget de la semaine) et aucun message
+- Étape 3 : aucune alerte en vue Semaine
+- Étape 4 : « ⚠ Budget dépassé de x,xx € » en vue Mois seulement, x,xx = total du mois − 15,00 € ; mois suivant vide : 0,00 €, pas d'alerte
+
+**Justification** : celui qui fait ses courses au mois ne doit être prévenu que par le total du mois (issue #68).
 
 ---
 

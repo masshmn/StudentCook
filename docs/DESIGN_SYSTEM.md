@@ -249,6 +249,32 @@ Grande assiette du bandeau : 12 rem (7 rem sur téléphone), à cheval sur le ba
 - Mobile : segments puis ‹ titre › en pleine largeur, l'un sous l'autre ; flèches de 3 rem, titre entre les deux.
 - Chevrons ‹ › dessinés en CSS (`::before`, couleur du texte) : le glyphe « ‹ » est minuscule dans nos polices. Le nom du bouton est dans son `aria-label`.
 
+### Budget du planning (D22, `createBudgetPanel()` dans `js/budgetPanel.js`)
+
+```html
+<section class="box budget budget--over" aria-label="Budget">
+  <form class="budget__form" novalidate>
+    <div class="field budget__field">
+      <label for="budget-amount">Budget de la semaine</label>
+      <div class="budget__input"><input id="budget-amount" name="amount" type="text" inputmode="decimal"> <span aria-hidden="true">€</span></div>
+      <span class="field__help" id="budget-help">De 0,01 € à 1 000 €. Vide : pas de budget.</span>
+    </div>
+    <div class="budget__actions"><button class="button">Enregistrer</button> <button class="button button--outline">Retirer</button></div>
+  </form>
+  <div class="budget__gauge">
+    <meter class="budget__meter" min="0" max="2000" value="2000" aria-label="Coût de la semaine par rapport au budget"></meter>
+    <p class="budget__figures"><span class="price">22,00 €</span> sur 20,00 €</p>
+  </div>
+  <p class="budget__alert" role="status">⚠ Budget dépassé de 2,00 €</p>
+</section>
+```
+
+- Entre la barre de vues et le planning, en pleine largeur. Vue Semaine : « Budget de la semaine » ; vue Mois : « Budget du mois » ; vue Jour : panneau masqué.
+- Sans budget : le champ seul (pas de jauge, pas de « Retirer »). Avec budget : jauge beurre, « 18,00 € sur 20,00 € · Reste 2,00 € ».
+- Dépassement (`.budget--over`) : jauge tomate, bordure et ombre tomate foncé, message « ⚠ Budget dépassé de … » en `--error`. Le texte porte l'information, la couleur la souligne.
+- `<meter>` redessiné avec les variables (`appearance: none`, pseudo-éléments WebKit et Firefox) : l'aspect natif varie selon le navigateur.
+- `.budget__alert` n'est jamais en `display: none`, même vide : c'est une région live.
+
 ### Planning : tableau de la semaine (maquette V1)
 
 Un jour par ligne, Midi et Soir en colonnes ; la ligne du jour courant est surlignée en beurre (`.planning__today`).
