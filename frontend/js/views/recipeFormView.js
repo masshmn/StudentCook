@@ -1,11 +1,14 @@
 // Formulaire de création (#/recipes/new) et de modification (#/recipes/{id}/edit, pré-rempli).
 // Aucune règle n'est vérifiée ici : le serveur valide tout et renvoie un message par champ.
 import { get, post, put, ApiError } from '../api.js';
-import { groupByAisle, formatUnitPrice } from '../ingredientCatalog.js';
+import { INGREDIENT_SEARCH, countIngredients, formatUnitPrice, groupByAisle } from '../ingredientCatalog.js';
 import { el, showErrors, showFieldErrors, clearErrors, formatEuros } from '../dom.js';
 import { DIETS, backButton, quantityUnit, recipeNotFound } from '../recipe.js';
+import { latestSearch, searchField, searchPath } from '../searchField.js';
 
 const NO_UNIT = '—';
+const CHOOSE_LABEL = 'Choisir dans le référentiel…';
+const NO_MATCH = 'Aucun ingrédient ne correspond';
 const INTEGER_ATTRIBUTES = { type: 'number', min: '1', step: '1', inputmode: 'numeric' };
 
 /** Champ vide → null ; sinon le nombre tel quel (1,5 ou -2 sont envoyés et refusés par le serveur). */
@@ -35,40 +38,71 @@ function createRemoveButton(row, label) {
     }, '×');
 }
 
-/** Liste déroulante construite une fois, puis clonée pour chaque ligne ; l'unité est posée sur chaque option. */
-function createSelectTemplate(aisles) {
-    return el('select', { 'aria-label': 'Ingrédient' },
-        el('option', { value: '' }, 'Choisir dans le référentiel…'),
-        [...aisles].map(([aisle, aisleIngredients]) => el('optgroup', { label: aisle },
+/** Options de la liste déroulante, groupées par rayon ; l'unité est posée sur chaque option. */
+function createOptions(ingredients, emptyLabel) {
+    return [
+        el('option', { value: '' }, emptyLabel),
+        ...[...groupByAisle(ingredients)].map(([aisle, aisleIngredients]) => el('optgroup', { label: aisle },
             aisleIngredients.map((ingredient) => el('option', {
                 value: ingredient.id,
                 dataset: { unit: ingredient.unit },
             // Le rayon est déjà le titre du groupe : seul le prix est ajouté (« Œufs (0,30 € / unité) »).
             }, `${ingredient.name} (${formatUnitPrice(ingredient)})`)),
         )),
-    );
+    ];
 }
 
 /**
+ * ingredients : tout le référentiel (ordre de l'API).
  * line : ligne de la recette modifiée ({ id, quantity } de GET /api/recipes/{id}) ; absente → ligne vide.
  */
-function createIngredientRow(selectTemplate, line) {
+function createIngredientRow(ingredients, line) {
     const unit = el('span', { class: 'ingredient-input__unit' }, NO_UNIT);
-    const select = selectTemplate.cloneNode(true);
+    const select = el('select', { 'aria-label': 'Ingrédient' }, createOptions(ingredients, CHOOSE_LABEL));
+    const status = el('p', { class: 'visually-hidden', role: 'status' });
+    const search = searchField({ ...INGREDIENT_SEARCH, landmark: false, onChange: () => filterOptions() });
+    const choice = el('div', { class: 'ingredient-input__choice' }, search.element, select, status);
+
+    // La règle de recherche est celle du serveur (D18) ; la valeur envoyée reste l'id choisi.
+    // Erreur : les options restent celles d'avant, rien n'est perdu pendant la saisie de la recette.
+    const filterOptions = latestSearch({
+        search,
+        errorBox: choice,
+        load: (text) => get(searchPath('/ingredients', text)),
+        onResult: (found) => {
+            const chosen = select.value;
+            // L'ingrédient déjà choisi reste proposé, sinon le choix disparaîtrait sans prévenir.
+            const kept = new Set(found.map((ingredient) => ingredient.id)).add(Number(chosen));
+            let emptyLabel = CHOOSE_LABEL;
+            if (found.length === 0) {
+                emptyLabel = chosen === '' ? NO_MATCH : 'Aucun autre ingrédient ne correspond';
+            }
+            const shown = ingredients.filter((ingredient) => kept.has(ingredient.id));
+            select.replaceChildren(...createOptions(shown, emptyLabel));
+            select.value = chosen;
+            status.textContent = found.length === 0 ? NO_MATCH : countIngredients(found.length);
+        },
+        onFailure: () => {
+            status.textContent = '';
+        },
+    });
+
     const showUnit = () => {
         // L'option vide n'a pas d'unité.
         const priceUnit = select.selectedOptions[0]?.dataset.unit;
         unit.textContent = priceUnit === undefined ? NO_UNIT : quantityUnit(priceUnit);
     };
     select.addEventListener('change', showUnit);
-    const quantity = el('input', { ...INTEGER_ATTRIBUTES, 'aria-label': 'Quantité', value: line?.quantity });
+    const quantity = el('input', {
+        ...INTEGER_ATTRIBUTES, class: 'ingredient-input__quantity', 'aria-label': 'Quantité', value: line?.quantity,
+    });
 
     if (line !== undefined) {
         select.value = String(line.id);
         showUnit();
     }
 
-    const row = el('li', { class: 'ingredient-input' }, select, quantity, unit);
+    const row = el('li', { class: 'ingredient-input' }, choice, quantity, unit);
     row.append(createRemoveButton(row, 'Retirer cet ingrédient'));
     return row;
 }
@@ -106,7 +140,7 @@ function readRecipe(form, ingredientList, stepList) {
         servings: readNumber(fields.namedItem('servings').value),
         ingredients: [...ingredientList.children].map((row) => ({
             ingredient_id: readNumber(row.querySelector('select').value),
-            quantity: readNumber(row.querySelector('input').value),
+            quantity: readNumber(row.querySelector('.ingredient-input__quantity').value),
         })),
         steps: [...stepList.children].map((row) => row.querySelector('textarea').value),
     };
@@ -162,11 +196,9 @@ export async function render(container, params) {
         return;
     }
 
-    const selectTemplate = createSelectTemplate(groupByAisle(ingredients));
-
     const ingredientList = el('ul', { class: 'ingredient-list' }, recipe === null
-        ? createIngredientRow(selectTemplate)
-        : recipe.ingredients.map((line) => createIngredientRow(selectTemplate, line)));
+        ? createIngredientRow(ingredients)
+        : recipe.ingredients.map((line) => createIngredientRow(ingredients, line)));
     const stepList = el('ol', { class: 'step-list' }, recipe === null
         ? createStepRow()
         : recipe.steps.map((step) => createStepRow(step.description)));
@@ -208,7 +240,7 @@ export async function render(container, params) {
             ),
             ingredientList,
             createAddButton('+ Ajouter un ingrédient',
-                () => ingredientList.append(createIngredientRow(selectTemplate))),
+                () => ingredientList.append(createIngredientRow(ingredients))),
         ),
         el('fieldset', { class: 'box', name: 'steps' },
             el('legend', {}, 'Étapes'),

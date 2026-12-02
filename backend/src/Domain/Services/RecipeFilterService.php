@@ -53,9 +53,7 @@ final class RecipeFilterService
         if ($filters['max_prep_time'] !== null && $recipe['prep_time'] > $filters['max_prep_time']) {
             return false;
         }
-        if ($filters['search'] !== null
-            && !str_contains(NameSorter::normalize($recipe['name']), NameSorter::normalize($filters['search']))
-        ) {
+        if ($filters['search'] !== null && !NameSorter::contains($recipe['name'], $filters['search'])) {
             return false;
         }
         return true;

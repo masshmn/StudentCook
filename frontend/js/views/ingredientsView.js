@@ -1,15 +1,11 @@
 // F0 : consultation seule du référentiel, aucun bouton créer / modifier / supprimer.
 import { get, ApiError } from '../api.js';
-import { groupByAisle, formatUnitPrice, thumbnail } from '../ingredientCatalog.js';
+import { INGREDIENT_SEARCH, countIngredients, formatUnitPrice, groupByAisle, thumbnail } from '../ingredientCatalog.js';
 import { el, showErrors } from '../dom.js';
+import { latestSearch, searchField, searchPath } from '../searchField.js';
 
 // Même point de rupture que le CSS (760 px, voir tokens.css) : cartes repliées sur mobile.
 const MOBILE_SCREEN = '(max-width: 760px)';
-
-/** 1 → « 1 ingrédient », 3 → « 3 ingrédients » */
-function countIngredients(count) {
-    return `${count} ingrédient${count > 1 ? 's' : ''}`;
-}
 
 function createRow(ingredient) {
     return el('tr', {},
@@ -72,18 +68,61 @@ export async function render(container) {
         return;
     }
 
-    title.after(el('p', { class: 'subtitle' },
-        `${countIngredients(ingredients.length)} · référentiel fixe, consultation uniquement`,
-    ));
-
+    const total = ingredients.length;
+    const subtitle = el('p', { class: 'subtitle', role: 'status' });
+    const results = el('div', {});
+    const search = searchField({ ...INGREDIENT_SEARCH, onChange: () => update() });
     // Ordinateur : tout est visible d'un coup d'œil. Mobile : les en-têtes tiennent sur un écran.
     // État fixé à l'affichage, pas suivi au redimensionnement (l'utilisateur garde la main).
-    const open = !window.matchMedia(MOBILE_SCREEN).matches;
-    const grid = el('div', { class: 'aisle-grid' });
-    let index = 0;
-    for (const [aisle, aisleIngredients] of groupByAisle(ingredients)) {
-        index += 1;
-        grid.append(createAisleCard(aisle, aisleIngredients, `aisle-title-${index}`, open));
+    const isDesktop = !window.matchMedia(MOBILE_SCREEN).matches;
+
+    function clearSearch() {
+        search.reset();
+        update();
+        search.input.focus();
     }
-    container.append(grid);
+
+    function showCount(text, count) {
+        const label = text === '' ? countIngredients(total) : `${countIngredients(count)} sur ${total}`;
+        subtitle.textContent = `${label} · référentiel fixe, consultation uniquement`;
+    }
+
+    function show(shownIngredients, text) {
+        showCount(text, shownIngredients.length);
+
+        if (shownIngredients.length === 0) {
+            results.replaceChildren(el('div', { class: 'empty-state' },
+                el('p', {}, 'Aucun ingrédient ne correspond.'),
+                el('button', { type: 'button', class: 'button button--outline', onClick: clearSearch },
+                    'Vider la recherche'),
+            ));
+            return;
+        }
+
+        // Pendant une recherche, cartes ouvertes : sur mobile, les résultats seraient cachés sinon.
+        const open = isDesktop || text !== '';
+        const grid = el('div', { class: 'aisle-grid' });
+        let index = 0;
+        for (const [aisle, aisleIngredients] of groupByAisle(shownIngredients)) {
+            index += 1;
+            grid.append(createAisleCard(aisle, aisleIngredients, `aisle-title-${index}`, open));
+        }
+        results.replaceChildren(grid);
+    }
+
+    const update = latestSearch({
+        search,
+        errorBox: results,
+        load: (text) => get(searchPath('/ingredients', text)),
+        onResult: show,
+        // Pas de liste sous une recherche refusée : elle ne lui correspondrait pas.
+        onFailure: (text) => {
+            results.replaceChildren();
+            showCount(text, 0);
+        },
+    });
+
+    title.after(subtitle);
+    container.append(el('div', { class: 'ingredient-search' }, search.element), results);
+    show(ingredients, '');
 }

@@ -49,6 +49,12 @@ export function plate({ name, image }, modifier) {
     return span;
 }
 
+/** Champ de recherche du catalogue et de la fenêtre de choix (D17). */
+export const RECIPE_SEARCH = {
+    label: 'Rechercher une recette',
+    placeholder: 'Rechercher une recette (ex. : pâtes, curry)',
+};
+
 /**
  * « 1 recette » / « 8 recettes » : nombre de résultats du catalogue et de la fenêtre de choix.
  * @param {number} count

@@ -1,7 +1,7 @@
-import { ApiError, get } from '../api.js';
-import { clear, clearErrors, el, formatEuros, showErrors, showPendingNotice } from '../dom.js';
-import { DIETS, countLabel, recipeRow } from '../recipe.js';
-import { recipeSearchField } from '../recipeSearch.js';
+import { get } from '../api.js';
+import { clear, el, formatEuros, showPendingNotice } from '../dom.js';
+import { DIETS, RECIPE_SEARCH, countLabel, recipeRow } from '../recipe.js';
+import { latestSearch, searchField } from '../searchField.js';
 
 // Bornes des curseurs : couvrent le seed (1,15 € à 4,13 €, 15 à 60 min). La position après `max` vaut « Tous »,
 // donc l'écran ne peut pas envoyer de valeur invalide ; la validation reste côté serveur (422, critère 7 de #12).
@@ -76,7 +76,7 @@ export async function render(container) {
         update();
     });
     // Recherche par nom (D17) : même champ et même règle que la fenêtre de choix du planning.
-    const search = recipeSearchField({ id: 'filter-search', onChange: () => update() });
+    const search = searchField({ ...RECIPE_SEARCH, onChange: () => update() });
     // Affiché seulement si un filtre est actif (voir update()).
     const resetButton = el('button', {
         type: 'button', class: 'button button--outline button--small', hidden: true, onClick: reset,
@@ -121,41 +121,26 @@ export async function render(container) {
         ));
     }
 
-    // Clics rapprochés : seule la réponse de la dernière requête est affichée (les réponses peuvent arriver dans le désordre).
-    let lastRequest = 0;
-
-    async function update() {
-        const request = ++lastRequest;
-        const query = filterQuery();
-        // Aussi quand le champ ne contient que des espaces : le bouton permet de le vider.
-        resetButton.hidden = query === '' && search.input.value === '';
-        let recipes;
-        try {
-            recipes = await get(query === '' ? '/recipes' : `/recipes?${query}`);
-        } catch (error) {
-            if (!(error instanceof ApiError)) {
-                throw error;
-            }
-            if (request !== lastRequest) {
-                return;
-            }
-            // Pas de liste affichée sous des filtres refusés : elle ne leur correspondrait pas.
+    // Clics rapprochés (filtres ou frappes) : seule la réponse de la dernière requête est affichée.
+    const loadRecipes = latestSearch({
+        search,
+        errorBox: panel,
+        load: async () => {
+            const query = filterQuery();
+            return { recipes: await get(query === '' ? '/recipes' : `/recipes?${query}`), filtered: query !== '' };
+        },
+        onResult: ({ recipes, filtered }) => showResults(recipes, filtered),
+        // Pas de liste affichée sous des filtres refusés : elle ne leur correspondrait pas.
+        onFailure: () => {
             resultCount.textContent = '';
             clear(results);
-            // L'erreur de la recherche (q) s'affiche sous son champ, les autres dans le bandeau de l'encadré.
-            const { q: searchError, ...otherErrors } = error.errors;
-            clearErrors(panel);
-            if (searchError !== undefined) {
-                search.showError(searchError);
-            }
-            showErrors(panel, otherErrors);
-            return;
-        }
-        if (request !== lastRequest) {
-            return;
-        }
-        clearErrors(panel);
-        showResults(recipes, query !== '');
+        },
+    });
+
+    function update() {
+        // Aussi quand le champ ne contient que des espaces : le bouton permet de le vider.
+        resetButton.hidden = filterQuery() === '' && search.input.value === '';
+        return loadRecipes();
     }
 
     function reset() {
