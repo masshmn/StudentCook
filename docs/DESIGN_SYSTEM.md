@@ -150,7 +150,9 @@ Lignes sans boîte, séparées par un trait. Grille `auto-fill` de colonnes d'au
 
 Le prix est **toujours** formaté par `formatEuros()` (centimes → euros, arrondi une seule fois).
 
-Toute la carte est cliquable : le lien du nom s'étend sur la ligne (`::after`), le focus entoure la carte (`:focus-within`). Ne pas ajouter d'autre lien ou bouton dans une ligne : il serait recouvert.
+Toute la carte est cliquable : le lien du nom s'étend sur la ligne (`::after`), le focus du lien entoure la carte (`:has(… a:focus)`). Seul autre bouton d'une ligne : le cœur des favoris du catalogue (D20), placé au-dessus du lien par la règle `.recipe-row button` (`position: relative; z-index: 1`), sinon il serait recouvert ; il a son propre focus.
+
+Cœur des favoris (D20) : `.icon-button.favorite-button`, glyphe ♡ / ♥ en `--tomato-dark`, `aria-pressed` et libellé neutre « *nom* en favori » ; `aria-busy` pendant la requête (clics ignorés). Sur la fiche, il est à droite du retour dans le bandeau, en carré bordé de 2,5 rem sur fond `--card`. Dans l'encadré des filtres du catalogue, « Mes favoris » est une case `.checkbox` sous les régimes.
 
 ### En-tête de page (titre + action principale)
 

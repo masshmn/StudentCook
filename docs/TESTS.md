@@ -1,6 +1,6 @@
 # Cas de test — Student Cook
 
-> 20 cas à vérifier manuellement avant la soutenance : 13 normaux, 6 limites, 1 piège.
+> 21 cas à vérifier manuellement avant la soutenance : 14 normaux, 6 limites, 1 piège.
 > **Ces cas sont figés avant de coder. Toute modification doit être justifiée et versionnée.**
 >
 > **v2.1 (15/11/2026)** — alignement sur SPEC v2.1 :
@@ -41,10 +41,13 @@
 >
 > **v2.11 (02/12/2026)** — justifié par la décision D19 (copier / imprimer la liste de courses, dépassement #70) :
 > - Ajout de CN13 (texte copié comparé à l'écran, « (pris) », repli, impression, boutons désactivés sur liste vide).
+>
+> **v2.12 (02/12/2026)** — justifié par la décision D20 (recettes favorites, dépassement #67) :
+> - Ajout de CN14 (2 favoris, « Mes favoris » combiné à un régime, rechargement, réinitialisation, modification et suppression, 404 au `curl`).
 
 ---
 
-## Cas normaux (13)
+## Cas normaux (14)
 
 ### CN1 — Créer une recette complète et la voir dans le catalogue
 
@@ -312,6 +315,36 @@
 - Étape 5 : un champ « Copie impossible… » affiche le même texte, déjà sélectionné
 
 **Justification** : le texte et l'impression doivent reprendre exactement l'écran (mêmes données, aucune seconde formule) et rester utilisables quand le presse-papiers est refusé.
+
+---
+
+### CN14 — Recettes favorites et filtre « Mes favoris » (dépassement, D20)
+
+**Pré-requis** : Base réinitialisée (schéma v4, aucun favori). Dans le seed, « Dahl de lentilles corail » est végétarien, « Riz cantonais » ne l'est pas ; aucune des deux n'est planifiée.
+
+**Actions** :
+1. Au catalogue, cliquer sur le cœur de « Dahl de lentilles corail » puis sur celui de « Riz cantonais »
+2. Cocher « Mes favoris », puis activer « Végétarien »
+3. Recharger la page (F5)
+4. Décocher « Végétarien », puis retirer le cœur de « Riz cantonais »
+5. Cliquer sur « Réinitialiser les filtres »
+6. Ouvrir la fiche du Dahl : le cœur est plein ; modifier la recette (temps 35 min) et enregistrer
+7. Remettre le cœur du Riz cantonais (depuis sa fiche), puis supprimer cette recette
+8. Via `curl`, `PUT /api/recipes/9999/favorite` (corps `{}`), puis deux fois `PUT /api/recipes/3/favorite`, puis `GET /api/recipes?favorites=oui`
+9. Au clavier : Tab jusqu'au cœur d'une carte, Entrée ; double-cliquer très vite sur un cœur, puis recharger
+
+**Résultat attendu** :
+- Étape 1 : les deux cœurs sont pleins ; le clic n'ouvre pas la fiche
+- Étape 2 : « 2 recettes » (Dahl et Riz cantonais), puis « 1 recette » (Dahl) ; l'adresse devient `#/recipes?favorites=1`
+- Étape 3 : « Mes favoris » est toujours coché, les deux cœurs sont pleins ; « Végétarien » n'est plus actif (seule la case est gardée) : « 2 recettes »
+- Étape 4 : la carte du Riz cantonais disparaît tout de suite : « 1 recette »
+- Étape 5 : « Mes favoris » est décoché, l'adresse redevient `#/recipes`, les 25 recettes sont affichées (cœur plein seulement sur le Dahl)
+- Étape 6 : après l'enregistrement, le Dahl est toujours favori (fiche et catalogue)
+- Étape 7 : la recette est supprimée ; `GET /api/recipes?favorites=1` ne renvoie que le Dahl (aucun favori orphelin)
+- Étape 8 : code 404 et `{"errors": {"recipe": "Recette introuvable."}}` ; deux fois 200 `{"id": 3, "is_favorite": true}` ; code 422 et `{"errors": {"favorites": "Valeur du filtre « Mes favoris » invalide."}}`
+- Étape 9 : le lecteur d'écran annonce « … en favori, bouton bascule » avec son état (enfoncé ou non) ; la fiche ne s'ouvre pas ; après le double clic, l'état affiché avant et après rechargement est le même
+
+**Justification** : le favori est une donnée de la recette (supprimé avec elle, gardé à la modification) ; le filtre suit la règle ET de F2 et la case survit au rechargement grâce à l'adresse.
 
 ---
 

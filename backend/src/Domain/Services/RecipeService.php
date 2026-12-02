@@ -73,6 +73,14 @@ final class RecipeService
         }
     }
 
+    /** @throws RecipeNotFoundException id inexistant (404) */
+    public function setFavorite(int $id, bool $isFavorite): void
+    {
+        if (!(new RecipeRepository())->setFavorite($id, $isFavorite)) {
+            throw new RecipeNotFoundException();
+        }
+    }
+
     /**
      * @return array{past: int, upcoming: int}
      */
