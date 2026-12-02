@@ -1,7 +1,7 @@
 // Accueil (F5, D10) : aucune donnée propre, il relit le planning (F3), la liste de courses (F4) et le catalogue (F2).
-import { ApiError, get, put } from '../api.js';
+import { get, put } from '../api.js';
 import { formatDateRange, formatPeriod, formatShortWeekday, slotLabel } from '../dates.js';
-import { clearErrors, el, formatEuros, showErrors } from '../dom.js';
+import { clearErrors, el, formatEuros, tryApi } from '../dom.js';
 import { plate, pricePerServing, recipeRow } from '../recipe.js';
 import { pickRecipe } from '../recipePicker.js';
 
@@ -25,19 +25,6 @@ export async function render(container) {
     // Un double clic pendant le chargement des recettes ouvrirait deux fenêtres l'une sur l'autre.
     let isPicking = false;
 
-    /** @returns {Promise<unknown>} la réponse, ou undefined après une erreur affichée en haut de l'écran */
-    async function tryApi(call) {
-        try {
-            return await call();
-        } catch (error) {
-            if (!(error instanceof ApiError)) {
-                throw error;
-            }
-            showErrors(container, error.errors);
-            return undefined;
-        }
-    }
-
     // focus : { date, slot } pour le créneau rempli d'« Aujourd'hui », { freeIndex } pour les créneaux libres.
     async function chooseRecipe(date, slot, focus) {
         if (isPicking) {
@@ -47,14 +34,14 @@ export async function render(container) {
         try {
             clearErrors(container);
             // undefined (erreur affichée) ou null (fenêtre fermée) : rien à enregistrer.
-            const recipe = (await tryApi(() => pickRecipe({ date, slot }))) ?? null;
+            const recipe = (await tryApi(container, () => pickRecipe({ date, slot }))) ?? null;
             if (recipe === null) {
                 return;
             }
             // Même écriture que le Planning (F3) ; sans servings, les portions de la recette (D7).
-            await tryApi(() => put(`/planning/${date}/${slot}`, { recipe_id: recipe.id }));
+            await tryApi(container, () => put(`/planning/${date}/${slot}`, { recipe_id: recipe.id }));
             // Relue même après une erreur : l'écran montre l'état réel du planning.
-            const loaded = await tryApi(load);
+            const loaded = await tryApi(container, load);
             if (loaded === true) {
                 restoreFocus(focus);
             }

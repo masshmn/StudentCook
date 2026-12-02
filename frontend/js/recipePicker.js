@@ -36,13 +36,23 @@ function option(recipe, repeatCount, onChoose) {
  * La fenêtre charge elle-même ses données : un écran appelant ne peut plus oublier les répétitions (D17).
  * @param {{ date: string, slot: string }} options créneau à remplir (AAAA-MM-JJ, « Midi » ou « Soir »)
  * @returns {Promise<Record<string, unknown> | null>} la recette choisie, null si la fenêtre est fermée
+ *   ou si l'utilisateur a changé d'écran pendant le chargement
  * @throws {ApiError} si les recettes ou les répétitions ne se chargent pas (la fenêtre ne s'ouvre pas)
  */
 export async function pickRecipe({ date, slot }) {
     // Relues à chaque ouverture : une recette créée ou supprimée dans un autre onglet est à jour.
     // recipes : du moins cher au plus cher (ordre de GET /api/recipes, F2) ;
     // repetitions : nombre de repas par id de recette dans la semaine du créneau.
-    const [recipes, repetitions] = await Promise.all([get('/recipes'), get(`/planning/counts?date=${date}`)]);
+    // openModal ne surveille la navigation qu'une fois ouverte : un changement d'écran pendant le chargement
+    // ouvrirait sinon la fenêtre sur le nouvel écran, pour un créneau qu'on a quitté.
+    const hashAtOpening = window.location.hash;
+    const [recipes, repetitions] = await Promise.all([
+        get('/recipes'),
+        get(`/planning/counts?${new URLSearchParams({ date })}`),
+    ]);
+    if (window.location.hash !== hashAtOpening) {
+        return null;
+    }
     let chosen = null;
 
     const dialog = el('dialog', { class: 'dialog picker', 'aria-labelledby': 'picker-title' });
