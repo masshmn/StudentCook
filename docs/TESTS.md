@@ -56,6 +56,9 @@
 >
 > **v2.16 (02/12/2026)** — justifié par les ajustements UX de D23 (essai à l'écran) :
 > - CN17 et CN18 : sans budget, le coût de la semaine s'affiche (« Pas de budget ») au lieu de rien ; bouton « Enregistrer » renommé « OK » ; pourcentage attendu dans les chiffres de la jauge.
+>
+> **v2.17 (02/12/2026)** — justifié par la décision D24 (Accueil : changer ou retirer le repas du jour) :
+> - CN8 : étape 5 ajoutée (« Changer » puis « Retirer » depuis l'Accueil).
 
 ---
 
@@ -212,12 +215,14 @@
 2. Dans « Aujourd'hui », sur le Midi, cliquer sur « + Choisir une recette » et choisir « Pâtes au pesto »
 3. Dans « Créneaux libres », cliquer sur « + » d'un autre jour de la semaine et choisir « Salade de pâtes »
 4. Ouvrir l'écran Courses (« Semaine »), puis revenir à l'Accueil par le logo
+5. Dans « Aujourd'hui », sur le Midi, cliquer sur « Changer » et choisir « Salade de pâtes », puis cliquer sur « Retirer »
 
 **Résultat attendu** :
 - Étape 1 : l'Accueil s'affiche ; « Ma semaine » indique 0 / 14 et un message au lieu d'un total ; « Créneaux libres » liste les créneaux d'aujourd'hui à dimanche, sans les jours passés ; « Les moins chères » montre 5 recettes par coût croissant
 - Étape 2 : « Pâtes au pesto » apparaît au Midi d'aujourd'hui (nom cliquable vers la fiche) et le créneau disparaît des « Créneaux libres »
 - Étape 3 : « Ma semaine » indique 2 / 14
 - Étape 4 : le total de « Ma semaine » est **exactement** celui de l'écran Courses de la semaine
+- Étape 5 : après « Changer », « Salade de pâtes » remplace « Pâtes au pesto » et « Ma semaine » reste à 2 / 14 (remplacée, pas ajoutée) ; après « Retirer », le Midi affiche « Rien de prévu », « Ma semaine » indique 1 / 14, le créneau revient dans « Créneaux libres » et le focus est sur « + Choisir une recette » ; le Planning (vue Jour) montre le même état
 
 ---
 

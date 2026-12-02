@@ -1,6 +1,7 @@
 # Spécification fonctionnelle — Student Cook
 
-> Version 2.13.1 — 2 décembre 2026
+> Version 2.14 — 2 décembre 2026
+> Changements v2.14 (D24) : Accueil (F5), « Changer » et « Retirer » sur un repas d'aujourd'hui, sans passer par le Planning.
 > Changements v2.13.1 (D23, ajustements UX) : panneau du budget resserré (champ et boutons sur une ligne, jauge plus épaisse avec pourcentage) ; sans budget, le coût de la période s'affiche seul (« Pas de budget »), sans jauge.
 > Changements v2.13 (D23, dépassement #68) : planning (F3), budget de la semaine et budget du mois, chacun avec sa jauge et une alerte de dépassement.
 > Changements v2.12 (D22, dépassement #69) : fiche recette (F1), mode cuisine (étapes une à une en grand, ingrédients, minuteur).
@@ -305,7 +306,7 @@ Chaque repas planifié est rattaché à une **date** (AAAA-MM-JJ) et à un **cr�
 L'Accueil est la **page de démarrage** : l'adresse vide, le logo et l'entrée « Accueil » (en tête du menu) y mènent. Il n'a pas de données propres : il **réutilise** le planning (F3), la liste de courses (F4) et le tri par coût (F2).
 
 **Blocs** :
-- **Aujourd'hui** : date du jour, puis le Midi et le Soir. Un créneau rempli affiche la recette (nom, temps, coût par portion) avec un lien vers sa fiche ; un créneau vide affiche « Rien de prévu » et « + Choisir une recette » (fenêtre de choix, F3)
+- **Aujourd'hui** : date du jour, puis le Midi et le Soir. Un créneau rempli affiche la recette (nom, temps, coût par portion) avec un lien vers sa fiche ; un créneau vide affiche « Rien de prévu » et « + Choisir une recette » (fenêtre de choix, F3). Un créneau rempli propose aussi « Changer » (même fenêtre, la recette est remplacée, D13) et « Retirer » (le créneau redevient vide), comme le Planning (D24)
 - **Ma semaine** (semaine courante, lundi → dimanche) : nombre de créneaux remplis sur 14, **total de la liste de courses de la semaine** (le même montant que l'écran Courses, « Semaine »), liens « Voir le planning » et « Ouvrir la liste de courses »
 - **Créneaux libres** : les créneaux vides de la semaine courante, **d'aujourd'hui à dimanche** (les jours passés sont ignorés), chacun avec « + » qui ouvre la fenêtre de choix ; s'il n'y en a aucun : « Ta semaine est complète. »
 - **Les moins chères** : les **5 recettes** au plus faible coût par portion (à égalité, par nom), avec un lien vers leur fiche, et un lien « Toutes les recettes »
@@ -314,6 +315,7 @@ L'Accueil est la **page de démarrage** : l'adresse vide, le logo et l'entrée �
 - [ ] L'application s'ouvre sur l'Accueil ; le logo et l'entrée « Accueil » du menu y ramènent
 - [ ] Le bloc « Aujourd'hui » montre les repas planifiés aujourd'hui, Midi et Soir, et les créneaux vides sont clairement identifiables
 - [ ] Choisir une recette depuis l'Accueil l'ajoute au planning (même fenêtre et même règle que F3) et l'Accueil se met à jour
+- [ ] « Changer » et « Retirer » sur un repas d'aujourd'hui modifient le planning (mêmes routes que F3) ; l'Accueil se met à jour (« Ma semaine », « Créneaux libres ») et le focus reste sur le créneau (D24)
 - [ ] « Ma semaine » affiche le bon nombre de créneaux remplis sur 14 et le même total que la liste de courses de la semaine (F4)
 - [ ] « Créneaux libres » ne liste que les créneaux vides d'aujourd'hui à dimanche
 - [ ] « Les moins chères » affiche les 5 recettes au plus faible coût par portion, dans l'ordre croissant
