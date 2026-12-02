@@ -182,3 +182,16 @@
 **Raison** : Une règle, un endroit, un test ; le formulaire n'a rien à revalider puisque la valeur envoyée reste l'identifiant.
 **Coût assumé** : 1 paramètre d'API ; 1 requête par recherche dans une ligne du formulaire ; SPEC (v2.8) et cas de test (CN12, v2.10) mis à jour.
 **Écarté** : Tri par nom ou par prix (prévu par l'issue, retiré pour rester simple : les rayons gardent l'ordre de la SPEC, les noms l'ordre alphabétique) ; filtrer côté navigateur (deuxième règle des accents) ; `<input list>` + `<datalist>` (le navigateur filtre lui-même, sans ignorer les accents, et il faudrait retraduire un texte en identifiant) ; pagination (44 ingrédients).
+
+## D19 — Recettes favorites : colonne, routes idempotentes, filtre gardé dans l'adresse (02/12/2026) — dépassement
+
+**Contexte** : Issue #67. Retrouver vite les recettes qu'on refait souvent, sans compte (un seul utilisateur).
+**Choix** :
+- **Stockage** : colonne `recipes.is_favorite` (0/1, `CHECK`), comme les drapeaux de régime ; schéma v4 (`--reset` nécessaire). Supprimer la recette supprime son favori avec la ligne ; `create()` et `update()` ne l'écrivent pas : une recette créée n'est pas favorite, une recette modifiée le reste.
+- **API** : `PUT /api/recipes/{id}/favorite` ajoute, `DELETE` retire ; les deux répondent 200 `{"id", "is_favorite"}`, même réponse si la demande est répétée (idempotent) ; id inexistant → 404 « Recette introuvable. ». Simple écriture d'une ligne, sans transaction ; `RecipeService::setFavorite()` traduit l'id inexistant en 404, comme `delete()`. `is_favorite` est renvoyé dans la liste et dans la fiche.
+- **Filtre** : paramètre `favorites=1` de `GET /api/recipes`, combiné aux autres filtres (ET logique) dans `RecipeFilterService` ; vide = inactif, autre valeur → 422. Le tri ne change pas (coût puis nom).
+- **Écran** : un vrai `<button>` cœur avec `aria-pressed` et un libellé neutre (« … en favori » : c'est `aria-pressed` qui dit l'état ; « Ajouter … » annoncé « enfoncé » se contredirait), sur chaque carte du catalogue (au-dessus du lien étendu : le clic n'ouvre pas la fiche) et sur la fiche. Tant que la requête n'a pas répondu, les clics sont ignorés (`aria-busy`, et non `disabled`, qui ferait perdre le focus au clavier) : pas de réponses dans le désordre, l'état affiché est celui enregistré. Avec « Mes favoris » coché, retirer un cœur enlève la carte sur place, sans relire le catalogue ; le compteur suit et le focus passe au cœur suivant.
+- **Case « Mes favoris » gardée dans l'adresse** (`#/recipes?favorites=1`, `replaceState`, comme la période du planning en D16) : elle reste cochée après rechargement. Les autres filtres ne sont pas gardés (non demandé).
+**Raison** : Le moins de code possible pour une information par recette ; une règle de filtre, un endroit, testable au `curl`.
+**Coût assumé** : 1 colonne, 2 routes, 1 paramètre ; SPEC (v2.9), DATA_MODEL et cas de test (CN13) mis à jour.
+**Écarté** : Table `favorites` (jointure et `CASCADE` pour un seul booléen) ; route qui inverse l'état (« toggle » : deux clics rapides donnent un résultat imprévisible) ; `localStorage` pour les favoris ou la case (invisible au serveur, perdu d'un navigateur à l'autre) ; cœur dans la fenêtre de choix, à l'Accueil ou dans la liste de courses (hors périmètre de l'issue).

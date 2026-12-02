@@ -14,9 +14,10 @@ use Throwable;
 // Pas d'ORDER BY sur les noms : COLLATE NOCASE ignore les accents, le tri est fait par NameSorter.
 final class RecipeRepository extends AbstractRepository
 {
-    // image est lue mais jamais écrite par create() / update() : seul le seed la renseigne (D12).
+    // image et is_favorite sont lues mais jamais écrites par create() / update() :
+    // l'image vient du seed (D12), le favori de setFavorite() (D19).
     private const RECIPE_COLUMNS = 'id, name, prep_time, servings,
-        is_vegetarian, is_vegan, is_gluten_free, is_halal, image';
+        is_vegetarian, is_vegan, is_gluten_free, is_halal, image, is_favorite';
 
     /** @return list<array<string, int|string|null>> toutes les recettes, sans ordre garanti */
     public function findAll(): array
@@ -177,6 +178,15 @@ final class RecipeRepository extends AbstractRepository
             }
             throw $exception;
         }
+    }
+
+    /** @return bool false si l'id n'existe pas */
+    public function setFavorite(int $id, bool $isFavorite): bool
+    {
+        $statement = $this->pdo->prepare('UPDATE recipes SET is_favorite = :is_favorite WHERE id = :id');
+        $statement->execute(['id' => $id, 'is_favorite' => (int) $isFavorite]);
+        // SQLite compte les lignes trouvées, même si la valeur ne change pas : 0 = id inexistant.
+        return $statement->rowCount() > 0;
     }
 
     /**

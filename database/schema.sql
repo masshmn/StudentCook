@@ -37,6 +37,7 @@ CREATE TABLE recipes (
     -- Nom de fichier simple (minuscules, chiffres, tirets) : aucun « / » ni « .. » ne peut sortir du dossier.
     image TEXT CHECK(image IS NULL OR (image GLOB '[a-z0-9]*.webp'
         AND substr(image, 1, length(image) - 5) NOT GLOB '*[^a-z0-9-]*')),
+    is_favorite INTEGER NOT NULL DEFAULT 0 CHECK(is_favorite IN (0, 1)),
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CHECK(is_vegan = 0 OR is_vegetarian = 1) -- végan ⇒ végétarien
 );

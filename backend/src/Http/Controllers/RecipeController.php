@@ -84,6 +84,26 @@ final class RecipeController extends AbstractController
         http_response_code(204);
     }
 
+    // PUT /api/recipes/{id}/favorite (D19) : idempotent, même réponse si le favori existe déjà.
+    /** @param array<string, mixed> $body corps JSON imposé par le routeur pour un PUT, non utilisé */
+    public function favorite(int $id, array $body): void
+    {
+        $this->setFavorite($id, true);
+    }
+
+    // DELETE /api/recipes/{id}/favorite (D19)
+    public function unfavorite(int $id): void
+    {
+        $this->setFavorite($id, false);
+    }
+
+    private function setFavorite(int $id, bool $isFavorite): void
+    {
+        (new RecipeService())->setFavorite($id, $isFavorite);
+
+        $this->json(['id' => $id, 'is_favorite' => $isFavorite]);
+    }
+
     /**
      * Champs communs à la liste, au détail et au planning ; les drapeaux SQLite (0/1) deviennent des booléens JSON.
      *
@@ -103,6 +123,7 @@ final class RecipeController extends AbstractController
             'is_vegan' => (bool) $recipe['is_vegan'],
             'is_gluten_free' => (bool) $recipe['is_gluten_free'],
             'is_halal' => (bool) $recipe['is_halal'],
+            'is_favorite' => (bool) $recipe['is_favorite'],
         ];
     }
 }

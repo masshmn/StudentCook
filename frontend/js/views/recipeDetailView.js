@@ -2,7 +2,7 @@ import { get, post, remove, ApiError } from '../api.js';
 import { el, formatEuros, clearErrors, confirmDialog, setNotice, showErrors } from '../dom.js';
 import { formatLongDay, formatShortDay } from '../dates.js';
 import {
-    SLOTS, dietDots, formatPortions, formatQuantity, formatServings, backButton, plate, recipeNotFound,
+    SLOTS, dietDots, favoriteButton, formatPortions, formatQuantity, formatServings, backButton, plate, recipeNotFound,
 } from '../recipe.js';
 import { thumbnail } from '../ingredientCatalog.js';
 
@@ -237,7 +237,7 @@ export async function render(container, params) {
         // Bandeau beurre avec l'assiette (D8 assoupli) et le retour ; « Modifier la recette » est dans
         // le panneau d'actions, avec « Supprimer » (un seul lien de modification sur la fiche).
         el('div', { class: 'recipe-hero' },
-            el('div', { class: 'recipe-toolbar' }, backButton()),
+            el('div', { class: 'recipe-toolbar' }, backButton(), favoriteButton(recipe, container)),
             plate(recipe, 'plate--large'),
         ),
         el('header', { class: 'recipe-header' },
