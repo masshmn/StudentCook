@@ -204,12 +204,8 @@ export async function render(container, params) {
         isPicking = true;
         try {
             clearErrors(container);
-            // Relues à chaque ouverture : une recette créée ou supprimée dans un autre onglet est à jour.
-            // repetitions : repas déjà planifiés dans la semaine de ce créneau, pour « déjà 2× cette semaine » (D17).
-            const loaded = await tryApi(() => Promise.all([get('/recipes'), get(`/planning/counts?date=${date}`)]));
-            const recipe = loaded === undefined
-                ? null
-                : await pickRecipe({ title: slotLabel(date, slot), recipes: loaded[0], repetitions: loaded[1] });
+            // undefined (erreur affichée) ou null (fenêtre fermée) : rien à enregistrer.
+            const recipe = (await tryApi(() => pickRecipe({ date, slot }))) ?? null;
             if (recipe !== null) {
                 // Sans servings : les portions de la recette choisie (D7), y compris en remplacement.
                 await save(() => put(`/planning/${date}/${slot}`, { recipe_id: recipe.id }), date, slot, 'recipe');
