@@ -354,6 +354,34 @@ Un jour par ligne, Midi et Soir en colonnes ; la ligne du jour courant est surli
 - Recherche (D17) : le champ relit `GET /api/recipes?q=…` (même règle que le catalogue) ; le nombre de résultats est annoncé dans un `role="status"` masqué. Entrée n'est pas envoyée au formulaire (elle fermerait la fenêtre).
 - Compteur de répétitions (D17) : « déjà 2× cette semaine » (`.picker__repeat`, en encre et en gras) dans la ligne de détails, seulement si la recette est déjà planifiée dans la semaine du créneau choisi (lundi → dimanche, `GET /api/planning/counts?date=…`) ; il est lu avec les détails (`aria-describedby`). Ce nombre compte aussi le repas du créneau qu'on remplace avec « Changer ».
 
+### Mode cuisine (D22, `openCookMode()` dans `js/cookMode.js`)
+
+```html
+<dialog class="cook-mode" aria-labelledby="cook-title">
+  <div class="cook-mode__header">
+    <div><p class="cook-mode__eyebrow">Mode cuisine</p><h2 id="cook-title">Gratin dauphinois</h2></div>
+    <button type="button" class="button button--outline">Quitter</button>
+  </div>
+  <div class="cook-mode__layout">
+    <section class="cook-mode__step" aria-live="polite">
+      <p class="cook-mode__progress">Étape 2 sur 4</p>
+      <p class="cook-mode__text">Frotter le plat avec l'ail…</p>
+    </section>
+    <div class="cook-mode__tools">
+      <details class="box cook-mode__ingredients"><summary>Ingrédients · pour 3 personnes</summary><ul>…</ul></details>
+      <section class="box cook-timer" aria-labelledby="cook-timer-title">… <output class="cook-timer__display">04:59</output> …
+        <p class="cook-timer__message" role="alert"></p></section>
+    </div>
+  </div>
+  <div class="cook-mode__nav">
+    <button type="button" class="button button--outline">← Précédent</button>
+    <button type="button" class="button button--tomato">Suivant →</button>
+  </div>
+</dialog>
+```
+
+Ouvert par « Cuisiner » (`.button.button--tomato.button--small`), à droite du titre « Étapes » de la fiche. `<dialog>` modal plein écran (fond papier, sans bordure), même cycle de vie que les autres fenêtres (`openModal()` : Échap ferme, focus rendu à « Cuisiner »). Texte de l'étape en `--text-xxl` (`--text-xl` sur mobile) ; « Précédent » / « Suivant » pleine largeur, 3,5 rem de haut ; « Suivant » devient « Terminer ✓ » à la dernière étape. Seul `.cook-mode__layout` défile. Fin du minuteur : `.cook-timer--done` (cadre et chiffres `--tomato-dark`, clignotement bref retiré si `prefers-reduced-motion`) et « Temps écoulé ! » dans `.cook-timer__message` (`role="alert"`). Durée invalide : message sous le champ Minutes (`showFieldError()`).
+
 ### Planning : calendrier du mois
 
 ```html
