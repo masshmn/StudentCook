@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace StudentCook\Http\Controllers;
 
 use StudentCook\Domain\Exceptions\AppException;
+use StudentCook\Domain\Exceptions\PhotoNotFoundException;
 use StudentCook\Domain\Exceptions\RecipeIsPlannedException;
 use StudentCook\Domain\Exceptions\RecipeNameTakenException;
 use StudentCook\Domain\Exceptions\RecipeNotFoundException;
@@ -18,6 +19,7 @@ final class ErrorController extends AbstractController
     private const STATUS_BY_EXCEPTION = [
         ValidationException::class      => 422,
         RecipeNotFoundException::class  => 404,
+        PhotoNotFoundException::class   => 404,
         RecipeIsPlannedException::class => 409,
         RecipeNameTakenException::class => 409,
         SlotTakenException::class       => 409,

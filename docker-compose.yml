@@ -9,7 +9,7 @@ services:
       - ./backend:/app/backend
       - ./frontend:/app/frontend
       - ./database:/app/database
-      # Fichier SQLite dans un volume Docker (jamais dans le dépôt).
+      # Fichier SQLite et photos des recettes (D19) dans un volume Docker (jamais dans le dépôt).
       - db-data:/app/database/data
 
 volumes:

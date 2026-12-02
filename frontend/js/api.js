@@ -26,7 +26,10 @@ function isErrorObject(value) {
 
 async function request(method, path, body) {
     const options = { method, headers: { Accept: 'application/json' } };
-    if (body !== undefined) {
+    if (body instanceof Blob) {
+        // Fichier envoyé tel quel (D19) : le serveur lit son type dans le contenu, pas dans l'en-tête.
+        options.body = body;
+    } else if (body !== undefined) {
         options.headers['Content-Type'] = 'application/json';
         options.body = JSON.stringify(body);
     }
@@ -66,5 +69,7 @@ export const get = (path) => request('GET', path);
 export const post = (path, body) => request('POST', path, body ?? {});
 /** @param {string} path @param {object} [body] @returns {Promise<unknown>} */
 export const put = (path, body) => request('PUT', path, body ?? {});
+/** Envoie un fichier comme corps de la requête (photo d'une recette, D19). @param {string} path @param {File} file @returns {Promise<unknown>} */
+export const putFile = (path, file) => request('PUT', path, file);
 /** @param {string} path @returns {Promise<unknown>} */
 export const remove = (path) => request('DELETE', path);

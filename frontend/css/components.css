@@ -1619,6 +1619,24 @@ textarea:focus-visible {
     margin-top: calc(-1 * var(--space-2));
 }
 
+/* Photo du plat (D19) : aperçu dans l'assiette, telle qu'elle s'affichera, à gauche des contrôles. */
+.photo-field {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+}
+
+.photo-field__preview {
+    width: 6rem;
+    height: 6rem;
+}
+
+.photo-field__controls {
+    flex: 1 1 14rem;
+    align-items: flex-start;
+}
+
 .recipe-form__panel,
 .recipe-detail__panel,
 .shopping-summary {

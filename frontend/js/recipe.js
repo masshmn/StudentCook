@@ -1,5 +1,5 @@
 // Affichage d'une recette, partagé par la liste, le détail (et plus tard la liste de courses).
-import { el, formatEuros, localImage } from './dom.js';
+import { el, formatEuros } from './dom.js';
 
 /**
  * Bouton « ← » : vers la liste des recettes par défaut, vers la fiche depuis le formulaire de modification.
@@ -24,13 +24,21 @@ export const recipeNotFound = () => [
 ];
 
 /**
- * Assiette décorative : image du plat si le seed en fournit une (D12), sinon l'initiale du nom
- * (recette créée par l'utilisateur, ou plat sans image). Décorative : le nom est déjà écrit à côté.
- * @param {{ name: string, image: string|null }} recipe
+ * Adresse de la photo du plat (D19) ; ?v= change à chaque envoi : une photo remplacée s'affiche tout de suite.
+ * @param {{ id: number, image: string }} recipe
+ * @returns {string}
+ */
+export const photoUrl = ({ id, image }) => `/api/recipes/${id}/photo?v=${encodeURIComponent(image)}`;
+
+/**
+ * Assiette décorative : photo du plat (seed D12 ou envoyée, D19), sinon l'initiale du nom.
+ * Décorative : le nom est déjà écrit à côté (alt="", le lecteur d'écran le lirait deux fois).
+ * @param {{ id: number, name: string, image: string|null }} recipe
  * @param {string} [modifier] classe en plus (ex. 'plate--large')
  * @returns {HTMLSpanElement}
  */
-export function plate({ name, image }, modifier) {
+export function plate(recipe, modifier) {
+    const { name, image } = recipe;
     // [...name][0] : premier caractère entier (charAt couperait un emoji en deux) ; '' si le nom est vide.
     const initial = ([...name][0] ?? '').toUpperCase();
     const span = el('span', { class: modifier === undefined ? 'plate' : `plate ${modifier}`, 'aria-hidden': 'true' });
@@ -39,7 +47,10 @@ export function plate({ name, image }, modifier) {
         return span;
     }
     span.classList.add('plate--image');
-    span.append(localImage('recipes', image, {
+    span.append(el('img', {
+        src: photoUrl(recipe),
+        alt: '',
+        loading: 'lazy',
         class: 'plate__image',
         onError: () => {
             span.classList.remove('plate--image');

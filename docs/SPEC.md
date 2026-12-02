@@ -1,6 +1,7 @@
 # Spécification fonctionnelle — Student Cook
 
-> Version 2.8 — 2 décembre 2026
+> Version 2.9 — 2 décembre 2026
+> Changements v2.9 (D19, dépassement #45) : photo du plat facultative dans le formulaire de recette (F1) : ajouter, remplacer ou retirer, aussi pour un plat du seed ; affichée partout où l'assiette l'est.
 > Changements v2.8 (D18, dépassement #42) : recherche d'ingrédients par nom (F0, écran Ingrédients et liste déroulante du formulaire de recette).
 > Changements v2.7.1 : section « Version minimale livrable » écrite noir sur blanc (§2.0) ; jusque-là, elle n'existait que dans l'ordre du backlog (issues #4 → #17).
 > Changements v2.7 (D17, dépassement #41) : recherche de recettes par nom (F2, catalogue et fenêtre de choix), compteur « déjà n× cette semaine » dans la fenêtre de choix (F3).
@@ -78,7 +79,7 @@ Les ingrédients forment un **référentiel fixe** fourni par `database/seed.sql
 **afin de** choisir mes plats de la semaine
 
 **Écran principal** : Liste des recettes avec :
-- Image du plat pour les 25 recettes du seed ; sinon, assiette avec l'initiale du nom (D8, D12)
+- Photo du plat (image du seed, D12, ou photo envoyée, D19) ; sinon, assiette avec l'initiale du nom (D8)
 - Nom de la recette
 - Temps de préparation (en minutes)
 - Nombre de portions
@@ -94,6 +95,7 @@ Les ingrédients forment un **référentiel fixe** fourni par `database/seed.sql
 - Créer une recette complète (nom, temps, portions, régimes, ingrédients, étapes)
   - Chaque ingrédient est **choisi dans la liste du référentiel (F0)** puis on saisit sa quantité
 - Modifier une recette (remplacement complet des ingrédients et étapes)
+- Ajouter, remplacer ou retirer la **photo du plat**, facultative, depuis le formulaire de création ou de modification (D19)
 - Supprimer une recette, après confirmation, depuis sa fiche (refusée si elle est planifiée aujourd'hui ou plus tard ; ses repas passés sont supprimés avec elle — D11)
 - Voir le détail d'une recette
 
@@ -106,7 +108,12 @@ Les ingrédients forment un **référentiel fixe** fourni par `database/seed.sql
 - [ ] Je peux modifier tous les champs d'une recette existante
 - [ ] La suppression d'une recette planifiée dans un repas à venir affiche un message d'erreur (409) ; une recette planifiée seulement dans le passé se supprime
 - [ ] Les drapeaux régime sont clairement visibles (icônes ou badges)
-- [ ] Une recette du seed affiche l'image de son plat (catalogue, fiche, planning, fenêtre de choix) ; une recette créée garde l'initiale, et la modifier ne change pas l'image (D12)
+- [ ] Une recette du seed affiche l'image de son plat (catalogue, fiche, planning, fenêtre de choix) ; une recette créée sans photo garde l'initiale, et modifier ses champs ne change pas l'image (D12)
+- [ ] Le formulaire propose un champ facultatif « Photo du plat » : JPEG, PNG ou WebP, 8 Mo au plus, avec un aperçu avant l'enregistrement ; une photo existante (envoyée ou du seed) peut être remplacée ou retirée (D19)
+- [ ] La photo s'affiche dans le catalogue, sur la fiche, dans le planning, sur l'Accueil et dans la fenêtre de choix ; sans photo, l'assiette garde l'initiale (D8)
+- [ ] Fichier vide, trop lourd, d'un autre type (vérifié sur le contenu, pas sur l'extension), illisible ou de plus de 16 mégapixels : 422 sur le champ `photo`, message en français, rien n'est enregistré (D19)
+- [ ] La photo est ré-encodée par le serveur (WebP, 384 px au plus, comme les plats du seed), à l'endroit même si le téléphone l'a enregistrée couchée : les métadonnées (dont la position GPS) ne sont pas gardées (D19)
+- [ ] Supprimer une recette supprime sa photo ; remplacer ou retirer une photo supprime l'ancien fichier ; `php database/init.php --reset` vide le dossier des photos (D19)
 
 ---
 
@@ -286,7 +293,7 @@ L'Accueil est la **page de démarrage** : l'adresse vide, le logo et l'entrée �
 
 ## 3. Hors périmètre (interdit dans le MVP)
 
-- Photo du frigo / reconnaissance d'ingrédients
+- Photo du frigo / reconnaissance d'ingrédients (la photo d'un plat, D19, n'est qu'une illustration)
 - Calcul nutritionnel (calories, macros)
 - Conversion d'unités automatique (on garde l'unité d'origine)
 - Intégration Too Good To Go ou autres API externes

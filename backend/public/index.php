@@ -7,6 +7,7 @@ use StudentCook\Http\Controllers\ErrorController;
 use StudentCook\Http\Controllers\IngredientController;
 use StudentCook\Http\Controllers\PlanningController;
 use StudentCook\Http\Controllers\RecipeController;
+use StudentCook\Http\Controllers\RecipePhotoController;
 use StudentCook\Http\Controllers\ShoppingController;
 
 require dirname(__DIR__) . '/bootstrap.php';
@@ -26,6 +27,9 @@ const API_ROUTES = [
     ['POST', '/api/recipes', RecipeController::class, 'store'],
     ['PUT', '/api/recipes/{id}', RecipeController::class, 'update'],
     ['DELETE', '/api/recipes/{id}', RecipeController::class, 'destroy'],
+    ['GET', '/api/recipes/{id}/photo', RecipePhotoController::class, 'show'],
+    ['PUT', '/api/recipes/{id}/photo', RecipePhotoController::class, 'store'],
+    ['DELETE', '/api/recipes/{id}/photo', RecipePhotoController::class, 'destroy'],
     ['GET', '/api/planning', PlanningController::class, 'index'],
     ['GET', '/api/planning/counts', PlanningController::class, 'counts'],
     ['POST', '/api/planning', PlanningController::class, 'store'],
@@ -38,6 +42,9 @@ const API_ROUTES = [
 ];
 
 const JSON_BODY_METHODS = ['POST', 'PUT', 'PATCH'];
+
+// Seule route dont le corps n'est pas du JSON : le fichier de la photo, lu par son Controller (D19).
+const FILE_BODY_ROUTE = ['PUT', '/api/recipes/{id}/photo'];
 
 const STATIC_MIME_TYPES = [
     'html' => 'text/html; charset=utf-8',
@@ -115,10 +122,21 @@ function sendSecurityHeaders(): void
     header('Referrer-Policy: no-referrer');
 }
 
+/**
+ * Pas d'exigence de Content-Type pour l'envoi de photo : un PUT n'est jamais une requête « simple »,
+ * le navigateur demande toujours l'accord du serveur (CORS, refusé) avant de l'envoyer depuis un autre site.
+ */
+function isFileUpload(string $httpMethod, string $requestPath): bool
+{
+    [$fileMethod, $filePath] = FILE_BODY_ROUTE;
+    return $httpMethod === $fileMethod && preg_match(routePatternToRegex($filePath), $requestPath) === 1;
+}
+
 function dispatchApi(string $httpMethod, string $requestPath): void
 {
+    $isFileUpload = isFileUpload($httpMethod, $requestPath);
     // Avant la recherche de route : toutes les routes d'écriture, présentes et futures, sont protégées.
-    if (in_array($httpMethod, JSON_BODY_METHODS, true) && !hasJsonContentType()) {
+    if (in_array($httpMethod, JSON_BODY_METHODS, true) && !$isFileUpload && !hasJsonContentType()) {
         (new ErrorController())->unsupportedMediaType();
         return;
     }
@@ -133,7 +151,7 @@ function dispatchApi(string $httpMethod, string $requestPath): void
 
         $arguments = routeArguments($routePath, array_slice($matches, 1));
 
-        if (in_array($httpMethod, JSON_BODY_METHODS, true)) {
+        if (in_array($httpMethod, JSON_BODY_METHODS, true) && !$isFileUpload) {
             $requestBody = readJsonObjectBody();
             if ($requestBody === null) {
                 (new ErrorController())->invalidJson();
