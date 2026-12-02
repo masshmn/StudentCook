@@ -2,10 +2,9 @@
 // seules les cases à cocher sont enregistrées, par période.
 import { ApiError, get, put, remove } from '../api.js';
 import { clearErrors, el, formatEuros, showErrors, showNotice } from '../dom.js';
-import { formatPeriod } from '../dates.js';
 import { groupByAisle, thumbnail } from '../ingredientCatalog.js';
 import { formatQuantity } from '../recipe.js';
-import { shoppingText } from '../shoppingText.js';
+import { periodLabel, shoppingText } from '../shoppingText.js';
 
 // Valeurs de l'API (?period=) et libellés du sélecteur (SPEC, D14) ; « Semaine » par défaut.
 const PERIODS = [
@@ -57,7 +56,7 @@ export async function render(container) {
     const subtitle = el('p', { class: 'page-header__subtitle' });
     const buttons = PERIODS.map(({ value, label }) => el('button', { type: 'button', 'aria-pressed': 'false' }, label));
     const list = el('div');
-    // Copier / imprimer (D19) : désactivés tant qu'aucune liste non vide n'est affichée.
+    // Copier / imprimer (D19) : actifs seulement sur une liste non vide, à jour (voir updateActions).
     const copyButton = el('button', {
         type: 'button', class: 'button button--outline', disabled: true, onClick: () => copy(),
     }, 'Copier la liste');
@@ -84,7 +83,12 @@ export async function render(container) {
     // autre période échoue ou tarde, les cases et les compteurs restent ceux de la liste visible.
     let displayedPeriod = null;
     // Dernière réponse de l'API pour la liste affichée, relue après chaque case : seule source du texte copié (D19).
+    // Changée uniquement par setDisplayedShopping().
     let displayedShopping = null;
+    // Pendant un changement de période ou l'enregistrement d'une case, displayedShopping ne correspond plus
+    // à l'écran : copier ou imprimer donnerait une autre liste (D19).
+    let isLoading = false;
+    let pendingChecks = 0;
     // Compteurs du ticket, mis à jour après chaque case sans reconstruire la liste (le focus reste sur la case).
     const basket = el('span');
     const remaining = el('span');
@@ -99,16 +103,23 @@ export async function render(container) {
         const request = ++lastSummaryRequest;
         const shopping = await get(`/shopping?period=${period}`);
         if (request === lastSummaryRequest && period === displayedPeriod) {
-            displayedShopping = shopping;
+            setDisplayedShopping(shopping);
             updateSummary(shopping);
         }
     }
 
+    function updateActions() {
+        const unavailable = displayedShopping === null || displayedShopping.items.length === 0
+            || isLoading || pendingChecks > 0;
+        copyButton.disabled = unavailable;
+        printButton.disabled = unavailable;
+    }
+
+    /** Seul point de mise à jour de la liste copiée : le texte de repli, s'il est affiché, serait périmé. */
     function setDisplayedShopping(shopping) {
         displayedShopping = shopping;
         copyFallback.replaceChildren();
-        copyButton.disabled = shopping.items.length === 0;
-        printButton.disabled = shopping.items.length === 0;
+        updateActions();
     }
 
     // localhost est un contexte sécurisé : navigator.clipboard y existe, mais la permission peut être refusée.
@@ -153,19 +164,34 @@ export async function render(container) {
         // État voulu, lu avant la requête : un 2e clic pendant l'attente ne fausse pas le retour en arrière.
         const wanted = checkbox.checked;
         const path = `/shopping/checks/${item.ingredient_id}?period=${period}`;
+        pendingChecks += 1;
+        updateActions();
         try {
-            await (wanted ? put(path) : remove(path));
-        } catch (error) {
-            // Échec de l'enregistrement seulement : la case reprend son état d'avant le clic.
-            checkbox.checked = !wanted;
-            showApiError(error);
-            return;
-        }
-        try {
-            await refreshSummary(period);
-        } catch (error) {
-            // La case est enregistrée : on la laisse, seuls les compteurs n'ont pas pu être relus.
-            showApiError(error);
+            try {
+                await (wanted ? put(path) : remove(path));
+            } catch (error) {
+                // Échec de l'enregistrement seulement : la case reprend son état d'avant le clic.
+                checkbox.checked = !wanted;
+                showApiError(error);
+                return;
+            }
+            // Case enregistrée : le texte copié la suit même si la relecture ci-dessous échoue.
+            if (period === displayedPeriod) {
+                setDisplayedShopping({
+                    ...displayedShopping,
+                    items: displayedShopping.items.map((line) => (
+                        line.ingredient_id === item.ingredient_id ? { ...line, checked: wanted } : line)),
+                });
+            }
+            try {
+                await refreshSummary(period);
+            } catch (error) {
+                // La case est enregistrée : on la laisse, seuls les compteurs n'ont pas pu être relus.
+                showApiError(error);
+            }
+        } finally {
+            pendingChecks -= 1;
+            updateActions();
         }
     }
 
@@ -181,7 +207,18 @@ export async function render(container) {
 
     async function show(period) {
         const request = ++lastRequest;
-        const shopping = await get(`/shopping?period=${period}`);
+        isLoading = true;
+        updateActions();
+        let shopping;
+        try {
+            shopping = await get(`/shopping?period=${period}`);
+        } finally {
+            // Échec : la liste visible reste celle d'avant, ses boutons redeviennent utilisables.
+            if (request === lastRequest) {
+                isLoading = false;
+                updateActions();
+            }
+        }
         if (request !== lastRequest) {
             return;
         }
@@ -192,8 +229,7 @@ export async function render(container) {
             button.setAttribute('aria-pressed', String(PERIODS[index].value === period));
         });
 
-        // « repas » est invariable : « 1 repas », « 9 repas » (D14).
-        subtitle.textContent = `${formatPeriod(shopping.period)} · ${shopping.meal_count} repas`;
+        subtitle.textContent = periodLabel(shopping);
 
         if (shopping.items.length === 0) {
             // CL3 : un message et un lien plutôt qu'un tableau vide.

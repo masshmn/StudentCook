@@ -291,7 +291,12 @@ h1:has(+ .subtitle) {
         padding: 0;
     }
 
-    /* Un rayon reste entier sur une page. */
+    /* Un rayon reste entier sur une page : break-inside n'est pas toujours respecté dans une rangée flex,
+       d'où la mise en page en bloc (ticket sous la liste). */
+    .shopping-layout {
+        display: block;
+    }
+
     .aisle,
     .shopping-summary {
         break-inside: avoid;
