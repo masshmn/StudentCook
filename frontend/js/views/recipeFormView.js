@@ -153,7 +153,7 @@ function readRecipe(form, ingredientList, stepList) {
 const REMOVE_PHOTO = 'remove';
 
 /**
- * Champ « Photo du plat » (D19) : aperçu dans l'assiette, telle qu'elle s'affichera.
+ * Champ « Photo du plat » (D21) : aperçu dans l'assiette, telle qu'elle s'affichera.
  * Aperçu lu avec FileReader (adresse data:, déjà permise par la CSP, pas de blob:).
  * change() : null (rien à faire), le File choisi, ou REMOVE_PHOTO.
  * @param {{ id: number, name: string, image: string|null }|null} recipe recette modifiée, null pour une création
@@ -227,7 +227,7 @@ function createPhotoField(recipe) {
     return { element, change: () => change };
 }
 
-/** Envoie, remplace ou retire la photo une fois la recette enregistrée (routes séparées, D19). */
+/** Envoie, remplace ou retire la photo une fois la recette enregistrée (routes séparées, D21). */
 async function savePhoto(recipeId, change) {
     if (change instanceof File) {
         await putFile(`/recipes/${recipeId}/photo`, change);

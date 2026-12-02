@@ -9,7 +9,7 @@ declare(strict_types=1);
  *   php database/init.php --reset  supprime la base et la recrée à l'identique depuis le seed
  *
  * À chaque création de la base, database/data/photos/ est vidé puis reçoit une copie des images des
- * plats du seed (D19) : --reset supprime donc les photos envoyées. frontend/img/recipes/ n'est que lu.
+ * plats du seed (D21) : --reset supprime donc les photos envoyées. frontend/img/recipes/ n'est que lu.
  *
  * Docker lance ce script à chaque démarrage : sans --reset, il ne touche jamais
  * à une base existante (planning et cases cochées conservés).
@@ -23,8 +23,8 @@ require dirname(__DIR__) . '/backend/bootstrap.php';
 
 // Version du schéma, écrite dans PRAGMA user_version. À incrémenter à chaque modification
 // de schema.sql : une base plus ancienne est alors refusée au lieu de provoquer des 500.
-// 4 : images des plats copiées dans database/data/photos/ (D19), absentes d'une base plus ancienne.
-const SCHEMA_VERSION = 4; // 2 : colonne recipes.image ; 3 : colonne ingredients.image (D12)
+// 5 : images des plats copiées dans database/data/photos/ (D21), absentes d'une base plus ancienne.
+const SCHEMA_VERSION = 5; // 2 : colonne recipes.image ; 3 : colonne ingredients.image (D12) ; 4 : recipes.is_favorite (D20)
 
 const SEED_IMAGE_DIRECTORY = __DIR__ . '/../frontend/img/recipes';
 

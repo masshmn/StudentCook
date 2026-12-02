@@ -62,7 +62,7 @@ final class RecipeService
 
     /**
      * D11 : les repas passés partent avec la recette ; un repas à venir restant la bloque (RESTRICT).
-     * D19 : la photo est supprimée après le commit, jamais avant (suppression refusée = photo gardée).
+     * D21 : la photo est supprimée après le commit, jamais avant (suppression refusée = photo gardée).
      *
      * @throws RecipeIsPlannedException repas à venir (409, levée par le Repository)
      * @throws RecipeNotFoundException id inexistant (404)
@@ -74,6 +74,14 @@ final class RecipeService
             throw new RecipeNotFoundException();
         }
         (new RecipePhotoService())->deleteFile($deleted['image']);
+    }
+
+    /** @throws RecipeNotFoundException id inexistant (404) */
+    public function setFavorite(int $id, bool $isFavorite): void
+    {
+        if (!(new RecipeRepository())->setFavorite($id, $isFavorite)) {
+            throw new RecipeNotFoundException();
+        }
     }
 
     /**

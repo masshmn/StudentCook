@@ -9,7 +9,7 @@ use GdImage;
 use StudentCook\Domain\Exceptions\ValidationException;
 
 /**
- * Corps brut de PUT /api/recipes/{id}/photo (D19). Le type est lu dans le contenu :
+ * Corps brut de PUT /api/recipes/{id}/photo (D21). Le type est lu dans le contenu :
  * l'extension et le Content-Type envoyés par le navigateur ne sont jamais consultés.
  */
 final class RecipePhotoValidator

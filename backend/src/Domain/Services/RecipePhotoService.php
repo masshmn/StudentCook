@@ -13,7 +13,7 @@ use StudentCook\Infrastructure\PhotoStorage;
 use Throwable;
 
 /**
- * Photo d'une recette (D19). Le fichier n'est pas transactionnel : nouveau fichier d'abord, base ensuite,
+ * Photo d'une recette (D21). Le fichier n'est pas transactionnel : nouveau fichier d'abord, base ensuite,
  * ancien fichier supprimé seulement après le commit. Une erreur ne laisse jamais la base pointer
  * vers un fichier absent.
  */

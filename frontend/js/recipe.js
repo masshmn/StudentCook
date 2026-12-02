@@ -1,5 +1,6 @@
 // Affichage d'une recette, partagé par la liste, le détail (et plus tard la liste de courses).
-import { el, formatEuros } from './dom.js';
+import { put, remove } from './api.js';
+import { el, formatEuros, tryApi } from './dom.js';
 
 /**
  * Bouton « ← » : vers la liste des recettes par défaut, vers la fiche depuis le formulaire de modification.
@@ -24,14 +25,14 @@ export const recipeNotFound = () => [
 ];
 
 /**
- * Adresse de la photo du plat (D19) ; ?v= change à chaque envoi : une photo remplacée s'affiche tout de suite.
+ * Adresse de la photo du plat (D21) ; ?v= change à chaque envoi : une photo remplacée s'affiche tout de suite.
  * @param {{ id: number, image: string }} recipe
  * @returns {string}
  */
 export const photoUrl = ({ id, image }) => `/api/recipes/${id}/photo?v=${encodeURIComponent(image)}`;
 
 /**
- * Assiette décorative : photo du plat (seed D12 ou envoyée, D19), sinon l'initiale du nom.
+ * Assiette décorative : photo du plat (seed D12 ou envoyée, D21), sinon l'initiale du nom.
  * Décorative : le nom est déjà écrit à côté (alt="", le lecteur d'écran le lirait deux fois).
  * @param {{ id: number, name: string, image: string|null }} recipe
  * @param {string} [modifier] classe en plus (ex. 'plate--large')
@@ -139,13 +140,54 @@ export function recipeSummary(recipe) {
 }
 
 /**
+ * Cœur des favoris (D20), sur les cartes du catalogue et sur la fiche.
+ * Un clic pendant la requête est ignoré : sans réponses dans le désordre, l'état affiché est celui enregistré.
+ * @param {{ id: number, name: string, is_favorite: boolean }} recipe
+ * @param {HTMLElement} errorBox conteneur qui affiche une erreur (404 si la recette a été supprimée entre-temps)
+ * @param {(isFavorite: boolean) => void} [onChange] appelé avec l'état enregistré
+ * @returns {HTMLButtonElement}
+ */
+export function favoriteButton(recipe, errorBox, onChange) {
+    // Libellé neutre : c'est aria-pressed qui dit l'état (« Ajouter… », enfoncé, se contredirait).
+    const button = el('button', {
+        type: 'button',
+        class: 'icon-button favorite-button',
+        'aria-label': `${recipe.name} en favori`,
+    });
+    function show(isFavorite) {
+        button.setAttribute('aria-pressed', String(isFavorite));
+        button.textContent = isFavorite ? '♥' : '♡';
+    }
+
+    button.addEventListener('click', async () => {
+        if (button.hasAttribute('aria-busy')) {
+            return;
+        }
+        button.setAttribute('aria-busy', 'true');
+        const path = `/recipes/${recipe.id}/favorite`;
+        const wanted = button.getAttribute('aria-pressed') !== 'true';
+        const saved = await tryApi(errorBox, () => (wanted ? put(path) : remove(path)));
+        button.removeAttribute('aria-busy');
+        if (saved === undefined) {
+            return;
+        }
+        show(saved.is_favorite);
+        onChange?.(saved.is_favorite);
+    });
+
+    show(recipe.is_favorite);
+    return button;
+}
+
+/**
  * Ligne du catalogue, reprise par « Les moins chères » de l'Accueil. Toute la carte est cliquable :
  * le lien du nom s'étend sur la ligne (voir .recipe-row dans components.css).
  * @param {Record<string, unknown>} recipe
  * @param {'h2' | 'h3'} headingTag niveau sous le titre de la liste (h2 au catalogue, h3 sous un bloc de l'Accueil)
+ * @param {HTMLElement} [action] bouton placé au-dessus du lien étendu (cœur du catalogue, D20)
  * @returns {HTMLLIElement}
  */
-export function recipeRow(recipe, headingTag) {
+export function recipeRow(recipe, headingTag, action) {
     return el('li', { class: 'recipe-row' },
         plate(recipe),
         el('div', { class: 'recipe-row__body' },
@@ -159,6 +201,7 @@ export function recipeRow(recipe, headingTag) {
         ),
         // Coût par personne (maquette : étiquette seule).
         el('span', { class: 'price recipe-row__price' }, formatEuros(recipe.cost_per_serving_cents)),
+        action,
     );
 }
 

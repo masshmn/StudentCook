@@ -8,7 +8,7 @@ use StudentCook\Domain\Services\RecipePhotoService;
 use StudentCook\Http\AbstractController;
 use StudentCook\Http\Validation\RecipePhotoValidator;
 
-// Photo d'une recette (D19). Le corps de PUT est le fichier lui-même, lu ici et non par le routeur.
+// Photo d'une recette (D21). Le corps de PUT est le fichier lui-même, lu ici et non par le routeur.
 final class RecipePhotoController extends AbstractController
 {
     // GET /api/recipes/{id}/photo — 404 si la recette n'existe pas ou n'a pas de photo.

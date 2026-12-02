@@ -30,6 +30,8 @@ const API_ROUTES = [
     ['GET', '/api/recipes/{id}/photo', RecipePhotoController::class, 'show'],
     ['PUT', '/api/recipes/{id}/photo', RecipePhotoController::class, 'store'],
     ['DELETE', '/api/recipes/{id}/photo', RecipePhotoController::class, 'destroy'],
+    ['PUT', '/api/recipes/{id}/favorite', RecipeController::class, 'favorite'],
+    ['DELETE', '/api/recipes/{id}/favorite', RecipeController::class, 'unfavorite'],
     ['GET', '/api/planning', PlanningController::class, 'index'],
     ['GET', '/api/planning/counts', PlanningController::class, 'counts'],
     ['POST', '/api/planning', PlanningController::class, 'store'],
@@ -43,7 +45,7 @@ const API_ROUTES = [
 
 const JSON_BODY_METHODS = ['POST', 'PUT', 'PATCH'];
 
-// Seule route dont le corps n'est pas du JSON : le fichier de la photo, lu par son Controller (D19).
+// Seule route dont le corps n'est pas du JSON : le fichier de la photo, lu par son Controller (D21).
 const FILE_BODY_ROUTE = ['PUT', '/api/recipes/{id}/photo'];
 
 const STATIC_MIME_TYPES = [

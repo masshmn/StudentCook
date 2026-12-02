@@ -1,6 +1,6 @@
 import { get } from '../api.js';
 import { clear, el, formatEuros, showPendingNotice } from '../dom.js';
-import { DIETS, RECIPE_SEARCH, countLabel, recipeRow } from '../recipe.js';
+import { DIETS, RECIPE_SEARCH, countLabel, favoriteButton, recipeRow } from '../recipe.js';
 import { latestSearch, searchField } from '../searchField.js';
 
 // Bornes des curseurs : couvrent le seed (1,15 € à 4,13 €, 15 à 60 min). La position après `max` vaut « Tous »,
@@ -42,9 +42,14 @@ function rangeFilter(id, label, { min, max, step }, format, onChange) {
     };
 }
 
-/** @param {HTMLElement} container */
-export async function render(container) {
-    const filters = { diets: new Set(), max_cost_cents: null, max_prep_time: null };
+/**
+ * @param {HTMLElement} container
+ * @param {{ query: URLSearchParams }} params « Mes favoris » est gardé dans l'adresse (D20)
+ */
+export async function render(container, params) {
+    const filters = {
+        diets: new Set(), max_cost_cents: null, max_prep_time: null, favorites: params.query.get('favorites') === '1',
+    };
 
     // Le nombre de résultats n'est affiché qu'une fois, dans l'encadré des filtres.
     const subtitle = el('p', { class: 'page-header__subtitle' }, 'Du moins cher au plus cher · prix par personne');
@@ -75,6 +80,15 @@ export async function render(container) {
         filters.max_prep_time = value;
         update();
     });
+    const favoritesInput = el('input', {
+        type: 'checkbox',
+        checked: filters.favorites,
+        onChange: () => {
+            filters.favorites = favoritesInput.checked;
+            keepFavoritesInAddress();
+            update();
+        },
+    });
     // Recherche par nom (D17) : même champ et même règle que la fenêtre de choix du planning.
     const search = searchField({ ...RECIPE_SEARCH, onChange: () => update() });
     // Affiché seulement si un filtre est actif (voir update()).
@@ -86,6 +100,7 @@ export async function render(container) {
         search.element,
         el('ul', { class: 'badge-list', 'aria-label': 'Régimes' },
             dietButtons.map((button) => el('li', {}, button))),
+        el('label', { class: 'checkbox filter-panel__favorites' }, favoritesInput, 'Mes favoris'),
         el('div', { class: 'filter-panel__ranges' }, budget.element, prepTime.element),
         el('div', { class: 'filter-panel__footer' }, resultCount, resetButton),
     );
@@ -103,22 +118,55 @@ export async function render(container) {
         if (filters.max_prep_time !== null) {
             params.set('max_prep_time', String(filters.max_prep_time));
         }
+        if (filters.favorites) {
+            params.set('favorites', '1');
+        }
         return params.toString();
+    }
+
+    // replaceState comme le planning (D16) : cocher n'ajoute pas d'entrée à l'historique.
+    function keepFavoritesInAddress() {
+        history.replaceState(null, '', filters.favorites ? '#/recipes?favorites=1' : '#/recipes');
     }
 
     function showResults(recipes, filtered) {
         resultCount.textContent = countLabel(recipes.length);
         if (recipes.length > 0) {
-            results.replaceChildren(el('ul', { class: 'recipe-list' }, recipes.map((recipe) => recipeRow(recipe, 'h2'))));
+            results.replaceChildren(el('ul', { class: 'recipe-list' }, recipes.map((recipe) => {
+                const heart = favoriteButton(recipe, panel, (isFavorite) => {
+                    if (filters.favorites && !isFavorite) {
+                        removeCard(heart);
+                    }
+                });
+                return recipeRow(recipe, 'h2', heart);
+            })));
             return;
         }
         results.replaceChildren(el('div', { class: 'empty-state' }, filtered
             ? [
                 el('p', {}, 'Aucune recette ne correspond à ces filtres.'),
-                el('p', {}, 'Change la recherche, augmente le budget ou le temps, retire un régime ou clique sur « Réinitialiser ».'),
+                el('p', {}, 'Change la recherche, augmente le budget ou le temps, retire un régime ou « Mes favoris », ou clique sur « Réinitialiser ».'),
             ]
             : el('p', {}, 'Aucune recette pour le moment.'),
         ));
+    }
+
+    // « Mes favoris » coché : la carte part tout de suite, sans relire le catalogue ; le focus passe au cœur
+    // suivant (le bouton cliqué disparaît), ou à la case s'il n'en reste aucun.
+    function removeCard(heart) {
+        if (!heart.isConnected) {
+            return; // liste déjà remplacée par une autre recherche
+        }
+        const card = heart.closest('li');
+        const next = card.nextElementSibling ?? card.previousElementSibling;
+        card.remove();
+        if (next === null) {
+            showResults([], true);
+            favoritesInput.focus();
+            return;
+        }
+        resultCount.textContent = countLabel(results.querySelectorAll('.recipe-row').length);
+        next.querySelector('.favorite-button').focus();
     }
 
     // Clics rapprochés (filtres ou frappes) : seule la réponse de la dernière requête est affichée.
@@ -147,6 +195,9 @@ export async function render(container) {
         filters.diets.clear();
         filters.max_cost_cents = null;
         filters.max_prep_time = null;
+        filters.favorites = false;
+        favoritesInput.checked = false;
+        keepFavoritesInAddress();
         dietButtons.forEach((button) => button.setAttribute('aria-pressed', 'false'));
         search.reset();
         budget.reset();

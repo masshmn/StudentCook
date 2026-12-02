@@ -7,7 +7,7 @@ namespace StudentCook\Infrastructure;
 use RuntimeException;
 
 /**
- * Seul endroit qui lit ou écrit les fichiers des photos de recettes (D19), dans le volume de la base.
+ * Seul endroit qui lit ou écrit les fichiers des photos de recettes (D21), dans le volume de la base.
  * Aucun chemin n'est construit avec une donnée reçue : les noms sont générés ici ou lus en base,
  * et refusés s'ils ne respectent pas le CHECK de recipes.image.
  */

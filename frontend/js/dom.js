@@ -166,6 +166,18 @@ export function showPendingNotice(container) {
     }
     const { type, message } = pendingNotice;
     pendingNotice = null;
+    showNotice(container, type, message);
+}
+
+/**
+ * Affiche tout de suite un message en haut du conteneur (ex. « Liste copiée. », D19), annoncé aux
+ * lecteurs d'écran. Remplace le message du même type déjà affiché : deux clics n'empilent rien.
+ * @param {HTMLElement} container
+ * @param {'success' | 'error'} type
+ * @param {string} message
+ */
+export function showNotice(container, type, message) {
+    container.querySelectorAll(`:scope > .notification--${type}`).forEach((node) => node.remove());
     const text = el('p');
     container.prepend(notification(type, text));
     // Région live insérée vide puis remplie : déjà pleine, beaucoup de lecteurs d'écran ne la lisent pas.
@@ -283,7 +295,7 @@ export function formatEuros(cents) {
 
 /**
  * Image locale de frontend/img/ (D12), décorative : le nom est toujours écrit à côté, d'où alt="".
- * Les plats passent par l'API (photoUrl() de recipe.js, D19) : seuls les ingrédients restent ici.
+ * Les plats passent par l'API (photoUrl() de recipe.js, D21) : seuls les ingrédients restent ici.
  * @param {'ingredients'} folder
  * @param {string} file nom venu de la base (CHECK : nom simple), encodé par précaution
  * @param {Object} attributes attributs de el(), dont onError : le repli si l'image ne charge pas

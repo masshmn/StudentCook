@@ -8,7 +8,7 @@
 - **Cahier d'étudiant** : fond papier, encre noire, traits de 1,5 px, ombre décalée pleine (pas de flou), un seul accent fort (tomate) et un surligneur (beurre) réservé aux **prix** (et au bandeau de la fiche, D8 mis à jour).
 - **Lisible avant d'être joli** : contraste AA partout, focus toujours visible, cibles tactiles ≥ 2 rem.
 - **Une seule source de vérité** : toute couleur, taille, espacement ou rayon passe par une variable de `tokens.css`.
-- **Sobriété** : pas d'icône externe, pas de police téléchargée depuis Internet. Seules images : celles des ingrédients et des plats du seed, enregistrées dans le dépôt (`frontend/img/`, D12), et la photo d'un plat envoyée par l'utilisateur, servie par l'API (D19) ; jamais d'image chargée depuis Internet.
+- **Sobriété** : pas d'icône externe, pas de police téléchargée depuis Internet. Seules images : celles des ingrédients et des plats du seed, enregistrées dans le dépôt (`frontend/img/`, D12), et la photo d'un plat envoyée par l'utilisateur, servie par l'API (D21) ; jamais d'image chargée depuis Internet.
 
 ## 2. Variables (`tokens.css`)
 
@@ -150,7 +150,9 @@ Lignes sans boîte, séparées par un trait. Grille `auto-fill` de colonnes d'au
 
 Le prix est **toujours** formaté par `formatEuros()` (centimes → euros, arrondi une seule fois).
 
-Toute la carte est cliquable : le lien du nom s'étend sur la ligne (`::after`), le focus entoure la carte (`:focus-within`). Ne pas ajouter d'autre lien ou bouton dans une ligne : il serait recouvert.
+Toute la carte est cliquable : le lien du nom s'étend sur la ligne (`::after`), le focus du lien entoure la carte (`:has(… a:focus)`). Seul autre bouton d'une ligne : le cœur des favoris du catalogue (D20), placé au-dessus du lien par la règle `.recipe-row button` (`position: relative; z-index: 1`), sinon il serait recouvert ; il a son propre focus.
+
+Cœur des favoris (D20) : `.icon-button.favorite-button`, glyphe ♡ / ♥ en `--tomato-dark`, `aria-pressed` et libellé neutre « *nom* en favori » ; `aria-busy` pendant la requête (clics ignorés). Sur la fiche, il est à droite du retour dans le bandeau, en carré bordé de 2,5 rem sur fond `--card`. Dans l'encadré des filtres du catalogue, « Mes favoris » est une case `.checkbox` sous les régimes.
 
 ### En-tête de page (titre + action principale)
 
@@ -163,6 +165,8 @@ Toute la carte est cliquable : le lien du nom s'étend sur la ligne (`::after`),
   <a class="button button--tomato" href="#/recipes/new">+ Nouvelle recette</a>
 </div>
 ```
+
+Plusieurs actions : les regrouper dans `<div class="page-header__actions">` (écran Courses, D19).
 
 ### Détail d'une recette
 
@@ -412,6 +416,8 @@ Le bouton − est `disabled` à 1.
 
 Écran Courses (#15) : `h1` « Courses » (comme le menu) ; la quantité est alignée à droite, contre le prix (`margin-left: auto`). Sous le `h1`, `.page-header__subtitle` donne la période selon son type et le nombre de repas (« Mardi 24 novembre 2026 · 2 repas », « Du 23 au 29 novembre · 9 repas », « Novembre 2026 · 32 repas », `formatPeriod()` de `js/dates.js`, D14), puis `.segments.shopping-period` « Aujourd'hui | Semaine | Mois ». Chaque ligne a sa case dans le `<label>` (#16). L'en-tête de rayon (`.aisle__title`) se termine par son sous-total `.aisle__total`, calé à droite (`aisle_totals` de l'API, D15). Rayons et ticket sont dans `.shopping-layout` (même mise en page que `.recipe-form`) : `.shopping-layout__main` à gauche, `aside.shopping-summary` à droite, collant au défilement, qui passe sous la liste quand il reste moins de 36rem (téléphone, iPad). Le `.ticket` contient « Dans le panier » (« 3 / 12 ») et « Reste à payer » en `.ticket__line`, puis le `.ticket__total` ; « Reste à payer » vient de l'API (`remaining_cents`, D10, D15). Dans le ticket, sous le total, `.button.button--outline.shopping-summary__reset` « Tout décocher » (D15, pleine largeur, police du texte) ne décoche que la période affichée ; dessous, une note `.field__help.shopping-summary__note` rappelle que les cases sont gardées séparément pour le jour, la semaine et le mois. Sans repas sur la période : `.empty-state` (plus bas).
 
+Copier / imprimer (D19, dépassement #70) : à droite du titre, `.page-header__actions` contient « Copier la liste » et « Imprimer » (`.button.button--outline`), désactivés tant que la liste affichée est vide, pendant un changement de période et pendant l'enregistrement d'une case. La copie réussie affiche « Liste copiée. » (`.notification--success`, `role="status"`, `showNotice()` de `js/dom.js`) ; refusée, elle affiche sous le sélecteur `.field.copy-fallback` : un `<label>` « Copie impossible… » et un `<textarea readonly>` `.copy-fallback__text` (police des chiffres) qui contient le texte, déjà sélectionné. Le texte vient de `shoppingText()` (`js/shoppingText.js`). Impression : bloc `@media print` en fin de `style.css` (menu, commandes, messages et repli masqués ; cases dessinées vides, ligne prise toujours barrée ; `.shopping-layout` en bloc et `break-inside: avoid` sur `.aisle` et le ticket).
+
 Chaque rayon a un en-tête `.aisle__title` : pastille `.aisle-dot` puis le nom, sur un trait noir épais (3 px, `--line`). Les prix `.item__cost` ont une largeur minimale et sont calés à droite, pour que la colonne des quantités ne se décale pas.
 
 `data-aisle` reprend **exactement** la valeur `aisle` de la base (valeurs fixées par le `CHECK`) : la couleur de la pastille en découle, sans table de correspondance en JS. Un article coché est barré.
@@ -460,7 +466,7 @@ La couleur est définie une seule fois : tout élément `[data-aisle]` reçoit `
 <img class="thumbnail" src="/img/ingredients/tomato.webp" alt="" loading="lazy">
 ```
 
-- Carré de 2,5 rem (40 px, minimum lisible au test du 29/11), coins `--radius-s`, contour `--border-thin`, fond `--paper` ; image WebP 256 px. Construite par `localImage()` (`js/dom.js`) ; l'image de l'assiette, elle, vient de `GET /api/recipes/{id}/photo` (`photoUrl()` de `js/recipe.js`, D19).
+- Carré de 2,5 rem (40 px, minimum lisible au test du 29/11), coins `--radius-s`, contour `--border-thin`, fond `--paper` ; image WebP 256 px. Construite par `localImage()` (`js/dom.js`) ; l'image de l'assiette, elle, vient de `GET /api/recipes/{id}/photo` (`photoUrl()` de `js/recipe.js`, D21).
 - Toujours **à côté du nom** : l'image aide, le nom identifie. D'où `alt=""` (le lecteur d'écran lirait le nom deux fois).
 - Une image qui ne charge pas est retirée : la ligne garde son nom, sans icône cassée.
 - Utilisée dans le tableau du référentiel (`th` de la ligne), la liste des ingrédients de la fiche (`.ingredient-row`, avant le nom) et la liste de courses (`.item`, entre la case et le nom). Jamais dans le `<select>` du formulaire.
@@ -522,7 +528,7 @@ Chaque message a un bouton `×` (`.notification__close`). Un succès disparaît 
 - `.remove-button` : `×` sans bordure, avec un `aria-label` explicite.
 - Pas de coût en direct dans le panneau : le coût est calculé côté serveur et affiché sur la fiche. En modification, le panneau montre le coût **enregistré** (`.recipe-form__cost`, `.recipe-form__total`), qui ne suit pas la saisie.
 - Nombre de personnes : libellé « Nombre de personnes » et aide sur toute la largeur de `.recipe-form__identity` (`.recipe-form__identity-help`, reliée par `aria-describedby`) : c'est une donnée de la recette ; c'est le planning (D7) qui adapte les quantités.
-- Photo du plat (D19) : `.box.photo-field` sous l'identité. À gauche, l'aperçu dans une assiette de 6 rem (`.plate.plate--image`, rendu identique au catalogue), masqué sans photo ; à droite, libellé « Photo du plat (facultatif) », champ fichier natif (`accept` JPEG, PNG, WebP), aide « JPEG, PNG ou WebP, 8 Mo au plus… » et bouton `.button--outline.button--small` « Retirer la photo », visible seulement s'il y a une photo. L'aperçu est lu en `data:` (`FileReader`) ; la photo part après l'enregistrement de la recette, et une erreur (422) s'affiche sous le champ.
+- Photo du plat (D21) : `.box.photo-field` sous l'identité. À gauche, l'aperçu dans une assiette de 6 rem (`.plate.plate--image`, rendu identique au catalogue), masqué sans photo ; à droite, libellé « Photo du plat (facultatif) », champ fichier natif (`accept` JPEG, PNG, WebP), aide « JPEG, PNG ou WebP, 8 Mo au plus… » et bouton `.button--outline.button--small` « Retirer la photo », visible seulement s'il y a une photo. L'aperçu est lu en `data:` (`FileReader`) ; la photo part après l'enregistrement de la recette, et une erreur (422) s'affiche sous le champ.
 - Options de la liste déroulante : « Œufs (0,30 € / unité) » (`formatUnitPrice()`, partagé avec l'écran Ingrédients).
 
 ### Notifications et état vide

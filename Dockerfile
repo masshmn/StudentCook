@@ -1,7 +1,7 @@
 FROM php:8.3-cli
 
 # pdo_sqlite et fileinfo sont déjà compilés dans l'image officielle.
-# GD et exif (extensions officielles de PHP, pas des dépendances Composer), pour les photos envoyées (D19) :
+# GD et exif (extensions officielles de PHP, pas des dépendances Composer), pour les photos envoyées (D21) :
 # exif lit le sens de la photo de téléphone, GD la redresse et la ré-encode (EXIF et position GPS supprimés).
 # Les bibliothèques système donnent à GD le JPEG, le PNG et le WebP.
 RUN apt-get update \
@@ -17,7 +17,7 @@ COPY backend/ backend/
 COPY frontend/ frontend/
 COPY database/ database/
 
-# Dossier du fichier SQLite et des photos (D19), monté en volume par docker-compose.yml.
+# Dossier du fichier SQLite et des photos (D21), monté en volume par docker-compose.yml.
 RUN mkdir -p database/data
 
 EXPOSE 8000
