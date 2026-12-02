@@ -76,7 +76,7 @@ CREATE TABLE recipes (
 - Les drapeaux régime sont des booléens (0/1), déclaratifs (cochés par l'utilisateur)
 - `is_halal` : drapeau déclaratif, pas de certification
 - `image` (D12) : nom d'un fichier de `frontend/img/recipes/` (ex. `shakshuka.webp`), écrit dans le seed seulement ; `NULL` = l'assiette affiche l'initiale. Créer ou modifier une recette n'y touche pas. Le `CHECK` n'accepte qu'un nom simple (minuscules, chiffres, tirets), sans `/` ni `..`
-- `is_favorite` (D19, schéma v4) : écrit seulement par `PUT` / `DELETE /api/recipes/{id}/favorite` ; créer une recette le laisse à 0, la modifier n'y touche pas. Le favori disparaît avec la ligne : aucun favori orphelin possible
+- `is_favorite` (D20, schéma v4) : écrit seulement par `PUT` / `DELETE /api/recipes/{id}/favorite` ; créer une recette le laisse à 0, la modifier n'y touche pas. Le favori disparaît avec la ligne : aucun favori orphelin possible
 - Suppression interdite si la recette est référencée dans `meal_planning` (RESTRICT)
 - Le coût par portion est **calculé dynamiquement**, jamais stocké
 

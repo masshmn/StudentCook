@@ -1,6 +1,6 @@
 # Cas de test — Student Cook
 
-> 20 cas à vérifier manuellement avant la soutenance : 13 normaux, 6 limites, 1 piège.
+> 21 cas à vérifier manuellement avant la soutenance : 14 normaux, 6 limites, 1 piège.
 > **Ces cas sont figés avant de coder. Toute modification doit être justifiée et versionnée.**
 >
 > **v2.1 (15/11/2026)** — alignement sur SPEC v2.1 :
@@ -39,12 +39,15 @@
 > **v2.10 (02/12/2026)** — justifié par la décision D18 (recherche d'ingrédients par nom, dépassement #42) :
 > - Ajout de CN12 (recherche sans accent à l'écran Ingrédients et dans le formulaire de recette, aucun résultat, 422 au `curl`).
 >
-> **v2.11 (02/12/2026)** — justifié par la décision D19 (recettes favorites, dépassement #67) :
-> - Ajout de CN13 (2 favoris, « Mes favoris » combiné à un régime, rechargement, réinitialisation, modification et suppression, 404 au `curl`).
+> **v2.11 (02/12/2026)** — justifié par la décision D19 (copier / imprimer la liste de courses, dépassement #70) :
+> - Ajout de CN13 (texte copié comparé à l'écran, « (pris) », repli, impression, boutons désactivés sur liste vide).
+>
+> **v2.12 (02/12/2026)** — justifié par la décision D20 (recettes favorites, dépassement #67) :
+> - Ajout de CN14 (2 favoris, « Mes favoris » combiné à un régime, rechargement, réinitialisation, modification et suppression, 404 au `curl`).
 
 ---
 
-## Cas normaux (13)
+## Cas normaux (14)
 
 ### CN1 — Créer une recette complète et la voir dans le catalogue
 
@@ -294,7 +297,28 @@
 
 ---
 
-### CN13 — Recettes favorites et filtre « Mes favoris » (dépassement, D19)
+### CN13 — Copier et imprimer la liste de courses (dépassement, D19)
+
+**Pré-requis** : Base réinitialisée, planning vide.
+
+**Actions** :
+1. Aller sur l'écran Courses, période « Semaine »
+2. Planifier dans la semaine courante « Pâtes au pesto », « Salade de pâtes » et « Gratin dauphinois », revenir sur Courses (« Semaine »), cocher un ingrédient
+3. Cliquer sur « Copier la liste », coller le texte dans un éditeur
+4. Cliquer sur « Imprimer » et regarder l'aperçu (sans imprimer)
+5. Dans la console du navigateur, rendre la copie impossible (`navigator.clipboard.writeText = () => Promise.reject(new Error('refus'))`), puis cliquer de nouveau sur « Copier la liste »
+
+**Résultat attendu** :
+- Étape 1 : « Copier la liste » et « Imprimer » sont désactivés (liste vide)
+- Étape 3 : « Liste copiée. » s'affiche ; le texte commence par « Liste de courses · » suivi de la période et du nombre de repas (« 3 repas ») ; les rayons sont dans l'ordre de l'écran ; chaque ligne reprend la quantité affichée (pièces arrondies au supérieur) puis le nom ; l'ingrédient coché est suivi de « (pris) » ; la dernière ligne « Total estimé : … » est égale au total du ticket
+- Étape 4 : l'aperçu n'a ni menu, ni boutons, ni sélecteur de période ; les cases sont vides, la ligne cochée est barrée ; aucun rayon n'est coupé entre deux pages
+- Étape 5 : un champ « Copie impossible… » affiche le même texte, déjà sélectionné
+
+**Justification** : le texte et l'impression doivent reprendre exactement l'écran (mêmes données, aucune seconde formule) et rester utilisables quand le presse-papiers est refusé.
+
+---
+
+### CN14 — Recettes favorites et filtre « Mes favoris » (dépassement, D20)
 
 **Pré-requis** : Base réinitialisée (schéma v4, aucun favori). Dans le seed, « Dahl de lentilles corail » est végétarien, « Riz cantonais » ne l'est pas ; aucune des deux n'est planifiée.
 

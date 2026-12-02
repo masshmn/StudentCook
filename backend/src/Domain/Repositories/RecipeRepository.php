@@ -15,7 +15,7 @@ use Throwable;
 final class RecipeRepository extends AbstractRepository
 {
     // image et is_favorite sont lues mais jamais écrites par create() / update() :
-    // l'image vient du seed (D12), le favori de setFavorite() (D19).
+    // l'image vient du seed (D12), le favori de setFavorite() (D20).
     private const RECIPE_COLUMNS = 'id, name, prep_time, servings,
         is_vegetarian, is_vegan, is_gluten_free, is_halal, image, is_favorite';
 

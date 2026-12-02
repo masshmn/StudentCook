@@ -150,9 +150,9 @@ Lignes sans boîte, séparées par un trait. Grille `auto-fill` de colonnes d'au
 
 Le prix est **toujours** formaté par `formatEuros()` (centimes → euros, arrondi une seule fois).
 
-Toute la carte est cliquable : le lien du nom s'étend sur la ligne (`::after`), le focus du lien entoure la carte (`:has(… a:focus)`). Seul autre bouton d'une ligne : le cœur des favoris du catalogue (D19), placé au-dessus du lien par la règle `.recipe-row button` (`position: relative; z-index: 1`), sinon il serait recouvert ; il a son propre focus.
+Toute la carte est cliquable : le lien du nom s'étend sur la ligne (`::after`), le focus du lien entoure la carte (`:has(… a:focus)`). Seul autre bouton d'une ligne : le cœur des favoris du catalogue (D20), placé au-dessus du lien par la règle `.recipe-row button` (`position: relative; z-index: 1`), sinon il serait recouvert ; il a son propre focus.
 
-Cœur des favoris (D19) : `.icon-button.favorite-button`, glyphe ♡ / ♥ en `--tomato-dark`, `aria-pressed` et libellé neutre « *nom* en favori » ; `aria-busy` pendant la requête (clics ignorés). Sur la fiche, il est à droite du retour dans le bandeau, en carré bordé de 2,5 rem sur fond `--card`. Dans l'encadré des filtres du catalogue, « Mes favoris » est une case `.checkbox` sous les régimes.
+Cœur des favoris (D20) : `.icon-button.favorite-button`, glyphe ♡ / ♥ en `--tomato-dark`, `aria-pressed` et libellé neutre « *nom* en favori » ; `aria-busy` pendant la requête (clics ignorés). Sur la fiche, il est à droite du retour dans le bandeau, en carré bordé de 2,5 rem sur fond `--card`. Dans l'encadré des filtres du catalogue, « Mes favoris » est une case `.checkbox` sous les régimes.
 
 ### En-tête de page (titre + action principale)
 
@@ -165,6 +165,8 @@ Cœur des favoris (D19) : `.icon-button.favorite-button`, glyphe ♡ / ♥ en `-
   <a class="button button--tomato" href="#/recipes/new">+ Nouvelle recette</a>
 </div>
 ```
+
+Plusieurs actions : les regrouper dans `<div class="page-header__actions">` (écran Courses, D19).
 
 ### Détail d'une recette
 
@@ -413,6 +415,8 @@ Le bouton − est `disabled` à 1.
 ```
 
 Écran Courses (#15) : `h1` « Courses » (comme le menu) ; la quantité est alignée à droite, contre le prix (`margin-left: auto`). Sous le `h1`, `.page-header__subtitle` donne la période selon son type et le nombre de repas (« Mardi 24 novembre 2026 · 2 repas », « Du 23 au 29 novembre · 9 repas », « Novembre 2026 · 32 repas », `formatPeriod()` de `js/dates.js`, D14), puis `.segments.shopping-period` « Aujourd'hui | Semaine | Mois ». Chaque ligne a sa case dans le `<label>` (#16). L'en-tête de rayon (`.aisle__title`) se termine par son sous-total `.aisle__total`, calé à droite (`aisle_totals` de l'API, D15). Rayons et ticket sont dans `.shopping-layout` (même mise en page que `.recipe-form`) : `.shopping-layout__main` à gauche, `aside.shopping-summary` à droite, collant au défilement, qui passe sous la liste quand il reste moins de 36rem (téléphone, iPad). Le `.ticket` contient « Dans le panier » (« 3 / 12 ») et « Reste à payer » en `.ticket__line`, puis le `.ticket__total` ; « Reste à payer » vient de l'API (`remaining_cents`, D10, D15). Dans le ticket, sous le total, `.button.button--outline.shopping-summary__reset` « Tout décocher » (D15, pleine largeur, police du texte) ne décoche que la période affichée ; dessous, une note `.field__help.shopping-summary__note` rappelle que les cases sont gardées séparément pour le jour, la semaine et le mois. Sans repas sur la période : `.empty-state` (plus bas).
+
+Copier / imprimer (D19, dépassement #70) : à droite du titre, `.page-header__actions` contient « Copier la liste » et « Imprimer » (`.button.button--outline`), désactivés tant que la liste affichée est vide, pendant un changement de période et pendant l'enregistrement d'une case. La copie réussie affiche « Liste copiée. » (`.notification--success`, `role="status"`, `showNotice()` de `js/dom.js`) ; refusée, elle affiche sous le sélecteur `.field.copy-fallback` : un `<label>` « Copie impossible… » et un `<textarea readonly>` `.copy-fallback__text` (police des chiffres) qui contient le texte, déjà sélectionné. Le texte vient de `shoppingText()` (`js/shoppingText.js`). Impression : bloc `@media print` en fin de `style.css` (menu, commandes, messages et repli masqués ; cases dessinées vides, ligne prise toujours barrée ; `.shopping-layout` en bloc et `break-inside: avoid` sur `.aisle` et le ticket).
 
 Chaque rayon a un en-tête `.aisle__title` : pastille `.aisle-dot` puis le nom, sur un trait noir épais (3 px, `--line`). Les prix `.item__cost` ont une largeur minimale et sont calés à droite, pour que la colonne des quantités ne se décale pas.
 

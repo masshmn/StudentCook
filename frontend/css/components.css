@@ -412,7 +412,7 @@ button.badge[aria-pressed="true"]::before {
     border-radius: inherit;
 }
 
-/* Un bouton de la carte (cœur, D19) passe au-dessus du lien étendu, sinon il serait recouvert. */
+/* Un bouton de la carte (cœur, D20) passe au-dessus du lien étendu, sinon il serait recouvert. */
 .recipe-row button {
     position: relative;
     z-index: 1;
@@ -422,7 +422,7 @@ button.badge[aria-pressed="true"]::before {
     background: var(--card);
 }
 
-/* Le focus du lien entoure toute la carte, pas seulement le nom (le cœur, D19, a son propre focus). */
+/* Le focus du lien entoure toute la carte, pas seulement le nom (le cœur, D20, a son propre focus). */
 .recipe-row:has(.recipe-row__name a:focus) {
     outline: var(--focus);
     outline-offset: 2px;
@@ -516,6 +516,23 @@ button.badge[aria-pressed="true"]::before {
 .page-header__subtitle {
     margin: var(--space-1) 0 0;
     color: var(--ink-soft);
+}
+
+/* Plusieurs actions dans l'en-tête (Courses : « Copier la liste », « Imprimer », D19). */
+.page-header__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+/* Repli quand la copie est refusée (D19) : tout le texte, dans la police des chiffres comme le ticket. */
+.copy-fallback {
+    margin-bottom: var(--space-5);
+}
+
+.copy-fallback__text {
+    font-family: var(--font-numbers);
+    font-size: var(--text-s);
 }
 
 /* ---------- Détail d'une recette ---------- */
@@ -1957,7 +1974,7 @@ textarea:focus-visible {
     background: var(--butter-light);
 }
 
-/* Cœur des favoris (D19) */
+/* Cœur des favoris (D20) */
 .favorite-button {
     color: var(--tomato-dark);
 }

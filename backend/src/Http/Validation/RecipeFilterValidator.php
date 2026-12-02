@@ -13,7 +13,7 @@ use StudentCook\Domain\Exceptions\ValidationException;
  */
 final class RecipeFilterValidator
 {
-    // Un régime actif s'écrit « is_halal=1 » (mêmes noms que les champs JSON des recettes), le filtre D19 « favorites=1 ».
+    // Un régime actif s'écrit « is_halal=1 » (mêmes noms que les champs JSON des recettes), le filtre D20 « favorites=1 ».
     private const ACTIVE_FILTER_VALUE = '1';
     // 9 chiffres tiennent dans un int PHP sans débordement (soit 9 999 999,99 € au plus).
     private const MAX_DIGITS = 9;

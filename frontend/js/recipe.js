@@ -129,7 +129,7 @@ export function recipeSummary(recipe) {
 }
 
 /**
- * Cœur des favoris (D19), sur les cartes du catalogue et sur la fiche.
+ * Cœur des favoris (D20), sur les cartes du catalogue et sur la fiche.
  * Un clic pendant la requête est ignoré : sans réponses dans le désordre, l'état affiché est celui enregistré.
  * @param {{ id: number, name: string, is_favorite: boolean }} recipe
  * @param {HTMLElement} errorBox conteneur qui affiche une erreur (404 si la recette a été supprimée entre-temps)
@@ -173,7 +173,7 @@ export function favoriteButton(recipe, errorBox, onChange) {
  * le lien du nom s'étend sur la ligne (voir .recipe-row dans components.css).
  * @param {Record<string, unknown>} recipe
  * @param {'h2' | 'h3'} headingTag niveau sous le titre de la liste (h2 au catalogue, h3 sous un bloc de l'Accueil)
- * @param {HTMLElement} [action] bouton placé au-dessus du lien étendu (cœur du catalogue, D19)
+ * @param {HTMLElement} [action] bouton placé au-dessus du lien étendu (cœur du catalogue, D20)
  * @returns {HTMLLIElement}
  */
 export function recipeRow(recipe, headingTag, action) {

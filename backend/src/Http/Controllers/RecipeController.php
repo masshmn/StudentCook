@@ -84,14 +84,14 @@ final class RecipeController extends AbstractController
         http_response_code(204);
     }
 
-    // PUT /api/recipes/{id}/favorite (D19) : idempotent, même réponse si le favori existe déjà.
+    // PUT /api/recipes/{id}/favorite (D20) : idempotent, même réponse si le favori existe déjà.
     /** @param array<string, mixed> $body corps JSON imposé par le routeur pour un PUT, non utilisé */
     public function favorite(int $id, array $body): void
     {
         $this->setFavorite($id, true);
     }
 
-    // DELETE /api/recipes/{id}/favorite (D19)
+    // DELETE /api/recipes/{id}/favorite (D20)
     public function unfavorite(int $id): void
     {
         $this->setFavorite($id, false);

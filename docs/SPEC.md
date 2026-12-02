@@ -1,7 +1,8 @@
 # Spécification fonctionnelle — Student Cook
 
-> Version 2.9 — 2 décembre 2026
-> Changements v2.9 (D19, dépassement #67) : recettes favorites (cœur sur le catalogue et la fiche, filtre « Mes favoris » gardé dans l'adresse).
+> Version 2.10 — 2 décembre 2026
+> Changements v2.10 (D20, dépassement #67) : recettes favorites (cœur sur le catalogue et la fiche, filtre « Mes favoris » gardé dans l'adresse).
+> Changements v2.9 (D19, dépassement #70) : liste de courses (F4), boutons « Copier la liste » (texte brut par rayon) et « Imprimer » (feuille d'impression dédiée).
 > Changements v2.8 (D18, dépassement #42) : recherche d'ingrédients par nom (F0, écran Ingrédients et liste déroulante du formulaire de recette).
 > Changements v2.7.1 : section « Version minimale livrable » écrite noir sur blanc (§2.0) ; jusque-là, elle n'existait que dans l'ordre du backlog (issues #4 → #17).
 > Changements v2.7 (D17, dépassement #41) : recherche de recettes par nom (F2, catalogue et fenêtre de choix), compteur « déjà n× cette semaine » dans la fenêtre de choix (F3).
@@ -35,7 +36,7 @@ Trois niveaux. On ne commence un niveau que lorsque le précédent fonctionne **
 |---|---|---|
 | **1. Noyau livrable** (ce qu'on s'engage à rendre) | Socle (Docker, base, routeur, `api.js`) · F0 référentiel en lecture · F1 CRUD des recettes · F3 planning en vue **Semaine** · F4 liste de courses de la **semaine**, agrégée par rayon, avec coût | C'est la chaîne complète du besoin : une recette → un repas planifié → une liste de courses chiffrée. Sans l'un des maillons, l'application ne rend pas service. |
 | **2. MVP complet** (la présente SPEC) | F2 filtres (régime, budget, temps) · F3 vues Jour et Mois · F4 cases cochées par période, jour et mois, « Reste à payer » · F5 Accueil | Confort d'usage. Chaque élément est indépendant et peut être coupé sans casser le niveau 1. |
-| **3. Dépassement** (hors MVP, décidé après le niveau 2) | Images des plats et des ingrédients (D12, #44) · recherche de recettes par nom (#41) · recherche d'ingrédients par nom (D18, #42) · recettes favorites (D19, #67) | Seulement une fois le niveau 2 terminé et testé (consigne : « on dépasse ce qui est fait »). |
+| **3. Dépassement** (hors MVP, décidé après le niveau 2) | Images des plats et des ingrédients (D12, #44) · recherche de recettes par nom (#41) · recherche d'ingrédients par nom (D18, #42) · copier / imprimer la liste de courses (D19, #70) · recettes favorites (D20, #67) | Seulement une fois le niveau 2 terminé et testé (consigne : « on dépasse ce qui est fait »). |
 
 Ce qui est **exclu** quoi qu'il arrive : section 3 « Hors périmètre ».
 
@@ -122,7 +123,7 @@ Les ingrédients forment un **référentiel fixe** fourni par `database/seed.sql
 - Budget maximum par portion (curseur ou saisie)
 - Temps de préparation maximum (curseur ou saisie)
 - Recherche par nom (dépassement, D17) : champ « Rechercher une recette », dans le catalogue et dans la fenêtre de choix du planning
-- Mes favoris (dépassement, D19) : case du catalogue seulement
+- Mes favoris (dépassement, D20) : case du catalogue seulement
 
 **Logique de suggestion** : règle déterministe simple
 - Afficher les recettes qui respectent **tous** les filtres actifs
@@ -143,7 +144,7 @@ Les ingrédients forment un **référentiel fixe** fourni par `database/seed.sql
 - [ ] Texte de plus de 100 caractères : message sur le champ (422)
 - [ ] La fenêtre de choix du planning utilise le même champ et la même règle (même paramètre de l'API)
 
-**Recettes favorites** (dépassement, D19) :
+**Recettes favorites** (dépassement, D20) :
 - [ ] Un bouton cœur sur chaque carte du catalogue et sur la fiche détail ; un clic ajoute ou retire le favori, l'état est conservé après rechargement ; cliquer sur le cœur n'ouvre pas la fiche
 - [ ] Une case « Mes favoris » dans l'encadré des filtres ne garde que les favoris, combinée aux régimes, au budget, au temps et à la recherche (ET logique) ; le tri ne change pas
 - [ ] La case cochée est gardée dans l'adresse (`#/recipes?favorites=1`) : elle reste cochée après rechargement
@@ -151,7 +152,7 @@ Les ingrédients forment un **référentiel fixe** fourni par `database/seed.sql
 - [ ] Modifier une recette garde son favori ; supprimer une recette supprime son favori ; une recette créée n'est pas favorite
 - [ ] API : `PUT` (ajouter) et `DELETE` (retirer) `/api/recipes/{id}/favorite` → 200 `{"id": 3, "is_favorite": true}`, même réponse si la demande est répétée ; identifiant inexistant → 404 `{"errors": {"recipe": "Recette introuvable."}}` ; `GET /api/recipes?favorites=1`, toute autre valeur que `1` → 422
 
-**Hors périmètre** : Algorithme de recommandation intelligent, historique des préférences, recherche dans les ingrédients ou les étapes, recherche approchée (fautes de frappe), suggestions automatiques (`humain/DEPASSEMENT.md`, piste 10) ; favoris par utilisateur, classement ou notes, cœur ou filtre « Mes favoris » dans la fenêtre de choix, l'Accueil ou la liste de courses (D19).
+**Hors périmètre** : Algorithme de recommandation intelligent, historique des préférences, recherche dans les ingrédients ou les étapes, recherche approchée (fautes de frappe), suggestions automatiques (`humain/DEPASSEMENT.md`, piste 10) ; favoris par utilisateur, classement ou notes, cœur ou filtre « Mes favoris » dans la fenêtre de choix, l'Accueil ou la liste de courses (D20).
 
 ---
 
@@ -249,6 +250,7 @@ Chaque repas planifié est rattaché à une **date** (AAAA-MM-JJ) et à un **cr�
 - Choisir la période : jour, semaine ou mois courant
 - Cocher/décocher un ingrédient (persisté, **par période** : cocher dans la liste du mois ne coche pas la liste de la semaine)
 - « Tout décocher » : décoche toutes les cases de la période affichée (et seulement celles-là) — D15
+- « Copier la liste » et « Imprimer » : la liste affichée en texte brut par rayon, ou sur papier — D19 (dépassement)
 
 **Critères d'acceptation** :
 - [ ] La liste agrège correctement les quantités (ex : 2× 200g tomates = 400g)
@@ -262,8 +264,12 @@ Chaque repas planifié est rattaché à une **date** (AAAA-MM-JJ) et à un **cr�
 - [ ] Si aucun repas n'est planifié sur la période, afficher un message explicatif
 - [ ] « Dans le panier » et « Reste à payer » suivent les cases cochées ; sans case cochée, le reste à payer est égal au total, toutes cochées il vaut 0,00 €
 - [ ] Chaque ligne affiche l'image de l'ingrédient à côté de son nom (D12)
+- [ ] « Copier la liste » copie un texte brut : titre avec la période, un bloc par rayon (même ordre que l'écran), une ligne « quantité unité nom » par ingrédient avec les mêmes quantités que l'écran, « (pris) » après un article coché, et le total estimé en dernière ligne (D19)
+- [ ] « Liste copiée. » est annoncé aux lecteurs d'écran ; si la copie est impossible, le texte s'affiche dans un champ sélectionnable (D19)
+- [ ] « Imprimer » ouvre l'impression du navigateur : sans menu ni boutons, cases vides, un rayon n'est pas coupé entre deux pages (D19)
+- [ ] Liste vide : « Copier la liste » et « Imprimer » sont désactivés (D19)
 
-**Hors périmètre** : Liste de courses d'une période passée ou future (seule la période courante est proposée), période personnalisée, conversion d'unités, export PDF, partage.
+**Hors périmètre** : Liste de courses d'une période passée ou future (seule la période courante est proposée), période personnalisée, conversion d'unités, PDF généré par le serveur, envoi direct (mail, SMS), partage entre utilisateurs (D19).
 
 ---
 

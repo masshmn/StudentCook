@@ -44,7 +44,7 @@ function rangeFilter(id, label, { min, max, step }, format, onChange) {
 
 /**
  * @param {HTMLElement} container
- * @param {{ query: URLSearchParams }} params « Mes favoris » est gardé dans l'adresse (D19)
+ * @param {{ query: URLSearchParams }} params « Mes favoris » est gardé dans l'adresse (D20)
  */
 export async function render(container, params) {
     const filters = {
