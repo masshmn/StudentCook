@@ -101,6 +101,6 @@ Sommaire des livrables : **`docs/CONCEPTION.md`**.
 - `docs/SPEC.md` : fonctionnalités, version minimale livrable, hors périmètre, critères d'acceptation
 - `docs/DATA_MODEL.md` : schéma SQL, contraintes
 - `docs/TESTS.md` : cas de test manuels et leurs résultats
-- `docs/DECISIONS.md` : décisions datées (D1 à D16)
+- `docs/DECISIONS.md` : décisions datées (D1 à D17)
 - `AGENTS.md` : contexte projet pour les agents IA
 - `humain/JOURNAL_PROMPTS.md` : journal de prompts · `humain/REVUE_CRITIQUE.md` : revue critique
