@@ -67,7 +67,7 @@ Analyse le code et vérifie systématiquement :
 ### Vulnérabilités détectées
 
 #### [CRITIQUE] A03 : Injection SQL dans RecipeRepository
-**Fichier** : `backend/src/Repositories/RecipeRepository.php:42`
+**Fichier** : `backend/src/Domain/Repositories/RecipeRepository.php:42`
 **Code** :
 ```php
 $sql = "SELECT * FROM recipes WHERE id = " . $id;
@@ -81,7 +81,7 @@ $stmt->execute(['id' => $id]);
 ```
 
 #### [MOYEN] A09 : Erreurs exposées
-**Fichier** : `backend/src/Controllers/RecipeController.php:78`
+**Fichier** : `backend/src/Http/Controllers/RecipeController.php:78`
 **Code** :
 ```php
 } catch (Exception $e) {

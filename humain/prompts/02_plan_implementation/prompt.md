@@ -26,9 +26,9 @@ Analyse la fonctionnalité et propose un plan structuré avec :
 ## Plan d'implémentation : [NOM_FONCTIONNALITE]
 
 ### 1. Fichiers à créer
-- `backend/src/Repositories/[Nom]Repository.php`
-- `backend/src/Services/[Nom]Service.php`
-- `backend/src/Controllers/[Nom]Controller.php`
+- `backend/src/Domain/Repositories/[Nom]Repository.php`
+- `backend/src/Domain/Services/[Nom]Service.php`
+- `backend/src/Http/Controllers/[Nom]Controller.php`
 - `frontend/js/views/[nom].js`
 
 ### 2. Fichiers à modifier
@@ -46,7 +46,7 @@ Analyse la fonctionnalité et propose un plan structuré avec :
 - [ ] `PRAGMA foreign_keys = ON` dans Database.php
 - [ ] Transaction si modification multi-tables
 - [ ] Validation côté serveur (tous les champs requis)
-- [ ] Format erreur : `{"erreurs": {"champ": "message"}}`
+- [ ] Format erreur : `{"errors": {"field": "message"}}`
 - [ ] Codes HTTP : 200/201/404/409/422
 ```
 

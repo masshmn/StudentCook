@@ -46,9 +46,8 @@ export async function render(container) {
         isPicking = true;
         try {
             clearErrors(container);
-            // Relues à chaque ouverture : une recette créée ou supprimée dans un autre onglet est à jour.
-            const recipes = await tryApi(() => get('/recipes'));
-            const recipe = recipes === undefined ? null : await pickRecipe({ title: slotLabel(date, slot), recipes });
+            // undefined (erreur affichée) ou null (fenêtre fermée) : rien à enregistrer.
+            const recipe = (await tryApi(() => pickRecipe({ date, slot }))) ?? null;
             if (recipe === null) {
                 return;
             }
