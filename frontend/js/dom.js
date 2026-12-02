@@ -170,7 +170,7 @@ export function showPendingNotice(container) {
 }
 
 /**
- * Affiche tout de suite un message en haut du conteneur (ex. « Liste copiée. », D18), annoncé aux
+ * Affiche tout de suite un message en haut du conteneur (ex. « Liste copiée. », D19), annoncé aux
  * lecteurs d'écran. Remplace le message du même type déjà affiché : deux clics n'empilent rien.
  * @param {HTMLElement} container
  * @param {'success' | 'error'} type

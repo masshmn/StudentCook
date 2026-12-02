@@ -1,4 +1,4 @@
-// Liste de courses en texte brut (D18, #70) : à coller dans un message.
+// Liste de courses en texte brut (D19, #70) : à coller dans un message.
 // Aucun accès au DOM (testable sans navigateur) et aucune formule : on reprend la réponse de
 // GET /api/shopping et les fonctions d'affichage de l'écran, pour que le texte ne diverge jamais.
 import { formatPeriod } from './dates.js';

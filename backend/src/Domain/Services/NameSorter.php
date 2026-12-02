@@ -26,6 +26,12 @@ final class NameSorter
         return strtr(mb_strtolower($name, 'UTF-8'), self::ACCENTS);
     }
 
+    /** Règle de recherche par nom (D17, D18) : « Œufs » contient « OEUF ». */
+    public static function contains(string $name, string $search): bool
+    {
+        return str_contains(self::normalize($name), self::normalize($search));
+    }
+
     /**
      * @template T of array{name: string}
      * @param list<T> $rows

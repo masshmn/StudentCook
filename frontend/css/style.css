@@ -267,7 +267,7 @@ h1:has(+ .subtitle) {
     }
 }
 
-/* ---------- Impression : liste de courses (D18) ---------- */
+/* ---------- Impression : liste de courses (D19) ---------- */
 /* Seule la liste part sur papier : ni menu, ni commandes, ni messages ; fonds de couleur non indispensables. */
 @media print {
     body {

@@ -57,7 +57,7 @@ export async function render(container) {
     const subtitle = el('p', { class: 'page-header__subtitle' });
     const buttons = PERIODS.map(({ value, label }) => el('button', { type: 'button', 'aria-pressed': 'false' }, label));
     const list = el('div');
-    // Copier / imprimer (D18) : désactivés tant qu'aucune liste non vide n'est affichée.
+    // Copier / imprimer (D19) : désactivés tant qu'aucune liste non vide n'est affichée.
     const copyButton = el('button', {
         type: 'button', class: 'button button--outline', disabled: true, onClick: () => copy(),
     }, 'Copier la liste');
@@ -83,7 +83,7 @@ export async function render(container) {
     // Période de la liste affichée, changée seulement quand sa réponse arrive : si le passage à une
     // autre période échoue ou tarde, les cases et les compteurs restent ceux de la liste visible.
     let displayedPeriod = null;
-    // Dernière réponse de l'API pour la liste affichée, relue après chaque case : seule source du texte copié (D18).
+    // Dernière réponse de l'API pour la liste affichée, relue après chaque case : seule source du texte copié (D19).
     let displayedShopping = null;
     // Compteurs du ticket, mis à jour après chaque case sans reconstruire la liste (le focus reste sur la case).
     const basket = el('span');

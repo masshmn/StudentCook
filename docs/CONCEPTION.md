@@ -12,7 +12,7 @@ Sommaire des livrables demandés par la consigne (§6). Chaque ligne renvoie au 
 | Modèle de données : entités, relations, contraintes | [`docs/DATA_MODEL.md`](DATA_MODEL.md), appliqué par [`database/schema.sql`](../database/schema.sql) | ✅ |
 | Fichier de contexte projet | [`AGENTS.md`](../AGENTS.md) (+ [`CLAUDE.md`](../CLAUDE.md), réglages propres à Claude Code) | ✅ |
 | Cas de vérification et leurs résultats | [`docs/TESTS.md`](TESTS.md) (cas figés avant le code, tableau « Résultats ») | ✅ API · ⏳ écrans |
-| Décisions et écarts datés | [`docs/DECISIONS.md`](DECISIONS.md) (D1 à D18) | ✅ |
+| Décisions et écarts datés | [`docs/DECISIONS.md`](DECISIONS.md) (D1 à D19) | ✅ |
 | Charte graphique | [`docs/DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) | ✅ |
 
 ## Autres livrables
@@ -32,7 +32,7 @@ Sommaire des livrables demandés par la consigne (§6). Chaque ligne renvoie au 
 Trois états successifs servent à la comparaison :
 1. **Notes de départ** (30/09, capture ci-dessus) ;
 2. **Spécification v2** (06/10, Notion, rédigée avec l'IA : ses règles portent la mention « [proposition] ») ;
-3. **Spécification actuelle** (`docs/SPEC.md` v2.8, décisions D1 à D18).
+3. **Spécification actuelle** (`docs/SPEC.md` v2.9, décisions D1 à D19).
 
 ## Comparaison spec de départ ↔ spécification assistée (séance 3, phase 2)
 

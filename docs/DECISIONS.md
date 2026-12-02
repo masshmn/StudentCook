@@ -170,7 +170,20 @@
 **Coût assumé** : 1 paramètre et 1 route d'API de plus, 1 requête de plus à l'ouverture de la fenêtre de choix ; SPEC (v2.7) et cas de test (CN11, v2.9) mis à jour.
 **Écarté** : Ajouter le compteur à `GET /api/recipes` (mélange catalogue et planning, et le catalogue serait recalculé pour une semaine) ; filtrer côté navigateur (deuxième implémentation de la règle, accents à gérer deux fois) ; `LIKE` en SQL (pas d'accents) ; recherche approchée et suggestions automatiques (hors périmètre de l'issue).
 
-## D18 — Copier et imprimer la liste de courses (02/12/2026) — dépassement
+## D18 — Recherche d'ingrédients par nom, sans tri (02/12/2026) — dépassement
+
+**Contexte** : Issue #42 (piste 4 de `humain/DEPASSEMENT.md`). Retrouver un ingrédient dans le référentiel (F0) et dans la liste déroulante du formulaire de recette (F1) demande de parcourir 44 lignes réparties en 6 rayons.
+**Choix** :
+- **Même règle que D17** : un ingrédient est gardé si son **nom contient** le texte saisi, sans tenir compte de la casse ni des accents (« oeuf » trouve « Œufs » et « Bœuf haché »). Paramètre `q` de `GET /api/ingredients`, comparé côté serveur avec `NameSorter` ; texte vide ou fait d'espaces = pas de filtre ; plus de 100 caractères → 422, même message que pour les recettes. La lecture de `q` est partagée par les deux routes (un seul validateur).
+- **Recherche côté serveur**, alors que la liste complète est déjà chargée : une seule implémentation de la règle des accents, validée et testable au `curl` (même raison que D17).
+- **Écran Ingrédients** : un champ de recherche au-dessus des cartes de rayon ; un rayon sans résultat disparaît, les comptes suivent ; aucun résultat → « Aucun ingrédient ne correspond. » et un bouton pour vider la recherche.
+- **Formulaire de recette** : chaque ligne garde son `<select>` (l'identifiant envoyé ne change pas : CL1 et le refus des doublons restent intacts) ; un champ de recherche au-dessus en filtre les options. L'ingrédient déjà choisi reste toujours dans la liste, même s'il ne correspond pas, pour ne pas perdre un choix sans prévenir.
+- **Champ** : celui de D17 (`searchField()`), même délai de 300 ms, Entrée lance la recherche sans envoyer le formulaire.
+**Raison** : Une règle, un endroit, un test ; le formulaire n'a rien à revalider puisque la valeur envoyée reste l'identifiant.
+**Coût assumé** : 1 paramètre d'API ; 1 requête par recherche dans une ligne du formulaire ; SPEC (v2.8) et cas de test (CN12, v2.10) mis à jour.
+**Écarté** : Tri par nom ou par prix (prévu par l'issue, retiré pour rester simple : les rayons gardent l'ordre de la SPEC, les noms l'ordre alphabétique) ; filtrer côté navigateur (deuxième règle des accents) ; `<input list>` + `<datalist>` (le navigateur filtre lui-même, sans ignorer les accents, et il faudrait retraduire un texte en identifiant) ; pagination (44 ingrédients).
+
+## D19 — Copier et imprimer la liste de courses (02/12/2026) — dépassement
 
 **Contexte** : Issue #70 (piste 14 de `humain/DEPASSEMENT.md`). La liste de courses ne sort pas de l'application : impossible de l'envoyer par message ou de l'emporter sur papier. F4 excluait « export PDF, partage » ; cette décision précise l'exclusion sans l'annuler.
 **Choix** :
@@ -181,5 +194,5 @@
 - **« Imprimer »** ouvre l'impression du navigateur (`window.print()`) avec une feuille `@media print` : sans menu, boutons, sélecteur ni messages ; cases à cocher vides (à cocher au stylo), lignes déjà prises barrées comme à l'écran ; aucun fond de couleur indispensable ; un rayon n'est pas coupé entre deux pages.
 - **Liste vide ou en chargement** : les deux boutons sont désactivés.
 **Raison** : Aucun changement côté serveur, aucune dépendance ; le texte et l'impression ne peuvent pas diverger de l'écran puisqu'ils en reprennent les données et les fonctions.
-**Coût assumé** : 1 module front et une feuille d'impression ; SPEC (v2.8) et cas de test (CN12, v2.10) mis à jour.
+**Coût assumé** : 1 module front et une feuille d'impression ; SPEC (v2.9) et cas de test (CN13, v2.11) mis à jour.
 **Écarté** : `document.execCommand('copy')` (obsolète ; le champ sélectionnable suffit comme repli) ; PDF généré par le serveur (bibliothèque externe, hors périmètre) ; envoi direct par mail ou SMS et partage entre utilisateurs (hors périmètre) ; articles cochés retirés du texte (le dernier montant ne correspondrait plus au total de l'écran).

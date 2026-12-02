@@ -291,6 +291,11 @@ button.badge[aria-pressed="true"]::before {
     max-width: 28rem;
 }
 
+/* Écran Ingrédients (D18) : entre le compteur et les cartes de rayon. */
+.ingredient-search {
+    margin-bottom: var(--space-4);
+}
+
 /* ---------- Boîte, prix, assiette ---------- */
 .box {
     padding: var(--space-4);
@@ -503,14 +508,14 @@ button.badge[aria-pressed="true"]::before {
     color: var(--ink-soft);
 }
 
-/* Plusieurs actions dans l'en-tête (Courses : « Copier la liste », « Imprimer », D18). */
+/* Plusieurs actions dans l'en-tête (Courses : « Copier la liste », « Imprimer », D19). */
 .page-header__actions {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
 }
 
-/* Repli quand la copie est refusée (D18) : tout le texte, dans la police des chiffres comme le ticket. */
+/* Repli quand la copie est refusée (D19) : tout le texte, dans la police des chiffres comme le ticket. */
 .copy-fallback {
     margin-bottom: var(--space-5);
 }
@@ -818,6 +823,7 @@ button.badge[aria-pressed="true"]::before {
     font-size: var(--text-xs);
     letter-spacing: 0.08em;
     text-transform: uppercase;
+    text-align: center;
 }
 
 .planning tbody th {
@@ -1782,7 +1788,8 @@ textarea:focus-visible {
 .ingredient-input {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 7rem 4.5rem 2.5rem;
-    align-items: center;
+    /* Quantité, unité et × au niveau de la liste déroulante, sous la recherche de la ligne (D18). */
+    align-items: end;
     gap: var(--space-2);
 }
 
@@ -1793,8 +1800,16 @@ textarea:focus-visible {
     font-weight: 600;
 }
 
-.ingredient-input > select {
+/* Recherche (D18) au-dessus de la liste déroulante */
+.ingredient-input__choice {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
     min-width: 0; /* sinon la plus longue option (avec son prix) élargit la ligne et déborde */
+}
+
+.ingredient-input__choice .search-field {
+    max-width: none;
 }
 
 .ingredient-input__unit {
@@ -1870,12 +1885,12 @@ textarea:focus-visible {
         position: static;
     }
 
-    /* Liste déroulante sur toute la largeur, puis quantité | unité | × */
+    /* Recherche et liste déroulante sur toute la largeur, puis quantité | unité | × */
     .ingredient-input {
         grid-template-columns: 7rem minmax(0, 1fr) 2.5rem;
     }
 
-    .ingredient-input > select {
+    .ingredient-input__choice {
         grid-column: 1 / -1;
     }
 

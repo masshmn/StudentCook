@@ -339,7 +339,7 @@ Champ facultatif « Photo du plat » dans le formulaire de recette pour ajouter,
 ## 14. Copier / imprimer la liste de courses par rayon (amélioration F4)
 
 ### Description
-Deux boutons dans l'écran Courses : « Copier la liste » (texte brut par rayon, à coller dans un message) et « Imprimer » (impression du navigateur, feuille dédiée). Issue #70, décision D18.
+Deux boutons dans l'écran Courses : « Copier la liste » (texte brut par rayon, à coller dans un message) et « Imprimer » (impression du navigateur, feuille dédiée). Issue #70, décision D19.
 
 ### Intérêt
 - Emporter sa liste au magasin ou l'envoyer à un colocataire sans compte ni serveur en ligne

@@ -1,6 +1,6 @@
 # Cas de test — Student Cook
 
-> 19 cas à vérifier manuellement avant la soutenance : 12 normaux, 6 limites, 1 piège.
+> 20 cas à vérifier manuellement avant la soutenance : 13 normaux, 6 limites, 1 piège.
 > **Ces cas sont figés avant de coder. Toute modification doit être justifiée et versionnée.**
 >
 > **v2.1 (15/11/2026)** — alignement sur SPEC v2.1 :
@@ -36,12 +36,15 @@
 > **v2.9 (01/12/2026)** — justifié par la décision D17 (recherche par nom, dépassement #41) :
 > - Ajout de CN11 (recherche sans accent combinée à un régime, réinitialisation, fenêtre de choix et compteur de répétitions).
 >
-> **v2.10 (02/12/2026)** — justifié par la décision D18 (copier / imprimer la liste de courses, dépassement #70) :
-> - Ajout de CN12 (texte copié comparé à l'écran, « (pris) », repli, impression, boutons désactivés sur liste vide).
+> **v2.10 (02/12/2026)** — justifié par la décision D18 (recherche d'ingrédients par nom, dépassement #42) :
+> - Ajout de CN12 (recherche sans accent à l'écran Ingrédients et dans le formulaire de recette, aucun résultat, 422 au `curl`).
+>
+> **v2.11 (02/12/2026)** — justifié par la décision D19 (copier / imprimer la liste de courses, dépassement #70) :
+> - Ajout de CN13 (texte copié comparé à l'écran, « (pris) », repli, impression, boutons désactivés sur liste vide).
 
 ---
 
-## Cas normaux (12)
+## Cas normaux (13)
 
 ### CN1 — Créer une recette complète et la voir dans le catalogue
 
@@ -267,7 +270,31 @@
 
 ---
 
-### CN12 — Copier et imprimer la liste de courses (dépassement, D18)
+### CN12 — Rechercher un ingrédient par nom (dépassement, D18)
+
+**Pré-requis** : Base réinitialisée (seed : 44 ingrédients ; « oeuf » est contenu dans « Œufs » et « Bœuf haché », sans accent).
+
+**Actions** :
+1. Aller sur l'écran Ingrédients, saisir « OEUF » dans « Rechercher un ingrédient »
+2. Remplacer par trois espaces
+3. Saisir « zzz », puis cliquer sur « Vider la recherche »
+4. Créer une recette : sur la première ligne d'ingrédient, saisir « riz » dans la recherche, choisir « Riz », quantité 200 ; sur cette même ligne, saisir ensuite « zzz »
+5. Compléter le reste (nom, temps, personnes, une étape) et enregistrer
+6. Via `curl`, `GET /api/ingredients?q=oeuf`, puis `?q=` suivi de 101 lettres, puis `POST /api/recipes` avec un `ingredient_id` inexistant (CL1)
+
+**Résultat attendu** :
+- Étape 1 : seuls « Œufs » (rayon Frais) et « Bœuf haché » (rayon Viandes & Poissons) restent ; les 4 autres rayons sont masqués ; chaque carte affiche « 1 ingrédient » ; le compteur annonce « 2 ingrédients sur 44 »
+- Étape 2 : les 44 ingrédients et les 6 rayons (filtre inactif)
+- Étape 3 : « Aucun ingrédient ne correspond. » ; après le clic, le champ est vide et les 44 ingrédients sont réaffichés
+- Étape 4 : la liste déroulante ne propose que les ingrédients contenant « riz » ; avec « zzz », elle garde « Riz » (déjà choisi) et l'indique « Aucun autre ingrédient ne correspond »
+- Étape 5 : la recette est enregistrée avec « Riz, 200 g » (la recherche ne change pas la valeur envoyée)
+- Étape 6 : les 2 ingrédients de l'étape 1 ; code 422 et `{"errors": {"q": "Recherche trop longue : 100 caractères au plus."}}` ; code 422 sur `ingredients` (CL1 inchangé)
+
+**Justification** : même règle des accents que la recherche de recettes (D17), appliquée par le serveur ; dans le formulaire, filtrer ne doit jamais faire perdre ni modifier l'ingrédient choisi.
+
+---
+
+### CN13 — Copier et imprimer la liste de courses (dépassement, D19)
 
 **Pré-requis** : Base réinitialisée, planning vide.
 
@@ -453,7 +480,7 @@ Les cas ont été écrits **avant** le code de chaque fonctionnalité, puis fig�
 ## Checklist de vérification finale
 
 Avant la soutenance, vérifier que :
-- [ ] Les 18 cas passent sur une base réinitialisée (`php database/init.php --reset`)
+- [ ] Les 19 cas passent sur une base réinitialisée (`php database/init.php --reset`)
 - [ ] Tous les messages d'erreur sont en français
 - [ ] Les montants sont affichés en euros avec 2 décimales
 - [ ] Les codes HTTP sont corrects (422, 404, 409)
