@@ -91,7 +91,7 @@ final class ShoppingListService
     }
 
     /**
-     * Total de la liste de courses entre deux dates (jauge de budget, D22) : même calcul que le ticket
+     * Total de la liste de courses entre deux dates (jauge de budget, D23) : même calcul que le ticket
      * de forCurrentPeriod(), sur n'importe quelle période, pour que la jauge et l'écran Courses soient égaux.
      *
      * @param string $start AAAA-MM-JJ, inclus

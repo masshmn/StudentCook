@@ -66,6 +66,7 @@ CREATE TABLE recipes (
     is_halal INTEGER NOT NULL DEFAULT 0 CHECK(is_halal IN (0, 1)),
     image TEXT CHECK(image IS NULL OR (image GLOB '[a-z0-9]*.webp'
         AND substr(image, 1, length(image) - 5) NOT GLOB '*[^a-z0-9-]*')),
+    is_favorite INTEGER NOT NULL DEFAULT 0 CHECK(is_favorite IN (0, 1)),
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CHECK(is_vegan = 0 OR is_vegetarian = 1) -- végan ⇒ végétarien
 );
@@ -74,7 +75,9 @@ CREATE TABLE recipes (
 **Règles** :
 - Les drapeaux régime sont des booléens (0/1), déclaratifs (cochés par l'utilisateur)
 - `is_halal` : drapeau déclaratif, pas de certification
-- `image` (D12) : nom d'un fichier de `frontend/img/recipes/` (ex. `shakshuka.webp`), écrit dans le seed seulement ; `NULL` = l'assiette affiche l'initiale. Créer ou modifier une recette n'y touche pas. Le `CHECK` n'accepte qu'un nom simple (minuscules, chiffres, tirets), sans `/` ni `..`
+- `image` (D12, D21) : nom d'un fichier de `database/data/photos/` (volume Docker) ; `NULL` = l'assiette affiche l'initiale. Deux origines : le seed (ex. `shakshuka.webp`, copié depuis `frontend/img/recipes/` par `init.php`) et les photos envoyées (nom généré par le serveur, 32 caractères hexadécimaux + `.webp`). Écrite seulement par `PUT` / `DELETE /api/recipes/{id}/photo` : créer ou modifier les champs d'une recette n'y touche pas. Le `CHECK` n'accepte qu'un nom simple (minuscules, chiffres, tirets), sans `/` ni `..`
+- Fichier hors transaction (D21) : nouveau fichier écrit, puis base mise à jour (fichier supprimé si elle échoue), puis ancien fichier supprimé après le commit. Supprimer la recette supprime son fichier après le commit
+- `is_favorite` (D20, schéma v4) : écrit seulement par `PUT` / `DELETE /api/recipes/{id}/favorite` ; créer une recette le laisse à 0, la modifier n'y touche pas. Le favori disparaît avec la ligne : aucun favori orphelin possible
 - Suppression interdite si la recette est référencée dans `meal_planning` (RESTRICT)
 - Le coût par portion est **calculé dynamiquement**, jamais stocké
 
@@ -189,7 +192,7 @@ CREATE TABLE shopping_check (
 
 ### `budgets`
 
-Budget de la semaine et budget du mois (dépassement, D22), chacun facultatif. Vide après init.
+Budget de la semaine et budget du mois (dépassement, D23), chacun facultatif. Vide après init.
 
 ```sql
 CREATE TABLE budgets (
@@ -273,3 +276,4 @@ ORDER BY CASE aisle WHEN 'Fruits & Légumes' THEN 1 … WHEN 'Autres' THEN 6 END
   - Exemple : réinitialiser les cases d'une période = un seul `DELETE` (pas de transaction nécessaire)
 - [ ] Vérifier les contraintes CHECK côté serveur avant INSERT/UPDATE
 - [ ] Montants : stocker en centimes, afficher en euros (2 décimales)
+- [ ] Photos (D21) : un fichier n'est pas transactionnel ; ne supprimer l'ancien qu'après le commit, et le nouveau si la base échoue

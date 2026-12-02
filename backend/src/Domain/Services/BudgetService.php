@@ -7,7 +7,7 @@ namespace StudentCook\Domain\Services;
 use StudentCook\Domain\Repositories\BudgetRepository;
 
 /**
- * Jauge de budget du planning (dépassement, D22). Les deux budgets sont indépendants : la vue Semaine
+ * Jauge de budget du planning (dépassement, D23). Les deux budgets sont indépendants : la vue Semaine
  * n'utilise que le budget de la semaine, la vue Mois que celui du mois, la vue Jour aucun.
  */
 final class BudgetService

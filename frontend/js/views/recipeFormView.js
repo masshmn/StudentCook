@@ -1,9 +1,9 @@
 // Formulaire de création (#/recipes/new) et de modification (#/recipes/{id}/edit, pré-rempli).
 // Aucune règle n'est vérifiée ici : le serveur valide tout et renvoie un message par champ.
-import { get, post, put, ApiError } from '../api.js';
+import { get, post, put, putFile, remove, ApiError } from '../api.js';
 import { INGREDIENT_SEARCH, countIngredients, formatUnitPrice, groupByAisle } from '../ingredientCatalog.js';
 import { el, showErrors, showFieldErrors, clearErrors, formatEuros } from '../dom.js';
-import { DIETS, backButton, quantityUnit, recipeNotFound } from '../recipe.js';
+import { DIETS, backButton, photoUrl, quantityUnit, recipeNotFound } from '../recipe.js';
 import { latestSearch, searchField, searchPath } from '../searchField.js';
 
 const NO_UNIT = '—';
@@ -150,6 +150,92 @@ function readRecipe(form, ingredientList, stepList) {
     return recipe;
 }
 
+const REMOVE_PHOTO = 'remove';
+
+/**
+ * Champ « Photo du plat » (D21) : aperçu dans l'assiette, telle qu'elle s'affichera.
+ * Aperçu lu avec FileReader (adresse data:, déjà permise par la CSP, pas de blob:).
+ * change() : null (rien à faire), le File choisi, ou REMOVE_PHOTO.
+ * @param {{ id: number, name: string, image: string|null }|null} recipe recette modifiée, null pour une création
+ */
+function createPhotoField(recipe) {
+    const currentUrl = typeof recipe?.image === 'string' ? photoUrl(recipe) : null;
+    let change = null;
+
+    const preview = el('span', { class: 'plate plate--image photo-field__preview', 'aria-hidden': 'true' });
+    const input = el('input', {
+        id: 'recipe-photo', name: 'photo', type: 'file',
+        accept: 'image/jpeg,image/png,image/webp', 'aria-describedby': 'recipe-photo-help',
+    });
+    const removeButton = el('button', { type: 'button', class: 'button button--outline button--small' },
+        'Retirer la photo');
+
+    const showPreview = (src) => {
+        preview.hidden = src === null;
+        removeButton.hidden = src === null;
+        if (src === null) {
+            preview.replaceChildren();
+            return;
+        }
+        // Fichier qui n'est pas une image : pas d'aperçu, le serveur dira pourquoi à l'enregistrement.
+        const image = el('img', { alt: '', class: 'plate__image', onError: () => { preview.hidden = true; } });
+        // src posé hors de el(), qui refuse toute adresse data: : celle-ci vient du fichier local choisi
+        // (FileReader) et une data: dans une <img> n'exécute aucun script.
+        image.src = src;
+        preview.replaceChildren(image);
+    };
+
+    input.addEventListener('change', () => {
+        const file = input.files?.[0];
+        if (file === undefined) {
+            change = null;
+            showPreview(currentUrl);
+            return;
+        }
+        change = file;
+        const reader = new FileReader();
+        reader.addEventListener('load', () => {
+            // Un autre fichier choisi entre-temps : son aperçu à lui s'affichera.
+            if (change !== file) {
+                return;
+            }
+            const isImage = typeof reader.result === 'string' && reader.result.startsWith('data:image/');
+            showPreview(isImage ? reader.result : null);
+            // Le fichier reste choisi (le serveur dira pourquoi il est refusé) : « Retirer » doit rester possible.
+            removeButton.hidden = false;
+        });
+        reader.readAsDataURL(file);
+    });
+    removeButton.addEventListener('click', () => {
+        input.value = '';
+        change = currentUrl === null ? null : REMOVE_PHOTO;
+        showPreview(null);
+    });
+
+    showPreview(currentUrl);
+    const element = el('div', { class: 'box photo-field' },
+        preview,
+        el('div', { class: 'field photo-field__controls' },
+            el('label', { for: 'recipe-photo' }, 'Photo du plat (facultatif)'),
+            input,
+            // <p> et non <span> : « .field > span » mettrait l'aide en gras.
+            el('p', { id: 'recipe-photo-help', class: 'field__help' },
+                'JPEG, PNG ou WebP, 8 Mo au plus. Choisir un autre fichier remplace la photo.'),
+            removeButton,
+        ),
+    );
+    return { element, change: () => change };
+}
+
+/** Envoie, remplace ou retire la photo une fois la recette enregistrée (routes séparées, D21). */
+async function savePhoto(recipeId, change) {
+    if (change instanceof File) {
+        await putFile(`/recipes/${recipeId}/photo`, change);
+    } else if (change === REMOVE_PHOTO) {
+        await remove(`/recipes/${recipeId}/photo`);
+    }
+}
+
 /** recipeHref : fiche de la recette modifiée, null pour une création (← et « Annuler » y ramènent). */
 function createHeader(title, recipeHref) {
     return el('div', { class: 'screen-header' },
@@ -202,6 +288,7 @@ export async function render(container, params) {
     const stepList = el('ol', { class: 'step-list' }, recipe === null
         ? createStepRow()
         : recipe.steps.map((step) => createStepRow(step.description)));
+    const photoField = createPhotoField(recipe);
     const saveButton = el('button', { type: 'submit', class: 'button button--tomato' },
         isEdit ? 'Enregistrer les modifications' : 'Enregistrer la recette');
 
@@ -223,6 +310,7 @@ export async function render(container, params) {
                 'Nombre de personnes prévu par les quantités ci-dessous. Pour cuisiner pour plus ou moins '
                 + 'de monde, ajuste le nombre de personnes dans le planning.'),
         ),
+        photoField.element,
         el('fieldset', { class: 'box', name: 'diets' },
             el('legend', {}, 'Régimes'),
             el('div', { class: 'badge-list checkbox-list' }, DIETS.map((diet) => el('label', { class: 'checkbox' },
@@ -273,21 +361,36 @@ export async function render(container, params) {
         el('div', { class: 'recipe-form' }, main, panel),
     );
 
+    // Une création dont la photo est refusée est déjà enregistrée : l'envoi suivant la modifie (PUT).
+    let recipeId = params.id;
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
         clearErrors(form);
         // Évite un double envoi si l'on clique deux fois pendant l'enregistrement.
         saveButton.disabled = true;
+        let isRecipeSaved = false;
         try {
             const body = readRecipe(form, ingredientList, stepList);
-            const response = isEdit ? await put(`/recipes/${params.id}`, body) : await post('/recipes', body);
+            const response = recipeId !== undefined
+                ? await put(`/recipes/${recipeId}`, body)
+                : await post('/recipes', body);
+            recipeId = response.id;
+            isRecipeSaved = true;
+            await savePhoto(recipeId, photoField.change());
             // replace : « Précédent » ne rouvre pas le formulaire déjà enregistré.
-            location.replace(`#/recipes/${response.id}`);
+            location.replace(`#/recipes/${recipeId}`);
         } catch (error) {
             if (!(error instanceof ApiError)) {
                 throw error;
             }
-            showFieldErrors(form, error.errors);
+            if (isRecipeSaved) {
+                // Sans hashchange : le formulaire reste affiché avec l'erreur ; un rafraîchissement rouvre la modification.
+                history.replaceState(null, '', `#/recipes/${recipeId}/edit`);
+            }
+            showFieldErrors(form, isRecipeSaved
+                ? { ...error.errors, saved: 'Recette enregistrée, mais pas la photo : choisissez un autre fichier '
+                    + 'ou retirez-la.' }
+                : error.errors);
             form.querySelector('[aria-invalid="true"], .notification--error')
                 ?.scrollIntoView({ block: 'center' });
         } finally {

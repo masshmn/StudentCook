@@ -1,6 +1,6 @@
 # Cas de test — Student Cook
 
-> 22 cas à vérifier manuellement avant la soutenance : 15 normaux, 6 limites, 1 piège.
+> 25 cas à vérifier manuellement avant la soutenance : 17 normaux, 7 limites, 1 piège.
 > **Ces cas sont figés avant de coder. Toute modification doit être justifiée et versionnée.**
 >
 > **v2.1 (15/11/2026)** — alignement sur SPEC v2.1 :
@@ -42,9 +42,15 @@
 > **v2.11 (02/12/2026)** — justifié par la décision D19 (copier / imprimer la liste de courses, dépassement #70) :
 > - Ajout de CN13 (texte copié comparé à l'écran, « (pris) », repli, impression, boutons désactivés sur liste vide).
 >
-> **v2.14 (02/12/2026)** — justifié par la décision D22 (budget de la semaine ou du mois, dépassement #68) :
-> - Ajout de CN16 (budget de la semaine, alerte de dépassement, égalité avec la liste de courses, saisies refusées) et CN17 (budget du mois indépendant des semaines).
-> - Les versions v2.12 et v2.13 et les cas CN14 et CN15 reviennent aux PR #78 (favoris) et #77 (mode cuisine).
+> **v2.12 (02/12/2026)** — justifié par la décision D20 (recettes favorites, dépassement #67) :
+> - Ajout de CN14 (2 favoris, « Mes favoris » combiné à un régime, rechargement, réinitialisation, modification et suppression, 404 au `curl`).
+>
+> **v2.13 (02/12/2026)** — justifié par la décision D21 (photo d'une recette envoyée, dépassement #45) :
+> - Ajout de CN15 (ajouter, voir, remplacer et retirer une photo) et de CL7 (fichiers refusés, recette inexistante, suppression de la recette, `--reset`). Limites : 8 Mo, 16 Mpx, sortie en 384 px (revues le même jour, voir D21).
+>
+> **v2.15 (02/12/2026)** — justifié par la décision D23 (budget de la semaine ou du mois, dépassement #68) :
+> - Ajout de CN17 (budget de la semaine, alerte de dépassement, égalité avec la liste de courses, saisies refusées) et CN18 (budget du mois indépendant des semaines).
+> - La version v2.14 et le cas CN16 reviennent à la PR #77 (mode cuisine).
 
 ---
 
@@ -272,8 +278,6 @@
 
 **Justification** : la recherche doit ignorer les accents (`COLLATE NOCASE` ne les gère pas), se combiner aux autres filtres et se réinitialiser avec eux ; le compteur doit suivre la semaine du créneau choisi, pas la semaine courante.
 
----
-
 ### CN12 — Rechercher un ingrédient par nom (dépassement, D18)
 
 **Pré-requis** : Base réinitialisée (seed : 44 ingrédients ; « oeuf » est contenu dans « Œufs » et « Bœuf haché », sans accent).
@@ -319,7 +323,61 @@
 
 ---
 
-### CN16 — Budget de la semaine et alerte de dépassement (dépassement, D22)
+### CN14 — Recettes favorites et filtre « Mes favoris » (dépassement, D20)
+
+**Pré-requis** : Base réinitialisée (schéma v6, aucun favori). Dans le seed, « Dahl de lentilles corail » est végétarien, « Riz cantonais » ne l'est pas ; aucune des deux n'est planifiée.
+
+**Actions** :
+1. Au catalogue, cliquer sur le cœur de « Dahl de lentilles corail » puis sur celui de « Riz cantonais »
+2. Cocher « Mes favoris », puis activer « Végétarien »
+3. Recharger la page (F5)
+4. Décocher « Végétarien », puis retirer le cœur de « Riz cantonais »
+5. Cliquer sur « Réinitialiser les filtres »
+6. Ouvrir la fiche du Dahl : le cœur est plein ; modifier la recette (temps 35 min) et enregistrer
+7. Remettre le cœur du Riz cantonais (depuis sa fiche), puis supprimer cette recette
+8. Via `curl`, `PUT /api/recipes/9999/favorite` (corps `{}`), puis deux fois `PUT /api/recipes/3/favorite`, puis `GET /api/recipes?favorites=oui`
+9. Au clavier : Tab jusqu'au cœur d'une carte, Entrée ; double-cliquer très vite sur un cœur, puis recharger
+
+**Résultat attendu** :
+- Étape 1 : les deux cœurs sont pleins ; le clic n'ouvre pas la fiche
+- Étape 2 : « 2 recettes » (Dahl et Riz cantonais), puis « 1 recette » (Dahl) ; l'adresse devient `#/recipes?favorites=1`
+- Étape 3 : « Mes favoris » est toujours coché, les deux cœurs sont pleins ; « Végétarien » n'est plus actif (seule la case est gardée) : « 2 recettes »
+- Étape 4 : la carte du Riz cantonais disparaît tout de suite : « 1 recette »
+- Étape 5 : « Mes favoris » est décoché, l'adresse redevient `#/recipes`, les 25 recettes sont affichées (cœur plein seulement sur le Dahl)
+- Étape 6 : après l'enregistrement, le Dahl est toujours favori (fiche et catalogue)
+- Étape 7 : la recette est supprimée ; `GET /api/recipes?favorites=1` ne renvoie que le Dahl (aucun favori orphelin)
+- Étape 8 : code 404 et `{"errors": {"recipe": "Recette introuvable."}}` ; deux fois 200 `{"id": 3, "is_favorite": true}` ; code 422 et `{"errors": {"favorites": "Valeur du filtre « Mes favoris » invalide."}}`
+- Étape 9 : le lecteur d'écran annonce « … en favori, bouton bascule » avec son état (enfoncé ou non) ; la fiche ne s'ouvre pas ; après le double clic, l'état affiché avant et après rechargement est le même
+
+**Justification** : le favori est une donnée de la recette (supprimé avec elle, gardé à la modification) ; le filtre suit la règle ET de F2 et la case survit au rechargement grâce à l'adresse.
+
+---
+
+### CN15 — Ajouter, remplacer et retirer la photo d'un plat (dépassement, D21)
+
+**Pré-requis** : Base réinitialisée. Une photo de téléphone en JPEG de 12 Mpx et de moins de 8 Mo (avec position GPS si possible) et une deuxième image PNG ou WebP.
+
+**Actions** :
+1. Créer une recette (comme en CN1) en choisissant la photo JPEG, **prise en portrait**, dans « Photo du plat » ; regarder l'aperçu, puis enregistrer
+2. Ouvrir le catalogue, puis planifier la recette aujourd'hui (fenêtre de choix) et ouvrir l'Accueil et le Planning
+3. Via `curl -D - -o photo.webp http://localhost:8000/api/recipes/{id}/photo`, lire les en-têtes et ouvrir le fichier téléchargé
+4. Modifier la recette, choisir la deuxième image, enregistrer
+5. Modifier la recette, cliquer sur « Retirer la photo », enregistrer
+6. Modifier « Shakshuka » (recette du seed), cliquer sur « Retirer la photo », enregistrer
+
+**Résultat attendu** :
+- Étape 1 : l'aperçu montre la photo dans l'assiette avant l'envoi ; la fiche affiche la photo dans la grande assiette, **à l'endroit** (pas tournée de 90°)
+- Étape 2 : la photo remplace l'initiale dans le catalogue, la fenêtre de choix, l'Accueil et le Planning
+- Étape 3 : `Content-Type: image/webp`, `X-Content-Type-Options: nosniff` ; image de 384 px au plus de côté (une quinzaine de Ko), sans métadonnées (`exiftool` ou les propriétés du fichier ne montrent ni appareil ni position GPS)
+- Étape 4 : la nouvelle image s'affiche tout de suite (sans vider le cache) ; `database/data/photos/` compte toujours un seul fichier pour cette recette (l'ancien est supprimé)
+- Étape 5 : l'assiette affiche de nouveau l'initiale ; le fichier est supprimé du dossier
+- Étape 6 : « Shakshuka » affiche l'initiale ; `frontend/img/recipes/shakshuka.webp` est toujours dans le dépôt (`git status` propre)
+
+**Justification** : la photo est stockée hors de la base (fichier non transactionnel) ; chaque remplacement ou retrait doit laisser un fichier et un seul, et jamais toucher aux images du dépôt.
+
+---
+
+### CN17 — Budget de la semaine et alerte de dépassement (dépassement, D23)
 
 **Pré-requis** : Base réinitialisée, planning vide.
 
@@ -344,7 +402,7 @@
 
 ---
 
-### CN17 — Budget du mois indépendant des semaines (dépassement, D22)
+### CN18 — Budget du mois indépendant des semaines (dépassement, D23)
 
 **Pré-requis** : Base réinitialisée, planning vide, aucun budget de la semaine.
 
@@ -363,7 +421,7 @@
 
 ---
 
-## Cas limites (6)
+## Cas limites (7)
 
 ### CL1 — Envoyer à l'API un ingrédient hors référentiel
 
@@ -469,6 +527,29 @@
 
 ---
 
+### CL7 — Photos refusées et nettoyage des fichiers (dépassement, D21)
+
+**Pré-requis** : Base réinitialisée. Une recette « Test photo » créée (id noté `{id}`). Un fichier texte renommé `faux.jpg`, une image JPEG de 9 Mo, une image JPEG de 5000 × 4000 px (20 Mpx) de moins de 8 Mo.
+
+**Actions** :
+1. Dans le formulaire de « Test photo », choisir `faux.jpg` puis enregistrer ; recommencer avec l'image de 9 Mo
+2. Via `curl -X PUT --data-binary @… http://localhost:8000/api/recipes/{id}/photo` : le JPEG de 20 Mpx, puis un corps vide
+3. `curl -X PUT --data-binary @photo.jpg …/api/recipes/9999/photo`
+4. Ajouter une photo valide à « Test photo », noter le nom du fichier (`image` de `GET /api/recipes/{id}`), puis supprimer la recette depuis sa fiche
+5. Ajouter une photo à une autre recette, puis `php database/init.php --reset` (Docker : `docker compose exec app php database/init.php --reset`)
+
+**Résultat attendu** :
+- Étape 1 : message sous le champ « Type de fichier non accepté : JPEG, PNG ou WebP. », puis « Photo trop lourde : 8 Mo au plus. » ; la recette garde l'initiale
+- Étape 2 : 422 `{"errors": {"photo": "Image trop grande : 16 mégapixels au plus."}}`, puis `{"errors": {"photo": "Fichier vide : choisissez une photo."}}`
+- Étape 3 : 404 `{"errors": {"recipe": "Recette introuvable."}}`
+- Étapes 1 à 3 : le nombre de fichiers de `database/data/photos/` ne change pas (rien n'est enregistré)
+- Étape 4 : le fichier noté n'existe plus dans `database/data/photos/`
+- Étape 5 : le dossier ne contient plus que les 25 images du seed
+
+**Justification** : le type se vérifie sur le contenu (jamais l'extension) ; une erreur ne doit laisser ni fichier orphelin ni base qui pointe vers un fichier absent.
+
+---
+
 ## Cas piège (1)
 
 ### CP1 — Liste du mois courant et frontière de mois
@@ -528,7 +609,7 @@ Les cas ont été écrits **avant** le code de chaque fonctionnalité, puis fig�
 ## Checklist de vérification finale
 
 Avant la soutenance, vérifier que :
-- [ ] Les 19 cas passent sur une base réinitialisée (`php database/init.php --reset`)
+- [ ] Les 25 cas passent sur une base réinitialisée (`php database/init.php --reset`)
 - [ ] Tous les messages d'erreur sont en français
 - [ ] Les montants sont affichés en euros avec 2 décimales
 - [ ] Les codes HTTP sont corrects (422, 404, 409)

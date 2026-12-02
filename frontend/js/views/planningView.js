@@ -49,7 +49,7 @@ export async function render(container, params) {
     });
     const board = el('div', { class: 'planning-scroll' });
     const help = el('p', { class: 'planning__help' });
-    // Budget de la semaine ou du mois (D22) : rechargé après chaque période, sans bloquer le planning.
+    // Budget de la semaine ou du mois (D23) : rechargé après chaque période, sans bloquer le planning.
     const budget = createBudgetPanel();
     // Maquette : grille de l'écran (components.css, .planning-screen). Ordinateur : « Aujourd'hui » et la liste
     // de courses en haut à droite ; mobile : « Aujourd'hui » à côté du titre, la liste en bas, pleine largeur.

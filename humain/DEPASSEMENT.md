@@ -364,7 +364,7 @@ Deux boutons dans l'écran Courses : « Copier la liste » (texte brut par rayon
 ## 16. Budget de la semaine ou du mois avec jauge (amélioration F3 / F4)
 
 ### Description
-Dans le Planning, un budget de la semaine (vue Semaine) et un budget du mois (vue Mois), indépendants ; une jauge compare au budget le total de la liste de courses de la période affichée et signale le dépassement. Issue #68, décision D22. (La piste 15 revient à la PR #77, mode cuisine.)
+Dans le Planning, un budget de la semaine (vue Semaine) et un budget du mois (vue Mois), indépendants ; une jauge compare au budget le total de la liste de courses de la période affichée et signale le dépassement. Issue #68, décision D23. (La piste 15 revient à la PR #77, mode cuisine.)
 
 ### Intérêt
 - Garder ses repas dans ses moyens avant d'aller au magasin, que l'on fasse ses courses à la semaine ou au mois

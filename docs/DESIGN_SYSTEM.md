@@ -8,7 +8,7 @@
 - **Cahier d'étudiant** : fond papier, encre noire, traits de 1,5 px, ombre décalée pleine (pas de flou), un seul accent fort (tomate) et un surligneur (beurre) réservé aux **prix** (et au bandeau de la fiche, D8 mis à jour).
 - **Lisible avant d'être joli** : contraste AA partout, focus toujours visible, cibles tactiles ≥ 2 rem.
 - **Une seule source de vérité** : toute couleur, taille, espacement ou rayon passe par une variable de `tokens.css`.
-- **Sobriété** : pas d'icône externe, pas de police téléchargée depuis Internet. Seules images : celles des ingrédients et des plats du seed, enregistrées dans le dépôt (`frontend/img/`, D12) ; jamais d'image chargée depuis Internet.
+- **Sobriété** : pas d'icône externe, pas de police téléchargée depuis Internet. Seules images : celles des ingrédients et des plats du seed, enregistrées dans le dépôt (`frontend/img/`, D12), et la photo d'un plat envoyée par l'utilisateur, servie par l'API (D21) ; jamais d'image chargée depuis Internet.
 
 ## 2. Variables (`tokens.css`)
 
@@ -150,7 +150,9 @@ Lignes sans boîte, séparées par un trait. Grille `auto-fill` de colonnes d'au
 
 Le prix est **toujours** formaté par `formatEuros()` (centimes → euros, arrondi une seule fois).
 
-Toute la carte est cliquable : le lien du nom s'étend sur la ligne (`::after`), le focus entoure la carte (`:focus-within`). Ne pas ajouter d'autre lien ou bouton dans une ligne : il serait recouvert.
+Toute la carte est cliquable : le lien du nom s'étend sur la ligne (`::after`), le focus du lien entoure la carte (`:has(… a:focus)`). Seul autre bouton d'une ligne : le cœur des favoris du catalogue (D20), placé au-dessus du lien par la règle `.recipe-row button` (`position: relative; z-index: 1`), sinon il serait recouvert ; il a son propre focus.
+
+Cœur des favoris (D20) : `.icon-button.favorite-button`, glyphe ♡ / ♥ en `--tomato-dark`, `aria-pressed` et libellé neutre « *nom* en favori » ; `aria-busy` pendant la requête (clics ignorés). Sur la fiche, il est à droite du retour dans le bandeau, en carré bordé de 2,5 rem sur fond `--card`. Dans l'encadré des filtres du catalogue, « Mes favoris » est une case `.checkbox` sous les régimes.
 
 ### En-tête de page (titre + action principale)
 
@@ -249,7 +251,7 @@ Grande assiette du bandeau : 12 rem (7 rem sur téléphone), à cheval sur le ba
 - Mobile : segments puis ‹ titre › en pleine largeur, l'un sous l'autre ; flèches de 3 rem, titre entre les deux.
 - Chevrons ‹ › dessinés en CSS (`::before`, couleur du texte) : le glyphe « ‹ » est minuscule dans nos polices. Le nom du bouton est dans son `aria-label`.
 
-### Budget du planning (D22, `createBudgetPanel()` dans `js/budgetPanel.js`)
+### Budget du planning (D23, `createBudgetPanel()` dans `js/budgetPanel.js`)
 
 ```html
 <section class="box budget budget--over" aria-label="Budget">
@@ -490,7 +492,7 @@ La couleur est définie une seule fois : tout élément `[data-aisle]` reçoit `
 <img class="thumbnail" src="/img/ingredients/tomato.webp" alt="" loading="lazy">
 ```
 
-- Carré de 2,5 rem (40 px, minimum lisible au test du 29/11), coins `--radius-s`, contour `--border-thin`, fond `--paper` ; image WebP 256 px. Construite par `localImage()` (`js/dom.js`), comme l'image de l'assiette.
+- Carré de 2,5 rem (40 px, minimum lisible au test du 29/11), coins `--radius-s`, contour `--border-thin`, fond `--paper` ; image WebP 256 px. Construite par `localImage()` (`js/dom.js`) ; l'image de l'assiette, elle, vient de `GET /api/recipes/{id}/photo` (`photoUrl()` de `js/recipe.js`, D21).
 - Toujours **à côté du nom** : l'image aide, le nom identifie. D'où `alt=""` (le lecteur d'écran lirait le nom deux fois).
 - Une image qui ne charge pas est retirée : la ligne garde son nom, sans icône cassée.
 - Utilisée dans le tableau du référentiel (`th` de la ligne), la liste des ingrédients de la fiche (`.ingredient-row`, avant le nom) et la liste de courses (`.item`, entre la case et le nom). Jamais dans le `<select>` du formulaire.
@@ -552,6 +554,7 @@ Chaque message a un bouton `×` (`.notification__close`). Un succès disparaît 
 - `.remove-button` : `×` sans bordure, avec un `aria-label` explicite.
 - Pas de coût en direct dans le panneau : le coût est calculé côté serveur et affiché sur la fiche. En modification, le panneau montre le coût **enregistré** (`.recipe-form__cost`, `.recipe-form__total`), qui ne suit pas la saisie.
 - Nombre de personnes : libellé « Nombre de personnes » et aide sur toute la largeur de `.recipe-form__identity` (`.recipe-form__identity-help`, reliée par `aria-describedby`) : c'est une donnée de la recette ; c'est le planning (D7) qui adapte les quantités.
+- Photo du plat (D21) : `.box.photo-field` sous l'identité. À gauche, l'aperçu dans une assiette de 6 rem (`.plate.plate--image`, rendu identique au catalogue), masqué sans photo ; à droite, libellé « Photo du plat (facultatif) », champ fichier natif (`accept` JPEG, PNG, WebP), aide « JPEG, PNG ou WebP, 8 Mo au plus… » et bouton `.button--outline.button--small` « Retirer la photo », visible seulement s'il y a une photo. L'aperçu est lu en `data:` (`FileReader`) ; la photo part après l'enregistrement de la recette, et une erreur (422) s'affiche sous le champ.
 - Options de la liste déroulante : « Œufs (0,30 € / unité) » (`formatUnitPrice()`, partagé avec l'écran Ingrédients).
 
 ### Notifications et état vide

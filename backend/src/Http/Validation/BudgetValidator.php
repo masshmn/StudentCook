@@ -6,7 +6,7 @@ namespace StudentCook\Http\Validation;
 
 use StudentCook\Domain\Exceptions\ValidationException;
 
-// Budgets du planning (dépassement, D22) : période de l'URL et montant saisi en euros.
+// Budgets du planning (dépassement, D23) : période de l'URL et montant saisi en euros.
 final class BudgetValidator
 {
     private const PERIODS = ['week', 'month'];

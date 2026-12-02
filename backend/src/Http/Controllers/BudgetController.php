@@ -10,7 +10,7 @@ use StudentCook\Http\AbstractController;
 use StudentCook\Http\Validation\BudgetValidator;
 use StudentCook\Http\Validation\PlanningValidator;
 
-// Budgets du planning (dépassement, D22). Erreurs (422) levées en exceptions, traduites par index.php.
+// Budgets du planning (dépassement, D23). Erreurs (422) levées en exceptions, traduites par index.php.
 final class BudgetController extends AbstractController
 {
     // GET /api/budget?view=day|week|month&date=AAAA-MM-JJ — mêmes paramètres que GET /api/planning.

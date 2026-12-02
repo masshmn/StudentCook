@@ -1,4 +1,4 @@
-// Budget du planning (dépassement, D22) : champ et jauge de la semaine (vue Semaine) ou du mois (vue Mois),
+// Budget du planning (dépassement, D23) : champ et jauge de la semaine (vue Semaine) ou du mois (vue Mois),
 // indépendants ; rien en vue Jour. Le coût vient du serveur (même calcul que la liste de courses, D15) :
 // aucune somme ici. Panneau facultatif : une erreur s'affiche dans le panneau, jamais à la place du planning.
 import { ApiError, get, put, remove } from './api.js';
@@ -88,7 +88,7 @@ export function createBudgetPanel() {
         current = { view, date };
         const request = ++lastRequest;
         clearErrors(panel);
-        // Vue Jour : pas de budget par jour (D22).
+        // Vue Jour : pas de budget par jour (D23).
         if (view !== 'week' && view !== 'month') {
             panel.hidden = true;
             return;

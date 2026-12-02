@@ -295,7 +295,8 @@ export function formatEuros(cents) {
 
 /**
  * Image locale de frontend/img/ (D12), décorative : le nom est toujours écrit à côté, d'où alt="".
- * @param {'recipes'|'ingredients'} folder
+ * Les plats passent par l'API (photoUrl() de recipe.js, D21) : seuls les ingrédients restent ici.
+ * @param {'ingredients'} folder
  * @param {string} file nom venu de la base (CHECK : nom simple), encodé par précaution
  * @param {Object} attributes attributs de el(), dont onError : le repli si l'image ne charge pas
  * @returns {HTMLImageElement}

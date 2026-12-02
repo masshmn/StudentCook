@@ -230,6 +230,10 @@ button.badge[aria-pressed="true"]::before {
     border-radius: var(--radius-l);
 }
 
+.filter-panel__favorites {
+    align-self: flex-start;
+}
+
 .filter-panel__ranges {
     display: flex;
     flex-wrap: wrap;
@@ -408,12 +412,18 @@ button.badge[aria-pressed="true"]::before {
     border-radius: inherit;
 }
 
+/* Un bouton de la carte (cœur, D20) passe au-dessus du lien étendu, sinon il serait recouvert. */
+.recipe-row button {
+    position: relative;
+    z-index: 1;
+}
+
 .recipe-row:hover {
     background: var(--card);
 }
 
-/* Le focus du lien entoure toute la carte, pas seulement le nom. */
-.recipe-row:focus-within {
+/* Le focus du lien entoure toute la carte, pas seulement le nom (le cœur, D20, a son propre focus). */
+.recipe-row:has(.recipe-row__name a:focus) {
     outline: var(--focus);
     outline-offset: 2px;
 }
@@ -1352,7 +1362,7 @@ button.badge[aria-pressed="true"]::before {
     min-width: 0;
 }
 
-/* ---------- Budget du planning (D22, js/budgetPanel.js) ---------- */
+/* ---------- Budget du planning (D23, js/budgetPanel.js) ---------- */
 /* Champ à gauche, jauge à droite ; l'un sous l'autre quand la place manque (flex-wrap, sans @media). */
 .budget {
     display: flex;
@@ -1743,6 +1753,24 @@ textarea:focus-visible {
     margin-top: calc(-1 * var(--space-2));
 }
 
+/* Photo du plat (D21) : aperçu dans l'assiette, telle qu'elle s'affichera, à gauche des contrôles. */
+.photo-field {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+}
+
+.photo-field__preview {
+    width: 6rem;
+    height: 6rem;
+}
+
+.photo-field__controls {
+    flex: 1 1 14rem;
+    align-items: flex-start;
+}
+
 .recipe-form__panel,
 .recipe-detail__panel,
 .shopping-summary {
@@ -2069,6 +2097,23 @@ textarea:focus-visible {
 
 .icon-button:hover {
     background: var(--butter-light);
+}
+
+/* Cœur des favoris (D20) */
+.favorite-button {
+    color: var(--tomato-dark);
+}
+
+/* Sur le beurre du bandeau de la fiche : même fond clair que le retour. */
+.recipe-hero .favorite-button {
+    width: 2.5rem;
+    height: 2.5rem;
+    border: var(--border);
+    background: var(--card);
+}
+
+.favorite-button[aria-busy="true"] {
+    cursor: progress;
 }
 
 /* ---------- Fenêtre de choix de recette (pickRecipe, D10) ---------- */

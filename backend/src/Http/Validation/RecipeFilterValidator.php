@@ -13,8 +13,8 @@ use StudentCook\Domain\Exceptions\ValidationException;
  */
 final class RecipeFilterValidator
 {
-    // Un régime actif s'écrit « is_halal=1 » : mêmes noms que les champs JSON des recettes.
-    private const ACTIVE_DIET_VALUE = '1';
+    // Un régime actif s'écrit « is_halal=1 » (mêmes noms que les champs JSON des recettes), le filtre D20 « favorites=1 ».
+    private const ACTIVE_FILTER_VALUE = '1';
     // 9 chiffres tiennent dans un int PHP sans débordement (soit 9 999 999,99 € au plus).
     private const MAX_DIGITS = 9;
 
@@ -22,7 +22,7 @@ final class RecipeFilterValidator
      * Toutes les erreurs sont renvoyées d'un coup (un message par champ).
      *
      * @param array<string, mixed> $query paramètres de l'URL ($_GET)
-     * @return array{diets: list<string>, max_cost_cents: int|null, max_prep_time: int|null, search: string|null}
+     * @return array{diets: list<string>, max_cost_cents: int|null, max_prep_time: int|null, search: string|null, favorites: bool}
      *     forme reprise telle quelle par RecipeFilterService::apply()
      * @throws ValidationException
      */
@@ -36,7 +36,7 @@ final class RecipeFilterValidator
             if ($value === '') {
                 continue;
             }
-            if ($value !== self::ACTIVE_DIET_VALUE) {
+            if ($value !== self::ACTIVE_FILTER_VALUE) {
                 $errors['diets'] = 'Valeur de régime invalide.';
                 continue;
             }
@@ -53,6 +53,11 @@ final class RecipeFilterValidator
         $maxPrepTime = $this->optionalNaturalInt($query['max_prep_time'] ?? '');
         if ($maxPrepTime === false) {
             $errors['max_prep_time'] = 'Temps invalide : indique un nombre entier de minutes positif.';
+        }
+
+        $favorites = $query['favorites'] ?? '';
+        if ($favorites !== '' && $favorites !== self::ACTIVE_FILTER_VALUE) {
+            $errors['favorites'] = 'Valeur du filtre « Mes favoris » invalide.';
         }
 
         // Toutes les erreurs sont renvoyées d'un coup : celle de q rejoint les autres.
@@ -72,6 +77,7 @@ final class RecipeFilterValidator
             'max_cost_cents' => $maxCostCents,
             'max_prep_time' => $maxPrepTime,
             'search' => $search,
+            'favorites' => $favorites === self::ACTIVE_FILTER_VALUE,
         ];
     }
 

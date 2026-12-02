@@ -7,7 +7,7 @@ namespace StudentCook\Domain\Repositories;
 use StudentCook\Domain\AbstractRepository;
 
 /**
- * Budgets du planning (dépassement, D22) : une ligne par type de période, absente = pas de budget.
+ * Budgets du planning (dépassement, D23) : une ligne par type de période, absente = pas de budget.
  * Une seule table, une requête par opération : pas de transaction.
  */
 final class BudgetRepository extends AbstractRepository
