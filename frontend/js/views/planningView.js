@@ -1,6 +1,6 @@
-import { ApiError, get, put, remove } from '../api.js';
+import { get, put, remove } from '../api.js';
 import { formatLongDay, formatPlanningPeriod, formatShortWeekday, slotLabel, toDate } from '../dates.js';
-import { clearErrors, el, formatEuros, showErrors } from '../dom.js';
+import { clearErrors, el, formatEuros, tryApi } from '../dom.js';
 import { SLOTS, plate, pricePerServing } from '../recipe.js';
 import { pickRecipe } from '../recipePicker.js';
 
@@ -91,23 +91,6 @@ export async function render(container, params) {
         ),
     );
 
-    /**
-     * Appel d'API dont l'erreur (serveur injoignable, 422…) s'affiche en haut de l'écran au lieu de
-     * remonter : un clic ne doit jamais laisser l'écran à moitié à jour.
-     * @returns {Promise<unknown>} la réponse, ou undefined après une erreur affichée
-     */
-    async function tryApi(call) {
-        try {
-            return await call();
-        } catch (error) {
-            if (!(error instanceof ApiError)) {
-                throw error;
-            }
-            showErrors(container, error.errors);
-            return undefined;
-        }
-    }
-
     // Période affichée (réponse de l'API), remplacée seulement quand une nouvelle réponse arrive.
     let shown = null;
     // Dernières vue et date demandées, telles qu'envoyées à l'API : relues après chaque action sur un créneau.
@@ -135,7 +118,7 @@ export async function render(container, params) {
         const previous = requested;
         requested = { view, date };
         const search = query.toString() === '' ? '' : `?${query}`;
-        const planning = await tryApi(() => get(`/planning${search}`));
+        const planning = await tryApi(container, () => get(`/planning${search}`));
         if (planning === undefined && request === lastRequest) {
             // Échec : l'écran garde l'ancienne période, les actions suivantes doivent la relire elle.
             requested = previous;
@@ -190,7 +173,7 @@ export async function render(container, params) {
     /** Écrit puis relit la période, même après une erreur (ex. recette supprimée entre-temps, 422). */
     async function save(request, date, slot, focusTarget) {
         clearErrors(container);
-        await tryApi(request);
+        await tryApi(container, request);
         await load(requested.view, requested.date, { date, slot, target: focusTarget });
     }
 
@@ -205,7 +188,7 @@ export async function render(container, params) {
         try {
             clearErrors(container);
             // undefined (erreur affichée) ou null (fenêtre fermée) : rien à enregistrer.
-            const recipe = (await tryApi(() => pickRecipe({ date, slot }))) ?? null;
+            const recipe = (await tryApi(container, () => pickRecipe({ date, slot }))) ?? null;
             if (recipe !== null) {
                 // Sans servings : les portions de la recette choisie (D7), y compris en remplacement.
                 await save(() => put(`/planning/${date}/${slot}`, { recipe_id: recipe.id }), date, slot, 'recipe');

@@ -1,6 +1,7 @@
 # Spécification fonctionnelle — Student Cook
 
-> Version 2.7 — 2 décembre 2026
+> Version 2.7.1 — 2 décembre 2026
+> Changements v2.7.1 : section « Version minimale livrable » écrite noir sur blanc (§2.0) ; jusque-là, elle n'existait que dans l'ordre du backlog (issues #4 → #17).
 > Changements v2.7 (D17, dépassement #41) : recherche de recettes par nom (F2, catalogue et fenêtre de choix), compteur « déjà n× cette semaine » dans la fenêtre de choix (F3).
 > Changements v2.6 (D12, dépassement #44) : image de chaque ingrédient (F0, fiche recette, liste de courses) et de chaque plat du seed (catalogue, fiche, planning, fenêtre de choix) ; une recette créée garde l'assiette avec l'initiale.
 > Changements v2.5 (D16) : planning (F3), vue Mois en lecture (un jour ouvre sa vue Jour), date de départ au changement de vue, vue et période gardées dans l'adresse, titre de semaine avec l'année si besoin.
@@ -8,7 +9,6 @@
 > Changements v2.3 (D14) : liste de courses (F4), nombre de repas de la période sous le titre, sélecteur « Aujourd'hui | Semaine | Mois ».
 > Changements v2.2 (D10, écarts avec la maquette V1) : écran Accueil (F5, page de démarrage), fenêtre de choix de recette à la place du menu déroulant (F3), ajout au planning depuis la fiche recette (F3), « Dans le panier » et « Reste à payer » dans la liste de courses (F4).
 > Changements v2.1 : ingrédients en référentiel fixe (plus de création), filtre halal, planning en vues jour/semaine/mois, liste de courses par jour/semaine/mois courant.
-> Changements v2.6.1 (02/12) : section « Version minimale livrable » écrite noir sur blanc (§2.0) ; jusque-là, elle n'existait que dans l'ordre du backlog (issues #4 → #17).
 > Auteurs : Iris et Mass (binôme)
 
 ## 1. Vision générale
