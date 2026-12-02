@@ -1,10 +1,11 @@
 // Liste de courses (F4, #15, #16) : calculée par l'API à partir du planning de la période courante ;
 // seules les cases à cocher sont enregistrées, par période.
 import { ApiError, get, put, remove } from '../api.js';
-import { clearErrors, el, formatEuros, showErrors } from '../dom.js';
+import { clearErrors, el, formatEuros, showErrors, showNotice } from '../dom.js';
 import { formatPeriod } from '../dates.js';
 import { groupByAisle, thumbnail } from '../ingredientCatalog.js';
 import { formatQuantity } from '../recipe.js';
+import { shoppingText } from '../shoppingText.js';
 
 // Valeurs de l'API (?period=) et libellés du sélecteur (SPEC, D14) ; « Semaine » par défaut.
 const PERIODS = [
@@ -56,9 +57,22 @@ export async function render(container) {
     const subtitle = el('p', { class: 'page-header__subtitle' });
     const buttons = PERIODS.map(({ value, label }) => el('button', { type: 'button', 'aria-pressed': 'false' }, label));
     const list = el('div');
+    // Copier / imprimer (D18) : désactivés tant qu'aucune liste non vide n'est affichée.
+    const copyButton = el('button', {
+        type: 'button', class: 'button button--outline', disabled: true, onClick: () => copy(),
+    }, 'Copier la liste');
+    const printButton = el('button', {
+        type: 'button', class: 'button button--outline', disabled: true, onClick: () => window.print(),
+    }, 'Imprimer');
+    // Repli quand le presse-papiers est refusé : le texte à copier à la main.
+    const copyFallback = el('div');
     container.append(
-        el('div', { class: 'page-header' }, el('div', {}, el('h1', {}, 'Courses'), subtitle)),
+        el('div', { class: 'page-header' },
+            el('div', {}, el('h1', {}, 'Courses'), subtitle),
+            el('div', { class: 'page-header__actions' }, copyButton, printButton),
+        ),
         el('div', { class: 'segments shopping-period', role: 'group', 'aria-label': 'Période de la liste de courses' }, ...buttons),
+        copyFallback,
         list,
     );
 
@@ -69,6 +83,8 @@ export async function render(container) {
     // Période de la liste affichée, changée seulement quand sa réponse arrive : si le passage à une
     // autre période échoue ou tarde, les cases et les compteurs restent ceux de la liste visible.
     let displayedPeriod = null;
+    // Dernière réponse de l'API pour la liste affichée, relue après chaque case : seule source du texte copié (D18).
+    let displayedShopping = null;
     // Compteurs du ticket, mis à jour après chaque case sans reconstruire la liste (le focus reste sur la case).
     const basket = el('span');
     const remaining = el('span');
@@ -83,8 +99,45 @@ export async function render(container) {
         const request = ++lastSummaryRequest;
         const shopping = await get(`/shopping?period=${period}`);
         if (request === lastSummaryRequest && period === displayedPeriod) {
+            displayedShopping = shopping;
             updateSummary(shopping);
         }
+    }
+
+    function setDisplayedShopping(shopping) {
+        displayedShopping = shopping;
+        copyFallback.replaceChildren();
+        copyButton.disabled = shopping.items.length === 0;
+        printButton.disabled = shopping.items.length === 0;
+    }
+
+    // localhost est un contexte sécurisé : navigator.clipboard y existe, mais la permission peut être refusée.
+    async function copy() {
+        clearErrors(container);
+        const text = shoppingText(displayedShopping);
+        try {
+            await navigator.clipboard.writeText(text);
+        } catch {
+            showCopyFallback(text);
+            return;
+        }
+        copyFallback.replaceChildren();
+        showNotice(container, 'success', 'Liste copiée.');
+    }
+
+    function showCopyFallback(text) {
+        // value (propriété) : le texte n'est jamais interprété comme du HTML.
+        const field = el('textarea', {
+            id: 'shopping-text', class: 'copy-fallback__text', readonly: true, rows: text.split('\n').length,
+        });
+        field.value = text;
+        copyFallback.replaceChildren(el('div', { class: 'field copy-fallback' },
+            el('label', { for: 'shopping-text' },
+                'Copie impossible : sélectionnez le texte ci-dessous et copiez-le (Ctrl+C ou ⌘+C).'),
+            field,
+        ));
+        field.focus();
+        field.select();
     }
 
     function showApiError(error) {
@@ -134,6 +187,7 @@ export async function render(container) {
         }
 
         displayedPeriod = period;
+        setDisplayedShopping(shopping);
         buttons.forEach((button, index) => {
             button.setAttribute('aria-pressed', String(PERIODS[index].value === period));
         });

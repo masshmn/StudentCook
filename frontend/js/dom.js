@@ -166,6 +166,18 @@ export function showPendingNotice(container) {
     }
     const { type, message } = pendingNotice;
     pendingNotice = null;
+    showNotice(container, type, message);
+}
+
+/**
+ * Affiche tout de suite un message en haut du conteneur (ex. « Liste copiée. », D18), annoncé aux
+ * lecteurs d'écran. Remplace le message du même type déjà affiché : deux clics n'empilent rien.
+ * @param {HTMLElement} container
+ * @param {'success' | 'error'} type
+ * @param {string} message
+ */
+export function showNotice(container, type, message) {
+    container.querySelectorAll(`:scope > .notification--${type}`).forEach((node) => node.remove());
     const text = el('p');
     container.prepend(notification(type, text));
     // Région live insérée vide puis remplie : déjà pleine, beaucoup de lecteurs d'écran ne la lisent pas.

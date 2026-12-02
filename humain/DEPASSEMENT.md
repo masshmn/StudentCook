@@ -336,6 +336,31 @@ Champ facultatif « Photo du plat » dans le formulaire de recette pour ajouter,
 
 ---
 
+## 14. Copier / imprimer la liste de courses par rayon (amélioration F4)
+
+### Description
+Deux boutons dans l'écran Courses : « Copier la liste » (texte brut par rayon, à coller dans un message) et « Imprimer » (impression du navigateur, feuille dédiée). Issue #70, décision D18.
+
+### Intérêt
+- Emporter sa liste au magasin ou l'envoyer à un colocataire sans compte ni serveur en ligne
+- Apprentissage : API Presse-papiers (contexte sécurisé, repli), feuille de style d'impression
+
+### Contraintes
+- Aucun changement côté serveur : le texte est construit à partir de la réponse de `GET /api/shopping` déjà affichée, sans seconde formule de quantité ni de coût
+- Un seul module de mise en forme, sans accès au DOM (testable sans navigateur)
+- Pas d'envoi direct (mail, SMS), pas de partage entre utilisateurs, pas de PDF généré par le serveur
+- Copie impossible : texte affiché dans un champ sélectionnable
+
+### Fichiers concernés
+- `frontend/js/shoppingText.js` (nouveau), `frontend/js/views/shoppingView.js`, `frontend/js/dom.js`
+- `frontend/css/style.css` (`@media print`), `frontend/css/components.css`
+
+### Estimation
+- Temps : 2 à 3 h
+- Complexité : faible
+
+---
+
 ## Critères de priorisation
 
 Pour choisir une piste de dépassement :

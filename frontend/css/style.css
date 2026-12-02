@@ -266,3 +266,47 @@ h1:has(+ .subtitle) {
         padding: var(--space-5) var(--space-4) 6rem;
     }
 }
+
+/* ---------- Impression : liste de courses (D18) ---------- */
+/* Seule la liste part sur papier : ni menu, ni commandes, ni messages ; fonds de couleur non indispensables. */
+@media print {
+    body {
+        display: block;
+        background: none;
+    }
+
+    .site-header,
+    .skip-link,
+    .notification,
+    .page-header__actions,
+    .shopping-period,
+    .copy-fallback,
+    .shopping-summary__reset,
+    .shopping-summary__note {
+        display: none;
+    }
+
+    main {
+        max-width: none;
+        padding: 0;
+    }
+
+    /* Un rayon reste entier sur une page. */
+    .aisle,
+    .shopping-summary {
+        break-inside: avoid;
+    }
+
+    .shopping-summary {
+        position: static;
+    }
+
+    /* Case vide à cocher au stylo, même pour un article déjà pris (il reste barré, comme à l'écran). */
+    .item input[type="checkbox"] {
+        appearance: none;
+        border: var(--border);
+        border-radius: var(--radius-s);
+        background: none;
+    }
+}
+

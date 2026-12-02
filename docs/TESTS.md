@@ -1,6 +1,6 @@
 # Cas de test — Student Cook
 
-> 18 cas à vérifier manuellement avant la soutenance : 11 normaux, 6 limites, 1 piège.
+> 19 cas à vérifier manuellement avant la soutenance : 12 normaux, 6 limites, 1 piège.
 > **Ces cas sont figés avant de coder. Toute modification doit être justifiée et versionnée.**
 >
 > **v2.1 (15/11/2026)** — alignement sur SPEC v2.1 :
@@ -35,10 +35,13 @@
 >
 > **v2.9 (01/12/2026)** — justifié par la décision D17 (recherche par nom, dépassement #41) :
 > - Ajout de CN11 (recherche sans accent combinée à un régime, réinitialisation, fenêtre de choix et compteur de répétitions).
+>
+> **v2.10 (02/12/2026)** — justifié par la décision D18 (copier / imprimer la liste de courses, dépassement #70) :
+> - Ajout de CN12 (texte copié comparé à l'écran, « (pris) », repli, impression, boutons désactivés sur liste vide).
 
 ---
 
-## Cas normaux (11)
+## Cas normaux (12)
 
 ### CN1 — Créer une recette complète et la voir dans le catalogue
 
@@ -261,6 +264,27 @@
 - Étape 7 : `[]` pour le premier appel (la seule recette « creme » n'est pas végétarienne) ; code 422 et `{"errors": {"q": "Recherche trop longue : 100 caractères au plus."}}` pour le second
 
 **Justification** : la recherche doit ignorer les accents (`COLLATE NOCASE` ne les gère pas), se combiner aux autres filtres et se réinitialiser avec eux ; le compteur doit suivre la semaine du créneau choisi, pas la semaine courante.
+
+---
+
+### CN12 — Copier et imprimer la liste de courses (dépassement, D18)
+
+**Pré-requis** : Base réinitialisée, planning vide.
+
+**Actions** :
+1. Aller sur l'écran Courses, période « Semaine »
+2. Planifier dans la semaine courante « Pâtes au pesto », « Salade de pâtes » et « Gratin dauphinois », revenir sur Courses (« Semaine »), cocher un ingrédient
+3. Cliquer sur « Copier la liste », coller le texte dans un éditeur
+4. Cliquer sur « Imprimer » et regarder l'aperçu (sans imprimer)
+5. Dans la console du navigateur, rendre la copie impossible (`navigator.clipboard.writeText = () => Promise.reject(new Error('refus'))`), puis cliquer de nouveau sur « Copier la liste »
+
+**Résultat attendu** :
+- Étape 1 : « Copier la liste » et « Imprimer » sont désactivés (liste vide)
+- Étape 3 : « Liste copiée. » s'affiche ; le texte commence par « Liste de courses · » suivi de la période et du nombre de repas (« 3 repas ») ; les rayons sont dans l'ordre de l'écran ; chaque ligne reprend la quantité affichée (pièces arrondies au supérieur) puis le nom ; l'ingrédient coché est suivi de « (pris) » ; la dernière ligne « Total estimé : … » est égale au total du ticket
+- Étape 4 : l'aperçu n'a ni menu, ni boutons, ni sélecteur de période ; les cases sont vides, la ligne cochée est barrée ; aucun rayon n'est coupé entre deux pages
+- Étape 5 : un champ « Copie impossible… » affiche le même texte, déjà sélectionné
+
+**Justification** : le texte et l'impression doivent reprendre exactement l'écran (mêmes données, aucune seconde formule) et rester utilisables quand le presse-papiers est refusé.
 
 ---
 

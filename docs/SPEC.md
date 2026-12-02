@@ -1,6 +1,7 @@
 # Spécification fonctionnelle — Student Cook
 
-> Version 2.7.1 — 2 décembre 2026
+> Version 2.8 — 2 décembre 2026
+> Changements v2.8 (D18, dépassement #70) : liste de courses (F4), boutons « Copier la liste » (texte brut par rayon) et « Imprimer » (feuille d'impression dédiée).
 > Changements v2.7.1 : section « Version minimale livrable » écrite noir sur blanc (§2.0) ; jusque-là, elle n'existait que dans l'ordre du backlog (issues #4 → #17).
 > Changements v2.7 (D17, dépassement #41) : recherche de recettes par nom (F2, catalogue et fenêtre de choix), compteur « déjà n× cette semaine » dans la fenêtre de choix (F3).
 > Changements v2.6 (D12, dépassement #44) : image de chaque ingrédient (F0, fiche recette, liste de courses) et de chaque plat du seed (catalogue, fiche, planning, fenêtre de choix) ; une recette créée garde l'assiette avec l'initiale.
@@ -33,7 +34,7 @@ Trois niveaux. On ne commence un niveau que lorsque le précédent fonctionne **
 |---|---|---|
 | **1. Noyau livrable** (ce qu'on s'engage à rendre) | Socle (Docker, base, routeur, `api.js`) · F0 référentiel en lecture · F1 CRUD des recettes · F3 planning en vue **Semaine** · F4 liste de courses de la **semaine**, agrégée par rayon, avec coût | C'est la chaîne complète du besoin : une recette → un repas planifié → une liste de courses chiffrée. Sans l'un des maillons, l'application ne rend pas service. |
 | **2. MVP complet** (la présente SPEC) | F2 filtres (régime, budget, temps) · F3 vues Jour et Mois · F4 cases cochées par période, jour et mois, « Reste à payer » · F5 Accueil | Confort d'usage. Chaque élément est indépendant et peut être coupé sans casser le niveau 1. |
-| **3. Dépassement** (hors MVP, décidé après le niveau 2) | Images des plats et des ingrédients (D12, #44) · recherche par nom (#41) | Seulement une fois le niveau 2 terminé et testé (consigne : « on dépasse ce qui est fait »). |
+| **3. Dépassement** (hors MVP, décidé après le niveau 2) | Images des plats et des ingrédients (D12, #44) · recherche par nom (#41) · copier / imprimer la liste de courses (D18, #70) | Seulement une fois le niveau 2 terminé et testé (consigne : « on dépasse ce qui est fait »). |
 
 Ce qui est **exclu** quoi qu'il arrive : section 3 « Hors périmètre ».
 
@@ -234,6 +235,7 @@ Chaque repas planifié est rattaché à une **date** (AAAA-MM-JJ) et à un **cr�
 - Choisir la période : jour, semaine ou mois courant
 - Cocher/décocher un ingrédient (persisté, **par période** : cocher dans la liste du mois ne coche pas la liste de la semaine)
 - « Tout décocher » : décoche toutes les cases de la période affichée (et seulement celles-là) — D15
+- « Copier la liste » et « Imprimer » : la liste affichée en texte brut par rayon, ou sur papier — D18 (dépassement)
 
 **Critères d'acceptation** :
 - [ ] La liste agrège correctement les quantités (ex : 2× 200g tomates = 400g)
@@ -247,8 +249,12 @@ Chaque repas planifié est rattaché à une **date** (AAAA-MM-JJ) et à un **cr�
 - [ ] Si aucun repas n'est planifié sur la période, afficher un message explicatif
 - [ ] « Dans le panier » et « Reste à payer » suivent les cases cochées ; sans case cochée, le reste à payer est égal au total, toutes cochées il vaut 0,00 €
 - [ ] Chaque ligne affiche l'image de l'ingrédient à côté de son nom (D12)
+- [ ] « Copier la liste » copie un texte brut : titre avec la période, un bloc par rayon (même ordre que l'écran), une ligne « quantité unité nom » par ingrédient avec les mêmes quantités que l'écran, « (pris) » après un article coché, et le total estimé en dernière ligne (D18)
+- [ ] « Liste copiée. » est annoncé aux lecteurs d'écran ; si la copie est impossible, le texte s'affiche dans un champ sélectionnable (D18)
+- [ ] « Imprimer » ouvre l'impression du navigateur : sans menu ni boutons, cases vides, un rayon n'est pas coupé entre deux pages (D18)
+- [ ] Liste vide : « Copier la liste » et « Imprimer » sont désactivés (D18)
 
-**Hors périmètre** : Liste de courses d'une période passée ou future (seule la période courante est proposée), période personnalisée, conversion d'unités, export PDF, partage.
+**Hors périmètre** : Liste de courses d'une période passée ou future (seule la période courante est proposée), période personnalisée, conversion d'unités, PDF généré par le serveur, envoi direct (mail, SMS), partage entre utilisateurs (D18).
 
 ---
 
