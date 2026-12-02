@@ -1,4 +1,5 @@
 // Helpers DOM : tout passe par createElement / textContent, jamais innerHTML (XSS).
+import { ApiError } from './api.js';
 
 // Attributs qui contiennent une URL : seuls #, chemins relatifs, http(s) et mailto sont acceptés.
 const URL_ATTRIBUTES = new Set(['href', 'src', 'action', 'formaction', 'xlink:href']);
@@ -102,6 +103,25 @@ export function showErrors(container, errors) {
     container.prepend(notification('error', messages.length === 1
         ? el('p', {}, messages[0])
         : el('ul', {}, messages.map((message) => el('li', {}, message)))));
+}
+
+/**
+ * Appel d'API dont l'erreur (serveur injoignable, 422…) s'affiche en haut du conteneur au lieu de
+ * remonter : un clic ne doit jamais laisser l'écran à moitié à jour.
+ * @param {HTMLElement} container écran qui affiche le bandeau d'erreurs
+ * @param {() => Promise<unknown>} call
+ * @returns {Promise<unknown>} la réponse, ou undefined après une erreur affichée
+ */
+export async function tryApi(container, call) {
+    try {
+        return await call();
+    } catch (error) {
+        if (!(error instanceof ApiError)) {
+            throw error;
+        }
+        showErrors(container, error.errors);
+        return undefined;
+    }
 }
 
 // Un succès se relit sans perte : il part seul. Une erreur reste jusqu'au « × » (WCAG 2.2.1).
