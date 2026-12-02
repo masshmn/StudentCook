@@ -33,10 +33,12 @@ CREATE TABLE recipes (
     is_vegan INTEGER NOT NULL DEFAULT 0 CHECK(is_vegan IN (0, 1)),
     is_gluten_free INTEGER NOT NULL DEFAULT 0 CHECK(is_gluten_free IN (0, 1)),
     is_halal INTEGER NOT NULL DEFAULT 0 CHECK(is_halal IN (0, 1)),
-    -- D12 : image du plat dans frontend/img/recipes/, renseignée par le seed seulement (NULL = initiale).
+    -- D12, D21 : photo du plat dans database/data/photos/ (NULL = initiale) : image du seed copiée
+    -- par init.php, ou photo envoyée (nom généré par le serveur). Jamais écrite par POST / PUT de la recette.
     -- Nom de fichier simple (minuscules, chiffres, tirets) : aucun « / » ni « .. » ne peut sortir du dossier.
     image TEXT CHECK(image IS NULL OR (image GLOB '[a-z0-9]*.webp'
         AND substr(image, 1, length(image) - 5) NOT GLOB '*[^a-z0-9-]*')),
+    is_favorite INTEGER NOT NULL DEFAULT 0 CHECK(is_favorite IN (0, 1)),
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CHECK(is_vegan = 0 OR is_vegetarian = 1) -- végan ⇒ végétarien
 );

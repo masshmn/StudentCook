@@ -2,7 +2,7 @@ import { get, post, remove, ApiError } from '../api.js';
 import { el, formatEuros, clearErrors, confirmDialog, setNotice, showErrors } from '../dom.js';
 import { formatLongDay, formatShortDay } from '../dates.js';
 import {
-    SLOTS, dietDots, formatPortions, formatQuantity, formatServings, backButton, plate, recipeNotFound,
+    SLOTS, dietDots, favoriteButton, formatPortions, formatQuantity, formatServings, backButton, plate, recipeNotFound,
 } from '../recipe.js';
 import { thumbnail } from '../ingredientCatalog.js';
 import { openCookMode } from '../cookMode.js';
@@ -218,7 +218,7 @@ function ingredientRow(ingredient) {
 }
 
 /**
- * « Cuisiner » (D21) : ouvre le mode cuisine avec la recette déjà chargée (aucun appel serveur).
+ * « Cuisiner » (D22) : ouvre le mode cuisine avec la recette déjà chargée (aucun appel serveur).
  * Sans étape (refusé par l'API, F1, mais on ne suppose rien) : désactivé, avec l'explication liée.
  */
 function cookButton(recipe) {
@@ -230,22 +230,11 @@ function cookButton(recipe) {
             el('p', { class: 'field__help', id: 'cook-unavailable' }, 'Aucune étape à suivre pour cette recette.'),
         ];
     }
-    // Drapeau : un double clic ouvrirait deux fenêtres l'une sur l'autre.
-    let isOpen = false;
+    // Pas de garde contre le double clic : showModal() rend la fiche inerte dès le premier.
     return el('button', {
         type: 'button',
         class: 'button button--tomato button--small',
-        onClick: async () => {
-            if (isOpen) {
-                return;
-            }
-            isOpen = true;
-            try {
-                await openCookMode(recipe);
-            } finally {
-                isOpen = false;
-            }
-        },
+        onClick: () => openCookMode(recipe),
     }, 'Cuisiner');
 }
 
@@ -270,7 +259,7 @@ export async function render(container, params) {
         // Bandeau beurre avec l'assiette (D8 assoupli) et le retour ; « Modifier la recette » est dans
         // le panneau d'actions, avec « Supprimer » (un seul lien de modification sur la fiche).
         el('div', { class: 'recipe-hero' },
-            el('div', { class: 'recipe-toolbar' }, backButton()),
+            el('div', { class: 'recipe-toolbar' }, backButton(), favoriteButton(recipe, container)),
             plate(recipe, 'plate--large'),
         ),
         el('header', { class: 'recipe-header' },

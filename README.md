@@ -24,7 +24,7 @@ Puis ouvrir http://localhost:8000.
 | Action | Commande |
 |--------|----------|
 | Arrêter | `docker compose down` |
-| Réinitialiser la base | `docker compose exec app php database/init.php --reset` |
+| Réinitialiser la base (et supprimer les photos envoyées) | `docker compose exec app php database/init.php --reset` |
 | Supprimer la base (volume) | `docker compose down -v` |
 | Vérifier la syntaxe d'un fichier | `docker compose exec app php -l <fichier>` |
 | Tout vérifier avant une PR (PHP et Node sur la machine) | `sh scripts/verify.sh` |
@@ -101,6 +101,6 @@ Sommaire des livrables : **`docs/CONCEPTION.md`**.
 - `docs/SPEC.md` : fonctionnalités, version minimale livrable, hors périmètre, critères d'acceptation
 - `docs/DATA_MODEL.md` : schéma SQL, contraintes
 - `docs/TESTS.md` : cas de test manuels et leurs résultats
-- `docs/DECISIONS.md` : décisions datées (D1 à D17)
+- `docs/DECISIONS.md` : décisions datées (D1 à D22)
 - `AGENTS.md` : contexte projet pour les agents IA
 - `humain/JOURNAL_PROMPTS.md` : journal de prompts · `humain/REVUE_CRITIQUE.md` : revue critique

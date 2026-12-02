@@ -15,7 +15,7 @@ final class RecipeFilterService
 {
     /**
      * @param list<array<string, int|string>> $recipes recettes avec 'cost_per_serving_cents' (RecipeCatalogService)
-     * @param array{diets: list<string>, max_cost_cents: int|null, max_prep_time: int|null, search: string|null} $filters
+     * @param array{diets: list<string>, max_cost_cents: int|null, max_prep_time: int|null, search: string|null, favorites: bool} $filters
      *     forme renvoyée par RecipeFilterValidator::validate()
      * @return list<array<string, int|string>>
      */
@@ -37,7 +37,7 @@ final class RecipeFilterService
 
     /**
      * @param array<string, int|string> $recipe
-     * @param array{diets: list<string>, max_cost_cents: int|null, max_prep_time: int|null, search: string|null} $filters
+     * @param array{diets: list<string>, max_cost_cents: int|null, max_prep_time: int|null, search: string|null, favorites: bool} $filters
      */
     private function matches(array $recipe, array $filters): bool
     {
@@ -54,6 +54,9 @@ final class RecipeFilterService
             return false;
         }
         if ($filters['search'] !== null && !NameSorter::contains($recipe['name'], $filters['search'])) {
+            return false;
+        }
+        if ($filters['favorites'] && $recipe['is_favorite'] !== 1) {
             return false;
         }
         return true;

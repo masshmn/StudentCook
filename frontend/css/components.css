@@ -230,6 +230,10 @@ button.badge[aria-pressed="true"]::before {
     border-radius: var(--radius-l);
 }
 
+.filter-panel__favorites {
+    align-self: flex-start;
+}
+
 .filter-panel__ranges {
     display: flex;
     flex-wrap: wrap;
@@ -408,12 +412,18 @@ button.badge[aria-pressed="true"]::before {
     border-radius: inherit;
 }
 
+/* Un bouton de la carte (cœur, D20) passe au-dessus du lien étendu, sinon il serait recouvert. */
+.recipe-row button {
+    position: relative;
+    z-index: 1;
+}
+
 .recipe-row:hover {
     background: var(--card);
 }
 
-/* Le focus du lien entoure toute la carte, pas seulement le nom. */
-.recipe-row:focus-within {
+/* Le focus du lien entoure toute la carte, pas seulement le nom (le cœur, D20, a son propre focus). */
+.recipe-row:has(.recipe-row__name a:focus) {
     outline: var(--focus);
     outline-offset: 2px;
 }
@@ -506,6 +516,23 @@ button.badge[aria-pressed="true"]::before {
 .page-header__subtitle {
     margin: var(--space-1) 0 0;
     color: var(--ink-soft);
+}
+
+/* Plusieurs actions dans l'en-tête (Courses : « Copier la liste », « Imprimer », D19). */
+.page-header__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+/* Repli quand la copie est refusée (D19) : tout le texte, dans la police des chiffres comme le ticket. */
+.copy-fallback {
+    margin-bottom: var(--space-5);
+}
+
+.copy-fallback__text {
+    font-family: var(--font-numbers);
+    font-size: var(--text-s);
 }
 
 /* ---------- Détail d'une recette ---------- */
@@ -1619,6 +1646,24 @@ textarea:focus-visible {
     margin-top: calc(-1 * var(--space-2));
 }
 
+/* Photo du plat (D21) : aperçu dans l'assiette, telle qu'elle s'affichera, à gauche des contrôles. */
+.photo-field {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+}
+
+.photo-field__preview {
+    width: 6rem;
+    height: 6rem;
+}
+
+.photo-field__controls {
+    flex: 1 1 14rem;
+    align-items: flex-start;
+}
+
 .recipe-form__panel,
 .recipe-detail__panel,
 .shopping-summary {
@@ -1928,7 +1973,7 @@ textarea:focus-visible {
     gap: var(--space-3);
 }
 
-/* ---------- Mode cuisine (D21, js/cookMode.js) ---------- */
+/* ---------- Mode cuisine (D22, js/cookMode.js) ---------- */
 /* Fenêtre qui couvre tout l'écran : on annule les marges et tailles maximales du <dialog> natif. */
 .cook-mode {
     width: 100%;
@@ -2077,14 +2122,12 @@ textarea:focus-visible {
     gap: var(--space-2);
 }
 
+/* Toujours affichée, même vide : masquée, la région role="alert" sortirait de l'arbre d'accessibilité
+   et l'annonce de « Temps écoulé ! » dépendrait du lecteur d'écran. Vide, elle ne coûte qu'un écart. */
 .cook-timer__message {
     margin: 0;
     color: var(--tomato-dark);
     font-weight: 700;
-}
-
-.cook-timer__message:empty {
-    display: none;
 }
 
 /* Fin du minuteur : cadre et chiffres tomate foncé (couleur jamais seule : « Temps écoulé ! » est écrit). */
@@ -2137,6 +2180,23 @@ textarea:focus-visible {
 
 .icon-button:hover {
     background: var(--butter-light);
+}
+
+/* Cœur des favoris (D20) */
+.favorite-button {
+    color: var(--tomato-dark);
+}
+
+/* Sur le beurre du bandeau de la fiche : même fond clair que le retour. */
+.recipe-hero .favorite-button {
+    width: 2.5rem;
+    height: 2.5rem;
+    border: var(--border);
+    background: var(--card);
+}
+
+.favorite-button[aria-busy="true"] {
+    cursor: progress;
 }
 
 /* ---------- Fenêtre de choix de recette (pickRecipe, D10) ---------- */

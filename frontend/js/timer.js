@@ -1,4 +1,4 @@
-// Minuteur du mode cuisine (D21, #69), sans DOM : testable avec Node.
+// Minuteur du mode cuisine (D22, #69), sans DOM : testable avec Node.
 // Le temps restant est toujours recalculé à partir de l'heure de fin (Date.now()) : un compteur
 // décrémenté par setInterval prendrait du retard quand le navigateur ralentit un onglet en arrière-plan.
 
@@ -8,7 +8,7 @@ const TICK_MS = 250;
 /**
  * @param {{ onTick: (remainingMs: number) => void, onEnd: () => void }} callbacks
  *   onTick : à chaque affichage (et à chaque changement d'état) ; onEnd : une seule fois, à 0
- * @returns {{ start: (durationMs: number) => void, pause: () => void, resume: () => void,
+ * @returns {{ start: (durationMs: number) => void, pause: () => boolean, resume: () => void,
  *   reset: () => void, dispose: () => void, isRunning: () => boolean }}
  */
 export function createTimer({ onTick, onEnd }) {
@@ -41,14 +41,23 @@ export function createTimer({ onTick, onEnd }) {
 
     return {
         start: run,
+        // false si rien n'a été mis en pause : arrêté, ou déjà à 0 (la fin est alors signalée tout de suite,
+        // sinon une pause entre deux ticks figerait un minuteur à 0 sans jamais appeler onEnd).
         pause() {
             if (endTime === null) {
-                return;
+                return false;
+            }
+            // Lu une seule fois : relu après le test, il pourrait être passé à 0 entre-temps.
+            const remaining = endTime - Date.now();
+            if (remaining <= 0) {
+                tick();
+                return false;
             }
             stopTicking();
-            remainingMs = Math.max(0, endTime - Date.now());
+            remainingMs = remaining;
             endTime = null;
             onTick(remainingMs);
+            return true;
         },
         resume() {
             if (endTime === null && remainingMs > 0) {

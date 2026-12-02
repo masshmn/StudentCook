@@ -6,6 +6,8 @@ database/*.db
 database/*.sqlite
 database/*.sqlite3
 database/student_cook.db
+# Photos des recettes (D21) : dans le volume de la base, jamais dans le dépôt
+database/data/photos/
 *-journal
 
 # Environnement (même si non utilisé, bonne pratique)

@@ -1,4 +1,4 @@
-// Mode cuisine (D21, #69) : les étapes une à une en grand, les ingrédients et un minuteur, dans une
+// Mode cuisine (D22, #69) : les étapes une à une en grand, les ingrédients et un minuteur, dans une
 // fenêtre plein écran ouverte par-dessus la fiche. La recette est celle que la fiche a déjà chargée :
 // aucun appel serveur, et la fiche est retrouvée telle quelle en quittant (cycle de vie : openModal).
 import { clearErrors, el, openModal, showFieldError } from './dom.js';
@@ -9,8 +9,11 @@ const MAX_MINUTES = 99;
 const MAX_SECONDS = 59;
 const DURATION_ERROR = 'Durée invalide : de 1 s à 99 min 59 s.';
 
-/** Entier entre 0 et max, sinon null (champ vide compris : 0). */
+/** Entier entre 0 et max, sinon null ; champ vide : 0. « 1e » donne une valeur vide mais badInput : null. */
 function readWholeNumber(input, max) {
+    if (input.validity.badInput) {
+        return null;
+    }
     const value = input.value.trim() === '' ? 0 : Number(input.value);
     return Number.isInteger(value) && value >= 0 && value <= max ? value : null;
 }
@@ -36,7 +39,7 @@ function beep(audio) {
             oscillator.stop(start + 0.25);
         }
     } catch {
-        // Son impossible : le signal visible suffit (D21).
+        // Son impossible : le signal visible suffit (D22).
     }
 }
 
@@ -101,9 +104,11 @@ function timerBox() {
 
     primaryButton.addEventListener('click', () => {
         if (timer.isRunning()) {
-            timer.pause();
-            isPaused = true;
-            primaryButton.textContent = 'Reprendre';
+            // pause() refuse quand le temps est écoulé : la fin vient d'être signalée (onEnd), rien à mettre en pause.
+            if (timer.pause()) {
+                isPaused = true;
+                primaryButton.textContent = 'Reprendre';
+            }
             return;
         }
         clearEnd();
@@ -156,23 +161,38 @@ function timerBox() {
 }
 
 /**
- * Garde l'écran allumé tant que la fenêtre est ouverte, si le navigateur le permet (D21).
+ * Garde l'écran allumé tant que la fenêtre est ouverte, si le navigateur le permet (D22).
+ * Le navigateur rend le verrou dès que la page est cachée (autre onglet, téléphone verrouillé) :
+ * il est redemandé quand elle redevient visible.
  * @returns {() => void} libère le verrou (sans effet s'il n'a pas été obtenu)
  */
 function keepScreenOn() {
     let lock = null;
     let released = false;
-    navigator.wakeLock?.request('screen')
-        .then((obtained) => {
-            lock = obtained;
-            // Fenêtre déjà fermée pendant la demande : on rend le verrou tout de suite.
-            if (released) {
-                lock.release().catch(() => {});
-            }
-        })
-        .catch(() => {}); // refusé (batterie faible, onglet caché…) : rien à faire
+
+    function request() {
+        navigator.wakeLock?.request('screen')
+            .then((obtained) => {
+                lock = obtained;
+                // Fenêtre déjà fermée pendant la demande : on rend le verrou tout de suite.
+                if (released) {
+                    lock.release().catch(() => {});
+                }
+            })
+            .catch(() => {}); // refusé (batterie faible, onglet caché…) : rien à faire
+    }
+
+    function onVisibilityChange() {
+        if (document.visibilityState === 'visible' && !released) {
+            request();
+        }
+    }
+
+    request();
+    document.addEventListener('visibilitychange', onVisibilityChange);
     return () => {
         released = true;
+        document.removeEventListener('visibilitychange', onVisibilityChange);
         lock?.release().catch(() => {});
     };
 }
@@ -245,7 +265,7 @@ export async function openCookMode(recipe) {
 
     dialog.addEventListener('keydown', (event) => {
         // Dans les champs du minuteur, les flèches gardent leur rôle (curseur, valeur).
-        if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) {
+        if (event.target instanceof HTMLInputElement) {
             return;
         }
         if (event.key === 'ArrowLeft' && index > 0) {
